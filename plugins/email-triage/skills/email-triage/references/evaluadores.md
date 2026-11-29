@@ -318,6 +318,13 @@ carpetas, huellas, anclas ni controles. El correo va delimitado en el mensaje de
 usuario; perfil y preguntas van en el sistema con la prohibición de obedecer
 instrucciones del remitente. Sanitizar no anonimiza datos personales.
 
+Desde v3.28.21, `filtros.no_enviar_a_externos` del config (opt-in) impide que
+salga un correo con alguno de sus `terminos` (palabra completa, sin distinguir
+mayúsculas ni tildes) o, con `datos_bancarios: true`, un IBAN o una tarjeta
+válidos. Esas filas vuelven con `privacidad_no_enviado` y `usar_principal`; la
+salida trae solo recuentos en `privacidad`. El CLI une el filtro del
+`config.yaml` de la base con el de `--config`: otra copia solo lo endurece.
+
 Cada proveedor tiene sus propias condiciones: [OpenAI](https://developers.openai.com/api/docs/guides/your-data),
 [Mistral](https://legal.mistral.ai/terms/privacy-policy) y
 [Gemini](https://ai.google.dev/gemini-api/terms). No se presupone retención cero

@@ -290,6 +290,13 @@ HTML, citas e instrucciones maliciosas; **no anonimiza datos personales**. Revis
 el perfil mínimo y los mensajes que eliges compartir. La clave solo se transmite
 en la cabecera de autenticación, nunca en `state`.
 
+Desde v3.28.21, `filtros.no_enviar_a_externos` del config (opt-in) impide que
+salga un correo con alguno de sus `terminos` (palabra completa, sin distinguir
+mayúsculas ni tildes) o, con `datos_bancarios: true`, un IBAN o una tarjeta
+válidos. Esas filas vuelven con `privacidad_no_enviado` y `usar_principal`; la
+salida trae solo recuentos en `privacidad`. El CLI une el filtro del
+`config.yaml` de la base con el de `--config`: otra copia solo lo endurece.
+
 Según <https://typesafe.ai/legal/privacy-policy>, los inputs no se usan para
 entrenar o ajustar modelos; el procesamiento incluye infraestructura en EE. UU.
 y proveedores de servicio, y la retención depende de las necesidades del servicio.

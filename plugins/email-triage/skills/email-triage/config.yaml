@@ -338,6 +338,18 @@ filtros:
   # «notifications@github.com» (revisiones de Codex en tus PR). Dirección o
   # dominio, como arriba. Lo aplica el script; el modelo no exime a nadie.
 
+  no_enviar_a_externos:
+    terminos: []
+    datos_bancarios: false
+  # (v3.28.21, opt-in) Correos que NO salen hacia las capas externas (Jev,
+  # Decisions, OpenRouter, Ollama, evaluadores LLM): los que contengan en el
+  # asunto, el remitente o el extracto alguno de estos términos (palabra
+  # completa, sin distinguir mayúsculas ni tildes; mínimo 3 caracteres), p. ej.
+  # tu nombre completo, tu dirección o tu DNI. Con datos_bancarios: true,
+  # tampoco los que traigan un IBAN o un número de tarjeta válidos. Esos
+  # correos los evalúa el principal. Lo aplica el script, también con otra
+  # copia del config: manda la unión con este fichero.
+
   palabras_clave_boost:
   # Formato con peso:
   #   - palabra: "Claude"

@@ -14,7 +14,7 @@ compatibility: >
   PyYAML es necesario para mover correo.
 license: Apache-2.0
 metadata:
-  version: "3.28.20"
+  version: "3.28.21"
   author: novanoticia
 ---
 
@@ -146,6 +146,13 @@ costarían todas a ese ritmo, y espera a que la persona confirme. Nunca
 reenvíes un correo ya enviado. Con `ok: false` o filas `proveedor_detenido`,
 no sigas. Sin número, una sola: di cuántos quedan fuera. Informa del consumo
 de cada una y la suma.
+**Privacidad (v3.28.21), también común a las cinco.** Qué correos no salen lo
+decide el script con `filtros.no_enviar_a_externos` del config (términos y
+`datos_bancarios`); sus filas vuelven con `privacidad_no_enviado` y las evalúa
+el principal. No apliques un filtro de privacidad propio ni apartes correos
+del lote por ese motivo. Si la persona quiere que algo no salga, propón añadirlo a esa clave y
+di cuántos correos excluyó cada ejecución (`privacidad.excluidos`), nunca qué
+término coincidió.
 <!-- i18n:fin -->
 
 Lee la configuración antes de cualquier fase. Contiene perfil, carpetas y pesos.

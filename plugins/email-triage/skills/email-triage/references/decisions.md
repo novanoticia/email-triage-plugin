@@ -160,6 +160,13 @@ Activar esta capa envía a **OpenAI, otro proveedor**, asunto, remitente y extra
 sanitizados, perfil mínimo y preguntas de evaluación. Sanitizar **no anonimiza
 datos personales**. La clave solo viaja en la cabecera de autenticación.
 
+Desde v3.28.21, `filtros.no_enviar_a_externos` del config (opt-in) impide que
+salga un correo con alguno de sus `terminos` (palabra completa, sin distinguir
+mayúsculas ni tildes) o, con `datos_bancarios: true`, un IBAN o una tarjeta
+válidos. Esas filas vuelven con `privacidad_no_enviado` y `usar_principal`; la
+salida trae solo recuentos en `privacidad`. El CLI une el filtro del
+`config.yaml` de la base con el de `--config`: otra copia solo lo endurece.
+
 La API Decisions admite **Zero Data Retention** y procesamiento regional en Europa
 (EEE + Suiza) para **clientes elegibles**, con acuerdos y condiciones de la
 cuenta. **No se da por activado**: depende de la cuenta de API de quien configure

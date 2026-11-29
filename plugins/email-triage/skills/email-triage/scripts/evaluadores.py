@@ -253,6 +253,7 @@ def procesar(p, cfg, capa, transporte=None, modo="comparar"):
                 "modo_no_coincide_con_comando")
         _exigir(c["acepta_envio_datos"], "envio_no_autorizado")
         filas, activos = nc._filas(p), nc._opciones(cfg)
+        priv = nc.privacidad(cfg)   # v3.28.21, antes de enviar nada
         esq = esquema_evaluador(cfg)
         fronteras = None
         if modo == "hibrido":
@@ -272,6 +273,8 @@ def procesar(p, cfg, capa, transporte=None, modo="comparar"):
             nc._validar_control(e.get("control"))
             base = nc._principal(e, cfg, activos) if modo == "comparar" else None
             bloqueo = nc._estado(e, p["perfil_minimo"])
+            if not bloqueo and nc.privado(e["estado"], priv):
+                bloqueo = "privacidad_no_enviado"
             if modo == "comparar":
                 # El esquema nativo no permite excluir NINGÚN core, tampoco
                 # la excepción propia de los clasificadores en comparar.
@@ -429,6 +432,9 @@ def procesar(p, cfg, capa, transporte=None, modo="comparar"):
             # Solo un lote sin nada pendiente del principal sale de simulación:
             # una fila `reevaluar_tier_o_umbral` también es pendiente.
             salida["requiere_simulacion"] = salida["cobertura"]["pendientes_principal"] > 0
+        if priv[0] or priv[1]:
+            # Sin filtro configurado la salida no cambia (aditivo).
+            salida["privacidad"] = nc.resumen_privacidad(priv, salida["resultados"])
         _consumo_final(salida)
         return salida
     except Exception as exc:
@@ -475,6 +481,7 @@ def main():
                 cfg = th._merge_config(cfg, _yaml(args.config_veloz))
             if c["activo"]:
                 cfg = th._fusiona_config_ensayo(cfg, args.config_ensayo)
+                cfg = nc.privacidad_de_base(cfg)   # v3.28.21: la base manda
             salida = (evaluar if args.cmd == "evaluar" else comparar)(p, cfg, capa)
     except Exception as exc:
         salida = {"ok": False, "usar_principal": True, "permitir_movimientos": False,

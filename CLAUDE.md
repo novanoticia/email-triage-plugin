@@ -211,6 +211,17 @@ rompes la conformidad (gate #7) y el skill deja de cargar fuera de Claude.
   antes de meterlo en cualquier literal AppleScript. Nunca interpoles un message-id
   crudo en el script de mover: una comilla rompe el literal e inyecta `do shell script`.
 - Si S0 detecta inyección, el tier se **capa a `REVIEW`** y el cuerpo se descarta.
+- Desde v3.28.21, qué correos **no salen hacia una capa externa** lo decide
+  `filtros.no_enviar_a_externos` (opt-in): `terminos` (palabra completa, sin
+  mayúsculas ni tildes) y `datos_bancarios` (IBAN con mod 97, tarjeta con
+  Luhn). La forma y la coincidencia viven en `triage_helpers`
+  (`privacidad_externos`, `contiene_dato_privado`); el freno, en los dos bucles
+  de envío (`clasificadores.procesar` y `evaluadores.procesar`), antes de la
+  credencial, con la fila en `privacidad_no_enviado`. Los CLI unen el filtro del
+  `config.yaml` de la base (`privacidad_de_base`): una copia en `--config` solo
+  lo endurece. Una forma inválida detiene el lote sin enviar nada. La salida da
+  recuentos, nunca el término. Prueba real 2026-11-29: el modelo filtró con un
+  script propio.
 - **Dos garantías distintas, no las confundas.** El *escapado*
   (`escapar-applescript` para el message-id; los nombres de cuenta/carpeta) es
   **mecánico y completo**: la ruta de *mover* no se puede inyectar aunque S0 falle.
