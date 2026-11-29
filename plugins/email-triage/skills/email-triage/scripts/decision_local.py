@@ -129,6 +129,7 @@ def main():
                 cfg = th._merge_config(cfg, _yaml(args.config_veloz))
             if c["activo"]:
                 cfg = th._fusiona_config_ensayo(cfg, args.config_ensayo)
+                cfg = nc.privacidad_de_base(cfg)   # v3.28.21: la base manda
             out = (evaluar if args.cmd == "evaluar" else comparar)(p, cfg, capa)
     except nc.ErrorCapaDisco as exc:
         out = {"ok": False, "motivo": str(exc), "usar_principal": True,

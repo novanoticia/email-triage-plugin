@@ -465,6 +465,63 @@ def _estado(e, perfil):
     return None
 
 
+def privacidad(cfg, perfil):
+    """v3.28.21: `(terminos, datos_bancarios)` del config, o el lote se detiene
+    antes de enviar nada: `privacidad_invalida` si la forma no vale y
+    `privacidad_perfil` si el perfil mínimo, que viaja en cada petición, lleva
+    un término o un dato bancario (revisión de seguridad del PR #241)."""
+    priv = th.privacidad_externos(cfg)
+    _exigir(priv is not None, "privacidad_invalida")
+    _exigir(not th.contiene_dato_privado((perfil,), *priv), "privacidad_perfil")
+    return priv
+
+
+def privado(estado, priv):
+    """True si el correo no puede salir hacia la capa externa (v3.28.21)."""
+    return th.contiene_dato_privado(
+        (estado["asunto"], estado["remitente"], estado["texto"]), *priv)
+
+
+def resumen_privacidad(priv, resultados):
+    """Solo recuentos: nunca el término que coincidió."""
+    return {"terminos": len(priv[0]), "datos_bancarios": priv[1],
+            "excluidos": sum(r.get("motivo") == "privacidad_no_enviado"
+                             for r in resultados)}
+
+
+def privacidad_de_base(cfg, ruta=None):
+    """Une a `cfg` el filtro de privacidad del `config.yaml` de la base (v3.28.21).
+
+    La ruta de `--config` la escribe el modelo; la base no. Como con la capa
+    (`capa_desde_disco`), la base manda, pero aquí no hace falta que coincidan:
+    se aplica la unión de términos y `datos_bancarios` si cualquiera lo pide,
+    así que pasar otra copia del config solo puede endurecer el filtro. Una base
+    ilegible o con el filtro mal formado detiene el envío (falla cerrado).
+    """
+    propia = th.privacidad_externos(cfg)
+    if propia is None:
+        raise ErrorCapaDisco("privacidad_invalida")
+    ruta = os.path.join(th.base_estado(), "config.yaml") if ruta is None else ruta
+    if not os.path.isfile(ruta):
+        return cfg
+    try:
+        import yaml
+        with open(ruta, encoding="utf-8") as f:
+            base = yaml.safe_load(f)
+    except Exception:
+        raise ErrorCapaDisco("privacidad_base_invalida") from None
+    de_base = th.privacidad_externos(base)
+    if de_base is None:
+        raise ErrorCapaDisco("privacidad_base_invalida")
+    terminos = list(propia[0]) + [t for t in de_base[0] if t not in propia[0]]
+    bancarios = propia[1] or de_base[1]
+    if not terminos and not bancarios:
+        return cfg
+    filtros = dict(cfg.get("filtros") or {})
+    filtros["no_enviar_a_externos"] = {"terminos": terminos, "datos_bancarios": bancarios}
+    return dict(cfg, filtros=filtros)
+
+
 def validar_forma(answers, opciones_por_criterio, etiqueta):
     """Valida la forma interna (ya con cobertura exacta) y la reduce a veredictos.
 
@@ -659,6 +716,7 @@ def procesar(p, cfg, capa, transporte, modo, prov):
         salida["requiere_simulacion"] = modo == "comparar"
         _exigir(c["acepta_envio_datos"], "envio_no_autorizado")
         filas, activos = _filas(p), _opciones(cfg)
+        priv = privacidad(cfg, p["perfil_minimo"])
         preguntas = prov.preguntas(cfg, _activos_para_preguntas(activos, modo))
         preparados = []
         # Validar todo el lote antes de acceder a credenciales o enviar un solo byte.
@@ -669,6 +727,8 @@ def procesar(p, cfg, capa, transporte, modo, prov):
             _validar_control(e.get("control"))
             base = _principal(e, cfg, activos) if modo == "comparar" else None
             bloqueo = _estado(e, p["perfil_minimo"])
+            if not bloqueo and privado(e["estado"], priv):
+                bloqueo = "privacidad_no_enviado"
             if modo == "comparar" and base is None:
                 bloqueo = bloqueo or "principal_no_comparable"
             if modo == "hibrido":
@@ -795,6 +855,9 @@ def procesar(p, cfg, capa, transporte, modo, prov):
                 r["duracion_segundos"] = round(time.monotonic() - inicio, 3)
                 if not consumo_observado:
                     salida["consumo"]["coste_total_desconocido"] = True
+        if priv[0] or priv[1]:
+            # Sin filtro configurado la salida no cambia (aditivo).
+            salida["privacidad"] = resumen_privacidad(priv, salida["resultados"])
         consumo = salida["consumo"]
         consumo["coste_parcial_con_tarifa_usd"] = round(consumo["coste_parcial_con_tarifa_usd"], 10)
         consumo["coste_estimado_usd"] = (None if consumo["coste_total_desconocido"]

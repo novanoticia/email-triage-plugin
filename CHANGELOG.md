@@ -4,6 +4,25 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.21
+
+- **Puedes impedir que ciertos correos salgan hacia los proveedores
+  externos.** La nueva clave opcional `filtros.no_enviar_a_externos` del
+  config lleva una lista de `terminos` (tu nombre completo, tu dirección, tu
+  DNI…) y `datos_bancarios`. Si un correo contiene alguno de esos términos en
+  el asunto, el remitente o el extracto saneado, Jev, Decisions, OpenRouter,
+  Ollama y los evaluadores LLM no lo envían: vuelve con
+  `privacidad_no_enviado` y lo evalúa el principal. Con
+  `datos_bancarios: true` tampoco salen los que traigan un IBAN o un número de
+  tarjeta válidos. La comparación es por palabra completa, sin distinguir
+  mayúsculas ni tildes. La salida solo dice cuántos correos se quedaron fuera,
+  nunca qué término coincidió, y si la clave está mal escrita no se envía
+  nada. Tampoco sale nada si el perfil mínimo que acompaña a cada envío lleva
+  uno de esos términos o un dato bancario: el modelo tiene que reescribirlo.
+  Hasta ahora lo hacía el modelo por su cuenta: en la prueba real del
+  29-11-2026 apartó con un script propio 9 de 99 correos antes de enviarlos a
+  OpenAI. Sin la clave, todo funciona como antes.
+
 ## Novedades en v3.28.20
 
 - **El lector de Mail.app lee los correos más antiguos o desde una

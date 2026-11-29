@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.20).
+"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.21).
 
 Extrae a código las partes del SKILL.md que no deben depender de la
 aritmética mental del modelo:
@@ -2620,6 +2620,16 @@ def _avisos_config_usuario(data):
                           "con filtros.%s (%s); %s" % (len(solapes), otra,
                                                        ", ".join(solapes[:8]), efecto))
     info["remitentes_lectura_efectivos"] = len(lectura)
+    # v3.28.21: solo recuentos; los términos son datos de la persona.
+    priv = privacidad_externos(data)
+    if priv is None:
+        avisos.append("filtros.no_enviar_a_externos no es válido (terminos: "
+                      "lista de textos de 3 a 200 caracteres, como mucho %d; "
+                      "datos_bancarios: true o false): las capas externas no "
+                      "enviarán ningún correo hasta corregirlo" % _PRIV_MAX_TERMINOS)
+    else:
+        info["no_enviar_a_externos"] = {"terminos": len(priv[0]),
+                                        "datos_bancarios": priv[1]}
     return avisos, info
 
 
@@ -4679,6 +4689,154 @@ def _casa_remitente(entrada, addr, dominio):
     if tipo == "dominio":
         d = e.lstrip("@")
         return bool(dominio) and (dominio == d or dominio.endswith("." + d))
+    return False
+
+
+# v3.28.21, filtros.no_enviar_a_externos (opt-in). Prueba real 2026-11-29:
+# antes de enviar a OpenAI, el modelo apartó con un script propio 9 de 99
+# correos que llevaban el nombre o la dirección de la persona. Acertó, pero
+# el plugin no lo hacía: sanitizar no anonimiza. Las capas externas no envían
+# un correo cuyo asunto, remitente o extracto saneado contenga uno de los
+# términos o, con `datos_bancarios`, un IBAN válido (mod 97) o una tarjeta
+# (Luhn). Nunca se devuelve qué término coincidió.
+_PRIV_MAX_TERMINOS = 200
+_PRIV_LARGO = (3, 200)
+# Longitud total del IBAN por país: los 89 del registro de SWIFT (versión
+# 101, vía python-stdnum 2.2). Con solo los 37 de SEPA, un IBAN válido de
+# otro país (p. ej. TR) salía sin comprobarse (revisión Codex, PR #241).
+_IBAN_LARGO = {
+    "AD": 24, "AE": 23, "AL": 28, "AT": 20, "AZ": 28, "BA": 20, "BE": 16,
+    "BG": 22, "BH": 22, "BI": 27, "BR": 29, "BY": 28, "CH": 21, "CR": 22,
+    "CY": 28, "CZ": 24, "DE": 22, "DJ": 27, "DK": 18, "DO": 28, "EE": 20,
+    "EG": 29, "ES": 24, "FI": 18, "FK": 18, "FO": 18, "FR": 27, "GB": 22,
+    "GE": 22, "GI": 23, "GL": 18, "GR": 27, "GT": 28, "HN": 28, "HR": 21,
+    "HU": 28, "IE": 22, "IL": 23, "IQ": 23, "IS": 26, "IT": 27, "JO": 30,
+    "KW": 30, "KZ": 20, "LB": 28, "LC": 32, "LI": 21, "LT": 20, "LU": 20,
+    "LV": 21, "LY": 25, "MC": 27, "MD": 24, "ME": 22, "MK": 19, "MN": 20,
+    "MR": 27, "MT": 31, "MU": 30, "NI": 28, "NL": 18, "NO": 15, "OM": 23,
+    "PK": 24, "PL": 28, "PS": 29, "PT": 25, "QA": 29, "RO": 24, "RS": 22,
+    "RU": 33, "SA": 24, "SC": 31, "SD": 18, "SE": 24, "SI": 19, "SK": 24,
+    "SM": 27, "SO": 23, "ST": 25, "SV": 28, "TL": 23, "TN": 24, "TR": 26,
+    "UA": 29, "VA": 22, "VG": 24, "XK": 20, "YE": 30,
+}
+_IBAN_INICIO = re.compile(r"(?<![A-Z0-9])([A-Z]{2})([0-9]{2})")
+# Tramo de dígitos con separadores sueltos (lineal: sin cuantificadores
+# anidados ambiguos). La tarjeta se busca dentro, por grupos: una caducidad o
+# una referencia pegadas no la ocultan (revisión Codex, PR #241).
+_TRAMO_DIGITOS = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9])*(?![0-9])")
+
+
+def normalizar_privacidad(texto):
+    """Sin tildes, sin mayúsculas, sin invisibles (Cf) y con los espacios
+    reducidos a uno. El asunto saneado conserva los Cf: «Lu\\u200bcía» no
+    coincidía con «Lucía» (revisión de seguridad, PR #241)."""
+    t = unicodedata.normalize("NFKD", texto)
+    t = "".join(ch for ch in t if not unicodedata.combining(ch)
+                and unicodedata.category(ch) != "Cf").casefold()
+    return " ".join(unicodedata.normalize("NFKC", t).split())
+
+
+def privacidad_externos(data):
+    """`(terminos, datos_bancarios)` de `filtros.no_enviar_a_externos`.
+
+    Sin la clave, `((), False)`. Devuelve None si la forma no vale: quien
+    envía debe detenerse (falla cerrado). Los términos salen normalizados,
+    sin vacíos (la plantilla usa `""`) ni repetidos.
+    """
+    if not isinstance(data, dict):
+        return None
+    f = data.get("filtros")
+    if f is None:
+        return (), False
+    if not isinstance(f, dict):
+        return None
+    v = f.get("no_enviar_a_externos")
+    if v is None:
+        return (), False
+    if not isinstance(v, dict) or set(v) - {"terminos", "datos_bancarios"}:
+        return None
+    terminos = [] if v.get("terminos") is None else v["terminos"]
+    bancarios = False if v.get("datos_bancarios") is None else v["datos_bancarios"]
+    if (not isinstance(terminos, list) or len(terminos) > _PRIV_MAX_TERMINOS
+            or type(bancarios) is not bool):
+        return None
+    salida = []
+    for t in terminos:
+        if not isinstance(t, str) or len(t) > _PRIV_LARGO[1]:
+            return None
+        n = normalizar_privacidad(t)
+        if n and len(n) < _PRIV_LARGO[0]:
+            return None
+        if n and n not in salida:
+            salida.append(n)
+    return tuple(salida), bancarios
+
+
+def _mod97(iban):
+    reordenado = iban[4:] + iban[:4]
+    return int("".join(str(int(ch, 36)) for ch in reordenado)) % 97 == 1
+
+
+def _hay_iban(texto):
+    t = texto.upper()
+    for m in _IBAN_INICIO.finditer(t):
+        largo = _IBAN_LARGO.get(m.group(1))
+        if largo is None:
+            continue
+        resto, i = [], m.end()
+        while len(resto) < largo - 4 and i < len(t):
+            ch = t[i]
+            if ch.isascii() and ch.isalnum():
+                resto.append(ch)
+            elif not (ch in " -" and i + 1 < len(t) and t[i + 1].isascii()
+                      and t[i + 1].isalnum()):
+                break
+            i += 1
+        if len(resto) != largo - 4 or (i < len(t) and t[i].isascii() and t[i].isalnum()):
+            continue
+        if _mod97(m.group(1) + m.group(2) + "".join(resto)):
+            return True
+    return False
+
+
+def _luhn(digitos):
+    total = 0
+    for i, ch in enumerate(reversed(digitos)):
+        n = int(ch) * (2 if i % 2 else 1)
+        total += n - 9 if n > 9 else n
+    return total % 10 == 0
+
+
+def _hay_tarjeta(texto):
+    """Prueba cada ventana de grupos consecutivos del tramo con 13 a 19 dígitos
+    que empiece por 2-6. Sin separadores, el tramo es un solo grupo."""
+    for m in _TRAMO_DIGITOS.finditer(texto):
+        grupos = re.split(r"[ -]", m.group(0))
+        for i in range(len(grupos)):
+            digitos = ""
+            for g in grupos[i:]:
+                digitos += g
+                if len(digitos) > 19:
+                    break
+                if len(digitos) >= 13 and digitos[0] in "23456" and _luhn(digitos):
+                    return True
+    return False
+
+
+def contiene_dato_privado(textos, terminos, bancarios):
+    """True si algún texto contiene un término (palabra completa) o, con
+    `bancarios`, un IBAN o una tarjeta válidos. `terminos` ya normalizados."""
+    for texto in textos:
+        # Saltos de línea, tabuladores y espacios duros pasan a un espacio, y
+        # los invisibles (Cf) se quitan: un número partido entre líneas o con
+        # un U+200B entre grupos no se escapa (revisiones del PR #241).
+        plano = " ".join("".join(ch for ch in texto
+                                 if unicodedata.category(ch) != "Cf").split())
+        if bancarios and (_hay_iban(plano) or _hay_tarjeta(plano)):
+            return True
+        n = normalizar_privacidad(texto)
+        if any(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", n) for t in terminos):
+            return True
     return False
 
 
