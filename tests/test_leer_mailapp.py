@@ -225,6 +225,25 @@ class LecturaOrdenada(CapturaMailApp):
             with self.assertRaisesRegex(lector.ErrorCaptura, "respuesta_mail_invalida"):
                 lector.leer({**self.peticion, "orden": "antiguos"})
 
+    def test_una_fecha_futura_no_bloquea_el_buzon(self):
+        # Revisión Codex (PR #240): con un tope de +24 h, este índice abortaba
+        # la lectura entera aunque el correo 2 no estuviera entre los pedidos.
+        self.poner_respuestas(
+            self.indice((1, -3600), (2, 86401)),
+            self.lectura(self.fila(1, "m1@example.invalid", "Antiguo")),
+        )
+        r = lector.leer({**self.peticion, "orden": "antiguos", "limite": 1})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [1])
+        self.assertEqual(r["total"], 2)
+
+    def test_una_fecha_futura_cuenta_como_la_mas_reciente(self):
+        self.poner_respuestas(
+            self.indice((1, -3600), (2, 10 * 86400)),
+            self.lectura(self.fila(2, "m2@example.invalid", "Futuro")),
+        )
+        r = lector.leer({**self.peticion, "orden": "recientes", "limite": 1})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [2])
+
     def test_cuenta_distinta_entre_indice_y_lectura_detiene(self):
         self.poner_respuestas(
             self.indice((1, -10)),

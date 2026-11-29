@@ -132,7 +132,8 @@ def _indice_ordenado(argumentos, orden, ventana):
     con `ventana_horas` se descarta (no cuenta en `total`), porque no se puede
     saber si cae dentro de la ventana. Como en la lectura de siempre
     (`date received > corte`), la ventana solo acota hacia atrás: un correo
-    con fecha futura entra.
+    con fecha futura entra, y sin tope (revisión Codex, PR #240: con uno de
+    24 h, un solo correo mal fechado bloqueaba la lectura de todo el buzón).
     """
     id_cuenta, total, filas = _capturar([*argumentos, ""])
     if len(filas) != total:
@@ -141,7 +142,7 @@ def _indice_ordenado(argumentos, orden, ventana):
     for fila in filas:
         if not (isinstance(fila, list) and len(fila) == 2 and _identidad(fila[0])
                 and fila[0] not in vistos
-                and (fila[1] == "" or (type(fila[1]) is int and fila[1] <= 86400))):
+                and (fila[1] == "" or type(fila[1]) is int)):
             raise ErrorCaptura("respuesta_mail_invalida")
         vistos.add(fila[0])
         if fila[1] == "":
