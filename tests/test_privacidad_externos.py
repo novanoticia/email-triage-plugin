@@ -88,6 +88,12 @@ class TestFormaYCoincidencia(unittest.TestCase):
             with self.subTest(texto=texto):
                 self.assertTrue(th.contiene_dato_privado([texto], (), True))
                 self.assertFalse(th.contiene_dato_privado([texto], (), False))
+        # Revisión Codex, PR #241: una caducidad o una referencia pegadas a
+        # la tarjeta no la ocultan.
+        for texto in ("Tarjeta " + TARJETA + " 12/30", "caduca 12/30 " + TARJETA,
+                      "2030 " + TARJETA + " 99", TARJETA.replace(" ", "") + " 12/30"):
+            with self.subTest(texto=texto):
+                self.assertTrue(th.contiene_dato_privado([texto], (), True))
         # Dígito de control o Luhn erróneos, o enmascarados: no cuentan.
         for texto in ("ES91 2100 0418 4502 0005 1333", "4111 1111 1111 1112",
                       "ES** **** **** **** **** 1332", "Pedido 1234567890123",

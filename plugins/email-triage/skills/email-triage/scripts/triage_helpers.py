@@ -4710,7 +4710,10 @@ _IBAN_LARGO = {
     "SM": 27, "VA": 22,
 }
 _IBAN_INICIO = re.compile(r"(?<![A-Z0-9])([A-Z]{2})([0-9]{2})")
-_TARJETA = re.compile(r"(?<![0-9])[2-6](?:[ -]?[0-9]){12,18}(?![0-9])")
+# Tramo de dígitos con separadores sueltos (lineal: sin cuantificadores
+# anidados ambiguos). La tarjeta se busca dentro, por grupos: una caducidad o
+# una referencia pegadas no la ocultan (revisión Codex, PR #241).
+_TRAMO_DIGITOS = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9])*(?![0-9])")
 
 
 def normalizar_privacidad(texto):
@@ -4792,7 +4795,19 @@ def _luhn(digitos):
 
 
 def _hay_tarjeta(texto):
-    return any(_luhn(re.sub(r"[ -]", "", m.group(0))) for m in _TARJETA.finditer(texto))
+    """Prueba cada ventana de grupos consecutivos del tramo con 13 a 19 dígitos
+    que empiece por 2-6. Sin separadores, el tramo es un solo grupo."""
+    for m in _TRAMO_DIGITOS.finditer(texto):
+        grupos = re.split(r"[ -]", m.group(0))
+        for i in range(len(grupos)):
+            digitos = ""
+            for g in grupos[i:]:
+                digitos += g
+                if len(digitos) > 19:
+                    break
+                if len(digitos) >= 13 and digitos[0] in "23456" and _luhn(digitos):
+                    return True
+    return False
 
 
 def contiene_dato_privado(textos, terminos, bancarios):
