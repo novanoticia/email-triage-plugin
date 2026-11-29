@@ -124,6 +124,65 @@ class TestMovimientoMailVerificado(unittest.TestCase):
         self.assertTrue(resultado["ok"], resultado)
         self.assertEqual(resultado["n_revertidos"], 1)
 
+    # v3.28.19 (prueba real 2026-11-29): en iCloud el correo movido tiene
+    # otro id en el destino (47 de 48). Buscarlo por el id de origen daba
+    # no_verificado siempre y dejaba el lote sin deshacer.
+    def test_la_llegada_se_comprueba_por_message_id(self):
+        script = th.cmd_montar_mover(self.datos)["script"]
+        self.assertIn("set llegados to (messages of revBox whose message id is midBuscado)",
+                      script)
+        self.assertNotIn("revBox whose id is idCandidato", script)
+        self.assertIn("set restantes to (messages of srcBox whose id is idCandidato)", script)
+        self.assertLess(script.index("set previos to (messages of revBox"),
+                        script.index("move candidato to revBox"))
+        self.assertLess(script.index("set idDestino to id of (item 1 of llegados)"),
+                        script.index("set okRev to okRev + 1"))
+        cierre = ('set cierreFila to ' + th.applescript_quote('","mail_id_destino":')
+                  + ' & (idDestino as string) & "}"')
+        self.assertIn(cierre, script)
+
+    def test_la_fila_del_recibo_con_id_de_destino_es_json_valido(self):
+        # Reconstruye la concatenación del SCRIPT 3: fila + estado + cierre.
+        fila = {k: v for k, v in self.recibo["resultados"][0].items() if k != "estado"}
+        texto = json.dumps(fila)[:-1] + ',"estado":"' + "confirmado" + '","mail_id_destino":' + "987" + "}"
+        recibo = dict(self.recibo, resultados=[json.loads(texto)])
+        parsed = th._resultado_lote_mail(recibo)
+        self.assertEqual(parsed["resultados"][0]["mail_id_destino"], 987)
+        self.assertEqual(parsed["n_ok"], 1)
+
+    def test_id_de_destino_solo_si_confirmado_y_entero(self):
+        fila = dict(self.recibo["resultados"][0], mail_id_destino=987)
+        self.assertIsNotNone(th._resultado_lote_mail(dict(self.recibo, resultados=[fila])))
+        for mala in (dict(fila, estado="no_verificado"), dict(fila, mail_id_destino="987"),
+                     dict(fila, mail_id_destino=0), dict(fila, mail_id_destino=True)):
+            self.assertIsNone(th._resultado_lote_mail(dict(self.recibo, resultados=[mala])))
+        # Sin el campo, el recibo de siempre sigue valiendo.
+        self.assertIsNotNone(th._resultado_lote_mail(self.recibo))
+
+    def test_deshacer_parte_del_id_de_destino(self):
+        self.assertTrue(self.registrar()["ok"])
+        self.recibo["resultados"][0]["mail_id_destino"] = 987
+        self.assertTrue(self.cerrar()["ok"])
+        correo, = th.cmd_estado_log(self.ruta, self.sid)["correos"]
+        self.assertTrue(correo["deshacible"])
+        self.assertEqual((correo["mail_id"], correo["mail_id_destino"]), (125, 987))
+        mid = "a@example.invalid"
+        datos = {"session_id": self.sid, "revertidos": [mid]}
+        def inverso(instancia):
+            return dict(self.recibo, lote_id="b" * 32, resultados=[{
+                "message_id": mid, "mail_id": instancia, "from_folder": "Revisión",
+                "to_folder": "Entrada", "estado": "confirmado", "mail_id_destino": 555}])
+        self.assertFalse(th.cmd_cerrar_deshacer(self.ruta, dict(datos, recibos_mail=[inverso(125)]))["ok"])
+        resultado = th.cmd_cerrar_deshacer(self.ruta, dict(datos, recibos_mail=[inverso(987)]))
+        self.assertTrue(resultado["ok"], resultado)
+        self.assertEqual(resultado["n_revertidos"], 1)
+
+    def test_sin_id_de_destino_no_se_inventa(self):
+        self.assertTrue(self.registrar()["ok"])
+        self.assertTrue(self.cerrar()["ok"])
+        correo, = th.cmd_estado_log(self.ruta, self.sid)["correos"]
+        self.assertNotIn("mail_id_destino", correo)
+
     def test_correos_de_mailapp_se_presentan_individualmente(self):
         correos = [{"id": 1, "asunto": "Reunión", "remitente": "a@example.invalid"},
                    {"id": 2, "asunto": "Re: Reunión", "remitente": "b@example.invalid"}]

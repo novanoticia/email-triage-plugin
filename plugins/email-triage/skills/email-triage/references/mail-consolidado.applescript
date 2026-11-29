@@ -175,9 +175,10 @@ tell application "Mail"
                             move candidato to revBox
                             repeat with comprobacion from 1 to 3
                                 set restantes to (messages of srcBox whose id is idCandidato)
-                                set llegados to (messages of revBox whose id is idCandidato)
+                                set llegados to (messages of revBox whose message id is midBuscado)
                                 if (count of restantes) is 0 and (count of llegados) is 1 then
                                     if message id of (item 1 of llegados) is midBuscado then
+                                        set idDestino to id of (item 1 of llegados)
                                         set okRev to okRev + 1
                                         set moved to true
                                         exit repeat
@@ -209,9 +210,10 @@ tell application "Mail"
                             move candidato to arcBox
                             repeat with comprobacion from 1 to 3
                                 set restantes to (messages of srcBox whose id is idCandidato)
-                                set llegados to (messages of arcBox whose id is idCandidato)
+                                set llegados to (messages of arcBox whose message id is midBuscado)
                                 if (count of restantes) is 0 and (count of llegados) is 1 then
                                     if message id of (item 1 of llegados) is midBuscado then
+                                        set idDestino to id of (item 1 of llegados)
                                         set okArc to okArc + 1
                                         set moved to true
                                         exit repeat

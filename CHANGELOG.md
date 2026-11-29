@@ -4,6 +4,26 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.19
+
+- **Mail.app confirma los movimientos en iCloud.** Al mover un correo dentro
+  de una cuenta iCloud, Mail le da otro identificador interno en la carpeta de
+  destino. El script de mover buscaba el correo en el destino con el
+  identificador antiguo, así que no lo encontraba nunca: en la prueba real del
+  29-11-2026, los 48 movimientos de 7 lotes salieron `no_verificado` aunque
+  los correos estaban en su sitio (47 de 48 tenían otro identificador; ninguno
+  conservaba el suyo). Ahora la llegada se comprueba con el Message-ID del
+  correo: antes de mover no estaba en el destino, después ya no está en el
+  origen y en el destino hay exactamente uno.
+- **Deshacer vuelve a funcionar en Mail.app.** El recibo de cada movimiento
+  confirmado guarda el identificador nuevo (`mail_id_destino`), `estado-log` lo
+  devuelve y el deshacer parte de él. Antes, aunque un movimiento hubiera salido
+  confirmado, el deshacer lo habría buscado con el identificador antiguo.
+- **Lo que no cambia:** los movimientos hechos con versiones anteriores siguen
+  como `no_verificado` y no se pueden deshacer con el plugin, porque su
+  identificador nuevo no consta en el registro. Revísalos en Mail.app si
+  quieres devolver alguno.
+
 ## Novedades en v3.28.18
 
 - **Las preguntas de mover se entienden solas.** Antes de preguntar si mueve

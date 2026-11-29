@@ -249,6 +249,10 @@ rompes la conformidad (gate #7) y el skill deja de cargar fuera de Claude.
   deshacible y escribe UNA línea `undo_batch_done`; `registrar` rechaza
   `undone`/`undo_failed` escritos a mano (prueba real 2: un `undone` en la
   sesión equivocada).
+  Desde v3.28.19 el SCRIPT 3 comprueba la llegada por Message-ID (en iCloud
+  Mail da otro id al correo movido: 47 de 48 en la prueba real del
+  2026-11-29) y el recibo confirmado trae `mail_id_destino`; `estado-log` lo
+  devuelve y `cerrar-deshacer` lo coteja como instancia del movimiento inverso.
   Desde v3.21.19 `vectors.jsonl` solo lo escribe `vectores` (vía
   `registrar`), que deriva cada vector por criterio del desglose del
   scoring y omite los incompletos; `registrar` rechaza escribir ese fichero

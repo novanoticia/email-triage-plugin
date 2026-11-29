@@ -25,7 +25,8 @@ rechaza cualquier otro movimiento sin `score`.
 
 El log es **append-only**. `status: pending` conserva el intento previsto.
 Para los lotes de Mail.app el recibo distingue `confirmado`, `fallido` y
-`no_verificado` por instancia. Para el flujo legado sin recibo JSON, un
+`no_verificado` por instancia, y cada `confirmado` trae `mail_id_destino`, el
+id del correo en el destino (v3.28.19). Para el flujo legado sin recibo JSON, un
 movimiento fallido se registra así:
 
 ```
