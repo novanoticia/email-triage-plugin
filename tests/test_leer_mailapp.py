@@ -247,6 +247,26 @@ class LecturaOrdenada(CapturaMailApp):
         for campo in ("sender", "subject", "content", "message id"):
             self.assertNotIn(campo, rama)
 
+    def test_el_indice_no_empareja_si_el_buzon_cambia_entre_medias(self):
+        # Revisión Codex (PR #240): ids y fechas se piden por separado y se
+        # emparejan por posición; con un correo que sale y otro que entra, el
+        # recuento cuadra pero las fechas no. Los ids se piden antes y después.
+        script = lector._SCRIPT.read_text(encoding="utf-8")
+        rama = script[script.index('else if operacion is "indice" then'):]
+        rama = rama[:rama.index("\t\telse\n")]
+        antes = rama.index("set idsBuzon to id of every message of buzonElegido")
+        fechas = rama.index("set fechasBuzon to date received of every message of buzonElegido")
+        despues = rama.index("set idsDespues to id of every message of buzonElegido")
+        self.assertLess(antes, fechas)
+        self.assertLess(fechas, despues)
+        self.assertIn('idsDespues is not idsBuzon then return my codificar({"buzon_cambiado"})', rama)
+        self.assertLess(rama.index("buzon_cambiado"), rama.index("repeat with i from 1 to total"))
+
+    def test_buzon_cambiado_es_un_error_estable(self):
+        self.poner_respuestas(["buzon_cambiado"])
+        with self.assertRaisesRegex(lector.ErrorCaptura, "buzon_cambiado"):
+            lector.leer({**self.peticion, "orden": "antiguos"})
+
 
 class NombresConTilde(unittest.TestCase):
     """v3.28.9 (prueba real 2026-11-23): Mail guardaba «Leer Después» en NFD
