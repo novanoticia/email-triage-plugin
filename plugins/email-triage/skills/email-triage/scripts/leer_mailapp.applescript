@@ -51,6 +51,26 @@ on run argumentos
 				set idElegido to (item i of argumentos) as integer
 				set end of filas to my leerRegistro(buzonElegido, idElegido, limiteMetadatos, limiteCrudo)
 			end repeat
+		else if operacion is "indice" then
+			-- v3.28.20: para leer por antigüedad o desde una posición. Tres
+			-- peticiones a Mail para todo el buzón (ids, fechas y otra vez ids),
+			-- sin asunto, remitente ni cuerpo; la antigüedad va en segundos
+			-- respecto a ahora. Las fechas se emparejan por posición: si los ids
+			-- de antes y de después no son idénticos, el buzón cambió entre
+			-- medias y no se empareja nada (revisión Codex, PR #240).
+			set idsBuzon to id of every message of buzonElegido
+			set fechasBuzon to date received of every message of buzonElegido
+			set idsDespues to id of every message of buzonElegido
+			set total to count of idsBuzon
+			if (count of fechasBuzon) is not total or idsDespues is not idsBuzon then return my codificar({"buzon_cambiado"})
+			set ahora to current date
+			repeat with i from 1 to total
+				set segundos to ""
+				try
+					set segundos to ((item i of fechasBuzon) - ahora) as integer
+				end try
+				set end of filas to {item i of idsBuzon, segundos}
+			end repeat
 		else
 			return my codificar({"operacion_invalida"})
 		end if

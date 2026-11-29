@@ -148,6 +148,145 @@ class CapturaMailApp(unittest.TestCase):
                          {"ok": False, "error": "tiempo_agotado"})
 
 
+class LecturaOrdenada(CapturaMailApp):
+    """v3.28.20 (prueba real 2026-11-29): para «los 50 más antiguos» el modelo
+    salió del lector con un AppleScript propio. Con `orden` o `desde`, Mail
+    solo da id y antigüedad de cada correo; el lector ordena y lee los
+    elegidos con la misma verificación de identidad."""
+
+    def indice(self, *pares):
+        return ["ok", "cuenta-simulada", len(pares), [list(p) for p in pares]]
+
+    def lectura(self, *filas):
+        return ["ok", "cuenta-simulada", len(filas), list(filas)]
+
+    def test_antiguos_lee_primero_los_de_fecha_mas_lejana(self):
+        self.poner_respuestas(
+            self.indice((1, -10), (2, -900), (3, -50), (4, "")),
+            self.lectura(self.fila(2, "m2@example.invalid", "Viejo"),
+                         self.fila(3, "m3@example.invalid", "Medio")),
+        )
+        r = lector.leer({**self.peticion, "orden": "antiguos", "limite": 2})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [2, 3])
+        self.assertEqual((r["orden"], r["desde"], r["total"]), ("antiguos", 1, 4))
+        primera, segunda = (c.args[0] for c in self.osa.call_args_list)
+        self.assertEqual(primera[2:6], ["indice", "Cuenta de prueba", "Entrada",
+                                        str(lector.th.MAX_ENTRADA_SANITIZAR)])
+        # La segunda llamada es la lectura verificada, sin cuerpo y atada a la cuenta.
+        self.assertEqual(segunda[2], "cuerpos")
+        self.assertEqual(segunda[6:], ["cuenta-simulada", "0", "2", "3"])
+
+    def test_desde_salta_posiciones_en_el_orden_pedido(self):
+        self.poner_respuestas(
+            self.indice((1, -10), (2, -900), (3, -50)),
+            self.lectura(self.fila(3, "m3@example.invalid", "Medio")),
+        )
+        r = lector.leer({**self.peticion, "desde": 2, "limite": 1})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [3])
+        self.assertEqual(r["orden"], "recientes")
+
+    def test_desde_mas_alla_del_final_no_lee_nada(self):
+        self.poner_respuestas(self.indice((1, -10)))
+        r = lector.leer({**self.peticion, "orden": "antiguos", "desde": 5})
+        self.assertEqual(r["correos"], [])
+        self.osa.assert_called_once()
+
+    def test_ventana_filtra_por_antiguedad_y_descarta_sin_fecha(self):
+        self.poner_respuestas(
+            self.indice((1, -3600), (2, -7 * 3600), (3, "")),
+            self.lectura(self.fila(1, "m1@example.invalid", "Reciente")),
+        )
+        r = lector.leer({**self.peticion, "orden": "antiguos", "ventana_horas": 2})
+        self.assertEqual(r["total"], 1)
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [1])
+
+    def test_la_lectura_se_parte_en_sublotes(self):
+        pares = [(i, -i) for i in range(1, 251)]
+        elegidos = list(range(250, 0, -1))
+        self.poner_respuestas(self.indice(*pares), *(
+            self.lectura(*(self.fila(i, "m%d@example.invalid" % i, "A") for i in elegidos[k:k + 100]))
+            for k in range(0, 250, 100)))
+        r = lector.leer({**self.peticion, "orden": "antiguos", "limite": 250})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], elegidos)
+        self.assertEqual(self.osa.call_count, 4)
+
+    def test_parametros_invalidos(self):
+        for malo in ({"orden": "fecha"}, {"desde": 0}, {"desde": "2"},
+                     {"desde": True}, {"orden": None}):
+            with self.assertRaisesRegex(lector.ErrorCaptura, "orden_o_desde_invalido"):
+                lector.leer({**self.peticion, **malo})
+        self.osa.assert_not_called()
+
+    def test_indice_malformado_detiene_la_captura(self):
+        for malo in (self.indice((1, -10), (1, -20)),          # id repetido
+                     self.indice((1, "ayer")),                 # antigüedad no entera
+                     ["ok", "cuenta-simulada", 3, [[1, -10]]]):  # total no cuadra
+            self.poner_respuestas(malo)
+            with self.assertRaisesRegex(lector.ErrorCaptura, "respuesta_mail_invalida"):
+                lector.leer({**self.peticion, "orden": "antiguos"})
+
+    def test_una_fecha_futura_no_bloquea_el_buzon(self):
+        # Revisión Codex (PR #240): con un tope de +24 h, este índice abortaba
+        # la lectura entera aunque el correo 2 no estuviera entre los pedidos.
+        self.poner_respuestas(
+            self.indice((1, -3600), (2, 86401)),
+            self.lectura(self.fila(1, "m1@example.invalid", "Antiguo")),
+        )
+        r = lector.leer({**self.peticion, "orden": "antiguos", "limite": 1})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [1])
+        self.assertEqual(r["total"], 2)
+
+    def test_una_fecha_futura_cuenta_como_la_mas_reciente(self):
+        self.poner_respuestas(
+            self.indice((1, -3600), (2, 10 * 86400)),
+            self.lectura(self.fila(2, "m2@example.invalid", "Futuro")),
+        )
+        r = lector.leer({**self.peticion, "orden": "recientes", "limite": 1})
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [2])
+
+    def test_cuenta_distinta_entre_indice_y_lectura_detiene(self):
+        self.poner_respuestas(
+            self.indice((1, -10)),
+            ["ok", "otra-cuenta", 1, [self.fila(1, "m1@example.invalid", "A")]])
+        with self.assertRaisesRegex(lector.ErrorCaptura, "cuenta_cambiada"):
+            lector.leer({**self.peticion, "orden": "antiguos"})
+
+    def test_sin_orden_ni_desde_la_lectura_es_la_de_siempre(self):
+        self.poner_respuestas(self.lectura(self.fila(5, "m5@example.invalid", "A")))
+        r = lector.leer({**self.peticion, "limite": 1})
+        self.assertNotIn("orden", r)
+        self.assertEqual(self.osa.call_args.args[0][2], "metadatos")
+
+    def test_el_indice_no_pide_asunto_remitente_ni_cuerpo(self):
+        script = lector._SCRIPT.read_text(encoding="utf-8")
+        rama = script[script.index('else if operacion is "indice" then'):]
+        rama = rama[:rama.index("\t\telse\n")]
+        self.assertIn("id of every message of buzonElegido", rama)
+        self.assertIn("date received of every message of buzonElegido", rama)
+        for campo in ("sender", "subject", "content", "message id"):
+            self.assertNotIn(campo, rama)
+
+    def test_el_indice_no_empareja_si_el_buzon_cambia_entre_medias(self):
+        # Revisión Codex (PR #240): ids y fechas se piden por separado y se
+        # emparejan por posición; con un correo que sale y otro que entra, el
+        # recuento cuadra pero las fechas no. Los ids se piden antes y después.
+        script = lector._SCRIPT.read_text(encoding="utf-8")
+        rama = script[script.index('else if operacion is "indice" then'):]
+        rama = rama[:rama.index("\t\telse\n")]
+        antes = rama.index("set idsBuzon to id of every message of buzonElegido")
+        fechas = rama.index("set fechasBuzon to date received of every message of buzonElegido")
+        despues = rama.index("set idsDespues to id of every message of buzonElegido")
+        self.assertLess(antes, fechas)
+        self.assertLess(fechas, despues)
+        self.assertIn('idsDespues is not idsBuzon then return my codificar({"buzon_cambiado"})', rama)
+        self.assertLess(rama.index("buzon_cambiado"), rama.index("repeat with i from 1 to total"))
+
+    def test_buzon_cambiado_es_un_error_estable(self):
+        self.poner_respuestas(["buzon_cambiado"])
+        with self.assertRaisesRegex(lector.ErrorCaptura, "buzon_cambiado"):
+            lector.leer({**self.peticion, "orden": "antiguos"})
+
+
 class NombresConTilde(unittest.TestCase):
     """v3.28.9 (prueba real 2026-11-23): Mail guardaba «Leer Después» en NFD
     y el config lo trae en NFC; con `isEqualToString:` a secas el lector daba
