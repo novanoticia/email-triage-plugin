@@ -52,8 +52,10 @@ Se activa cuando el usuario dice "deshaz el triaje", "undo", "revierte los movim
    evento `move_failed` ni `undone` posterior con su `message_id` (ni figure
    en los `fallidos` de su `move_batch_done`, desde v3.21.4), mover el
    correo de `to_folder` de vuelta a `from_folder`. En Mail.app usa
-   `montar-mover` con esos buzones invertidos, la pareja
-   `message_id`/`mail_id` y `mail_account_id` del diario. Registra en
+   `montar-mover` con esos buzones invertidos, el `message_id`, el
+   `mail_account_id` y, como instancia, el `mail_id_destino` que devuelve
+   `estado-log` (el id del correo en su destino; v3.28.19). Si no lo trae,
+   usa el `mail_id`: es un lote anterior a la v3.28.19. Registra en
    `revertidos` solo los recibos con estado `confirmado`. Si falta la
    identidad (diario antiguo) o el resultado es incierto, presenta el
    mensaje para revisión manual en Mail.app.

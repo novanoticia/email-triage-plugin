@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.18).
+"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.19).
 
 Extrae a código las partes del SKILL.md que no deben depender de la
 aritmética mental del modelo:
@@ -3252,9 +3252,17 @@ def _resultado_lote_mail(recibo):
             return None
         mids.add(mid)
         ids.add(instancia)
-        resultados.append({"message_id": mid, "mail_id": instancia,
-                           "from_folder": origen, "to_folder": destino,
-                           "estado": estado})
+        fila_ok = {"message_id": mid, "mail_id": instancia,
+                   "from_folder": origen, "to_folder": destino, "estado": estado}
+        # v3.28.19: id del correo en el destino, opcional y solo si se
+        # confirmó (el SCRIPT 3 lo da al verificar la llegada por message id).
+        if "mail_id_destino" in fila:
+            destino_id = fila["mail_id_destino"]
+            if (estado != "confirmado" or type(destino_id) is not int
+                    or not 0 < destino_id < 2**31):
+                return None
+            fila_ok["mail_id_destino"] = destino_id
+        resultados.append(fila_ok)
     fallidos = [f["message_id"] for f in resultados if f["estado"] != "confirmado"]
     return {"lote_id": lote, "mail_account_id": cuenta, "resultados": resultados,
             "n_ok": len(resultados) - len(fallidos), "n_lanzados": len(resultados),
@@ -3982,7 +3990,7 @@ def _estado_sesiones(registros):
         if not isinstance(sid, str) or not sid.strip():
             continue
         s = sesiones.setdefault(sid, {"correos": {}, "cierres": [], "recibos_mail": {},
-                                      "fallidos": set(), "ambiguos": set(), "ts": None,
+                                      "destinos_mail": {}, "fallidos": set(), "ambiguos": set(), "ts": None,
                                       "ultimo_sello": None})
         ev = reg.get("event")
         mid = reg.get("message_id")
@@ -4004,6 +4012,10 @@ def _estado_sesiones(registros):
                     s["recibos_mail"][recibo["lote_id"]] = {
                         _identidad_movimiento_mail(fila): fila["estado"]
                         for fila in recibo["resultados"]
+                    }
+                    s["destinos_mail"][recibo["lote_id"]] = {
+                        _identidad_movimiento_mail(fila): fila["mail_id_destino"]
+                        for fila in recibo["resultados"] if "mail_id_destino" in fila
                     }
             continue
         if ev == EVENTO_DESHACER:
@@ -4146,6 +4158,11 @@ def _resumen_sesion(sid, s, detalle, incluir_sin_cerrar=False, ahora=None):
                 and isinstance(reg.get("mail_account_id"), str)
                 and reg["mail_account_id"].strip()):
             correo.update(mail_id=reg["mail_id"], mail_account_id=reg["mail_account_id"])
+            # v3.28.19: deshacer busca el correo en su destino por este id.
+            destino_id = s["destinos_mail"].get(lote, {}).get(
+                _identidad_movimiento_mail(reg)) if isinstance(lote, str) else None
+            if resultado_mail == "confirmado" and destino_id is not None:
+                correo["mail_id_destino"] = destino_id
         if inyeccion:
             correo["injection_subject"] = True
         correos.append(correo)
@@ -4351,7 +4368,10 @@ def cmd_cerrar_deshacer(ruta, datos) -> dict:
         for mid in mids:
             correo = por_mid[mid]
             if "mail_id" in correo:
-                identidad = (correo["mail_account_id"], mid, correo["mail_id"],
+                # v3.28.19: el movimiento inverso parte de la instancia del
+                # destino, que en iCloud tiene otro id (mail_id_destino).
+                identidad = (correo["mail_account_id"], mid,
+                             correo.get("mail_id_destino", correo["mail_id"]),
                              correo["to_folder"], correo["from_folder"])
                 esperados[identidad] = confirmado
     if esperados:
@@ -5166,6 +5186,12 @@ def _lista_applescript(valores):
     return "{" + ", ".join(applescript_quote(v) for v in valores) + "}"
 
 
+# v3.28.19 (prueba real 2026-11-29): en iCloud, Mail da al correo movido
+# un id nuevo en el destino (47 de 48 movimientos; ninguno conservó el id).
+# Buscarlo en destino por el id de origen daba siempre 0: todos los lotes
+# salían no_verificado y ninguno se podía deshacer. La llegada se comprueba
+# por message id: antes de mover no había ninguno en destino (previos), el id
+# de origen ya no está en origen y en destino hay exactamente uno.
 def _bloque_repeat_mover(ok, fail, lista, box, identidades=None):
     """Mueve una coincidencia inequívoca y verifica su identidad en destino."""
     iniciar = preparar = comprobacion = intento = resultado = ""
@@ -5178,10 +5204,18 @@ def _bloque_repeat_mover(ok, fail, lista, box, identidades=None):
         )
         comprobacion = ' and idCandidato is idRevisado'
         intento = '                            set estadoMovimiento to "no_verificado"\n'
+        # v3.28.19: el recibo confirmado lleva el id que Mail dio al correo
+        # en el destino (mail_id_destino), que es el que necesita deshacer.
         resultado = (
-            '        if moved then set estadoMovimiento to "confirmado"\n'
+            '        if moved then\n'
+            '            set estadoMovimiento to "confirmado"\n'
+            '            set cierreFila to ' + applescript_quote('","mail_id_destino":')
+            + ' & (idDestino as string) & "}"\n'
+            '        else\n'
+            '            set cierreFila to ' + applescript_quote('"}') + '\n'
+            '        end if\n'
             '        set end of resultados to (item indiceID of recibos'
-            + lista + ') & estadoMovimiento & ' + applescript_quote('"}') + '\n'
+            + lista + ') & estadoMovimiento & cierreFila\n'
         )
     return (
         '    set ' + ok + ' to 0\n'
@@ -5204,9 +5238,10 @@ def _bloque_repeat_mover(ok, fail, lista, box, identidades=None):
         '                            move candidato to ' + box + '\n'
         '                            repeat with comprobacion from 1 to 3\n'
         '                                set restantes to (messages of srcBox whose id is idCandidato)\n'
-        '                                set llegados to (messages of ' + box + ' whose id is idCandidato)\n'
+        '                                set llegados to (messages of ' + box + ' whose message id is midBuscado)\n'
         '                                if (count of restantes) is 0 and (count of llegados) is 1 then\n'
         '                                    if message id of (item 1 of llegados) is midBuscado then\n'
+        '                                        set idDestino to id of (item 1 of llegados)\n'
         '                                        set ' + ok + ' to ' + ok + ' + 1\n'
         '                                        set moved to true\n'
         '                                        exit repeat\n'

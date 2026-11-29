@@ -79,7 +79,9 @@ el destino de respuesta difiere del origen.
 
 El script exige una coincidencia única en origen y verifica que coincide
 con `mail_id`. Tras moverla, comprueba que esa instancia ya no está en origen
-y sí está en destino. Si el recibo dice `no_verificado`, revisa ambos buzones
+y que en destino hay exactamente un mensaje con su Message-ID, que antes no
+estaba. En iCloud Mail le da otro id en el destino: el recibo confirmado lo
+trae en `mail_id_destino` (v3.28.19). Si el recibo dice `no_verificado`, revisa ambos buzones
 antes de reintentar o incluir el mensaje en el resumen de éxitos. Cuando
 falte el helper, presenta la propuesta para ejecutarla en Mail.app.
 
