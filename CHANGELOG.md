@@ -17,7 +17,9 @@ por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estruct
   tarjeta válidos. La comparación es por palabra completa, sin distinguir
   mayúsculas ni tildes. La salida solo dice cuántos correos se quedaron fuera,
   nunca qué término coincidió, y si la clave está mal escrita no se envía
-  nada. Hasta ahora lo hacía el modelo por su cuenta: en la prueba real del
+  nada. Tampoco sale nada si el perfil mínimo que acompaña a cada envío lleva
+  uno de esos términos o un dato bancario: el modelo tiene que reescribirlo.
+  Hasta ahora lo hacía el modelo por su cuenta: en la prueba real del
   29-11-2026 apartó con un script propio 9 de 99 correos antes de enviarlos a
   OpenAI. Sin la clave, todo funciona como antes.
 

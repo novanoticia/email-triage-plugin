@@ -347,8 +347,9 @@ filtros:
   # completa, sin distinguir mayúsculas ni tildes; mínimo 3 caracteres), p. ej.
   # tu nombre completo, tu dirección o tu DNI. Con datos_bancarios: true,
   # tampoco los que traigan un IBAN o un número de tarjeta válidos. Esos
-  # correos los evalúa el principal. Lo aplica el script, también con otra
-  # copia del config: manda la unión con este fichero.
+  # correos los evalúa el principal. El perfil mínimo, que acompaña a cada
+  # envío, tampoco puede llevarlos: si los lleva, no sale nada. Lo aplica el
+  # script, también con otra copia del config: manda la unión con este fichero.
 
   palabras_clave_boost:
   # Formato con peso:

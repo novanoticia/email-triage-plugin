@@ -165,7 +165,9 @@ salga un correo con alguno de sus `terminos` (palabra completa, sin distinguir
 mayúsculas ni tildes) o, con `datos_bancarios: true`, un IBAN o una tarjeta
 válidos. Esas filas vuelven con `privacidad_no_enviado` y `usar_principal`; la
 salida trae solo recuentos en `privacidad`. El CLI une el filtro del
-`config.yaml` de la base con el de `--config`: otra copia solo lo endurece.
+`config.yaml` de la base con el de `--config`: otra copia solo lo endurece. El
+perfil mínimo viaja en cada petición: si lleva un término o un dato bancario, el
+lote se detiene sin enviar nada (`privacidad_perfil`).
 
 La API Decisions admite **Zero Data Retention** y procesamiento regional en Europa
 (EEE + Suiza) para **clientes elegibles**, con acuerdos y condiciones de la

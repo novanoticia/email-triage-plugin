@@ -162,6 +162,24 @@ class TestClasificadores(unittest.TestCase):
         t.assert_not_called()
 
 
+    def test_perfil_con_dato_privado_detiene_el_lote(self):
+        # Revisión de seguridad, PR #241: el perfil mínimo viaja en cada
+        # petición, así que un término o un IBAN en él no puede salir.
+        for perfil, filtro in (("Perfil de " + NOMBRE + ", que coordina talleres.", [NOMBRE]),
+                               ("Cobro en " + IBAN + "; coordino talleres.", [])):
+            with self.subTest(perfil=perfil):
+                p, cfg = lote_mixto()
+                p = j.preparar({"perfil_minimo": perfil, "emails": [{
+                    "id": "1", "asunto": "Taller", "remitente": "ana@example.invalid",
+                    "cuerpo": "Quiero inscribirme al taller del sábado por la mañana."}]})
+                t = Mock(side_effect=respuesta)
+                r = j.comparar(p, con_filtro(cfg, filtro, True), ACTIVO, t)
+                self.assertFalse(r["ok"])
+                self.assertEqual(r["motivo"], "privacidad_perfil")
+                t.assert_not_called()
+                self.assertNotIn("1332", json.dumps(r))
+
+
 class TestEvaluadoresLLM(unittest.TestCase):
     def test_el_correo_con_el_termino_no_sale(self):
         p, cfg = lote_mixto()
@@ -174,6 +192,17 @@ class TestEvaluadoresLLM(unittest.TestCase):
         self.assertNotIn("Ferrandiz", json.dumps(t.call_args[0][0], ensure_ascii=False))
         self.assertEqual(r["resultados"][0]["motivo"], "privacidad_no_enviado")
         self.assertEqual(r["privacidad"]["excluidos"], 1)
+
+    def test_perfil_con_dato_privado_detiene_el_lote(self):
+        p, cfg = lote_mixto()
+        p["perfil_minimo"] = "Perfil de " + NOMBRE + "."
+        t = Mock(return_value=sobre("openai", cfg, ident="2"))
+        with patch.dict(os.environ, {"OPENAI_API_KEY": CLAVE}):
+            r = ev.procesar(p, con_filtro(cfg, [NOMBRE]), dict(ACTIVO, proveedor="openai"),
+                            t, "comparar")
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["motivo"], "privacidad_perfil")
+        t.assert_not_called()
 
 
 class TestConfigDeLaBase(unittest.TestCase):

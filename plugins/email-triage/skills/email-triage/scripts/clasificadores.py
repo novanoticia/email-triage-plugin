@@ -465,11 +465,14 @@ def _estado(e, perfil):
     return None
 
 
-def privacidad(cfg):
+def privacidad(cfg, perfil):
     """v3.28.21: `(terminos, datos_bancarios)` del config, o el lote se detiene
-    antes de enviar nada (`privacidad_invalida`)."""
+    antes de enviar nada: `privacidad_invalida` si la forma no vale y
+    `privacidad_perfil` si el perfil mínimo, que viaja en cada petición, lleva
+    un término o un dato bancario (revisión de seguridad del PR #241)."""
     priv = th.privacidad_externos(cfg)
     _exigir(priv is not None, "privacidad_invalida")
+    _exigir(not th.contiene_dato_privado((perfil,), *priv), "privacidad_perfil")
     return priv
 
 
@@ -713,7 +716,7 @@ def procesar(p, cfg, capa, transporte, modo, prov):
         salida["requiere_simulacion"] = modo == "comparar"
         _exigir(c["acepta_envio_datos"], "envio_no_autorizado")
         filas, activos = _filas(p), _opciones(cfg)
-        priv = privacidad(cfg)
+        priv = privacidad(cfg, p["perfil_minimo"])
         preguntas = prov.preguntas(cfg, _activos_para_preguntas(activos, modo))
         preparados = []
         # Validar todo el lote antes de acceder a credenciales o enviar un solo byte.

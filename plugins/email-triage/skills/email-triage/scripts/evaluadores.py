@@ -253,7 +253,7 @@ def procesar(p, cfg, capa, transporte=None, modo="comparar"):
                 "modo_no_coincide_con_comando")
         _exigir(c["acepta_envio_datos"], "envio_no_autorizado")
         filas, activos = nc._filas(p), nc._opciones(cfg)
-        priv = nc.privacidad(cfg)   # v3.28.21, antes de enviar nada
+        priv = nc.privacidad(cfg, p["perfil_minimo"])   # v3.28.21, antes de enviar nada
         esq = esquema_evaluador(cfg)
         fronteras = None
         if modo == "hibrido":

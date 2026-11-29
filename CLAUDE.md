@@ -219,8 +219,9 @@ rompes la conformidad (gate #7) y el skill deja de cargar fuera de Claude.
   de envío (`clasificadores.procesar` y `evaluadores.procesar`), antes de la
   credencial, con la fila en `privacidad_no_enviado`. Los CLI unen el filtro del
   `config.yaml` de la base (`privacidad_de_base`): una copia en `--config` solo
-  lo endurece. Una forma inválida detiene el lote sin enviar nada. La salida da
-  recuentos, nunca el término. Prueba real 2026-11-29: el modelo filtró con un
+  lo endurece. Una forma inválida detiene el lote sin enviar nada, y también un
+  `perfil_minimo` con un término o un dato bancario (`privacidad_perfil`): viaja
+  en cada petición. La salida da recuentos, nunca el término. Prueba real 2026-11-29: el modelo filtró con un
   script propio.
 - **Dos garantías distintas, no las confundas.** El *escapado*
   (`escapar-applescript` para el message-id; los nombres de cuenta/carpeta) es

@@ -152,7 +152,8 @@ decide el script con `filtros.no_enviar_a_externos` del config (términos y
 el principal. No apliques un filtro de privacidad propio ni apartes correos
 del lote por ese motivo. Si la persona quiere que algo no salga, propón añadirlo a esa clave y
 di cuántos correos excluyó cada ejecución (`privacidad.excluidos`), nunca qué
-término coincidió.
+término coincidió. Con `privacidad_perfil` no salió nada: el perfil mínimo lleva
+un término o un dato bancario; reescríbelo sin ellos y vuelve a lanzar.
 <!-- i18n:fin -->
 
 Lee la configuración antes de cualquier fase. Contiene perfil, carpetas y pesos.
