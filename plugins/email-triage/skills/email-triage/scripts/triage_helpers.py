@@ -4727,9 +4727,12 @@ _TRAMO_DIGITOS = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9])*(?![0-9])")
 
 
 def normalizar_privacidad(texto):
-    """Sin tildes, sin mayúsculas y con los espacios reducidos a uno."""
+    """Sin tildes, sin mayúsculas, sin invisibles (Cf) y con los espacios
+    reducidos a uno. El asunto saneado conserva los Cf: «Lu\\u200bcía» no
+    coincidía con «Lucía» (revisión de seguridad, PR #241)."""
     t = unicodedata.normalize("NFKD", texto)
-    t = "".join(ch for ch in t if not unicodedata.combining(ch)).casefold()
+    t = "".join(ch for ch in t if not unicodedata.combining(ch)
+                and unicodedata.category(ch) != "Cf").casefold()
     return " ".join(unicodedata.normalize("NFKC", t).split())
 
 
@@ -4824,9 +4827,11 @@ def contiene_dato_privado(textos, terminos, bancarios):
     """True si algún texto contiene un término (palabra completa) o, con
     `bancarios`, un IBAN o una tarjeta válidos. `terminos` ya normalizados."""
     for texto in textos:
-        # Saltos de línea, tabuladores y espacios duros pasan a un espacio:
-        # un número partido entre líneas no se escapa (revisión Codex, PR #241).
-        plano = " ".join(texto.split())
+        # Saltos de línea, tabuladores y espacios duros pasan a un espacio, y
+        # los invisibles (Cf) se quitan: un número partido entre líneas o con
+        # un U+200B entre grupos no se escapa (revisiones del PR #241).
+        plano = " ".join("".join(ch for ch in texto
+                                 if unicodedata.category(ch) != "Cf").split())
         if bancarios and (_hay_iban(plano) or _hay_tarjeta(plano)):
             return True
         n = normalizar_privacidad(texto)

@@ -76,6 +76,9 @@ class TestFormaYCoincidencia(unittest.TestCase):
         self.assertTrue(th.contiene_dato_privado(["Hola LUCÍA,"], t, False))
         self.assertTrue(th.contiene_dato_privado(["Lucía:\nte escribo"], t, False))
         self.assertFalse(th.contiene_dato_privado(["Lucianas del barrio"], t, False))
+        # El asunto saneado conserva invisibles (Cf): no parten el término.
+        for invisible in ("​", "­", "⁠"):
+            self.assertTrue(th.contiene_dato_privado(["Para Lu" + invisible + "cía"], t, False))
         d = th.privacidad_externos({"filtros": {"no_enviar_a_externos": {
             "terminos": ["persona@example.invalid"]}}})[0]
         self.assertTrue(th.contiene_dato_privado(
@@ -97,7 +100,8 @@ class TestFormaYCoincidencia(unittest.TestCase):
         # Revisión Codex, PR #241: partidos entre líneas, con tabulador o con
         # espacio duro tampoco se escapan.
         for texto in ("Tarjeta 4111 1111\n1111 1111", "IBAN ES91 2100\n0418 4502 0005 1332",
-                      "4111 1111 1111 1111", "ES91\t2100 0418 4502 0005 1332"):
+                      "4111 1111 1111 1111", "ES91\t2100 0418 4502 0005 1332",
+                      "4111\u200b1111 1111 1111", "ES91 2100\u200b0418 4502 0005 1332"):
             with self.subTest(texto=texto):
                 self.assertTrue(th.contiene_dato_privado([texto], (), True))
         # Revisión Codex, PR #241: países fuera de SEPA (registro SWIFT completo).
