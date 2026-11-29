@@ -100,6 +100,13 @@ class TestFormaYCoincidencia(unittest.TestCase):
                       "4111 1111 1111 1111", "ES91\t2100 0418 4502 0005 1332"):
             with self.subTest(texto=texto):
                 self.assertTrue(th.contiene_dato_privado([texto], (), True))
+        # Revisión Codex, PR #241: países fuera de SEPA (registro SWIFT completo).
+        self.assertEqual(len(th._IBAN_LARGO), 89)
+        for texto in ("TR330006100519786457841326", "TR33 0006 1005 1978 6457 8413 26",
+                      "BR1800360305000010009795493C1", "SA0380000000608010167519"):
+            with self.subTest(texto=texto):
+                self.assertTrue(th.contiene_dato_privado([texto], (), True))
+        self.assertFalse(th.contiene_dato_privado(["TR330006100519786457841327"], (), True))
         # Dígito de control o Luhn erróneos, o enmascarados: no cuentan.
         for texto in ("ES91 2100 0418 4502 0005 1333", "4111 1111 1111 1112",
                       "ES** **** **** **** **** 1332", "Pedido 1234567890123",
