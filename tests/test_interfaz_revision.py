@@ -36,6 +36,12 @@ class TestStubEnSkill(unittest.TestCase):
                       "El silencio nunca es aceptación."):
             self.assertIn(frase, self.k)
 
+    def test_la_pregunta_que_se_entiende_sola_esta_siempre_en_contexto(self):
+        for frase in ("**La pregunta se entiende sola (v3.28.18, rige aunque no leas la referencia).**",
+                      "va en tu respuesta, en el mismo mensaje, con una columna «Qué es»",
+                      "la pregunta repite esas filas"):
+            self.assertIn(frase, self.k)
+
     def test_el_stub_manda_leer_la_referencia(self):
         self.assertIn("`references/interfaz-revision.md`", self.k)
         self.assertTrue(os.path.exists(os.path.join(SKILL, "references", "interfaz-revision.md")))
@@ -80,8 +86,33 @@ class TestReferenciaInterfaz(unittest.TestCase):
         self.assertIn("Los números no se reasignan aunque cambie un tier", self.p)
 
     def test_formato_compacto_y_detalle_bajo_peticion(self):  # F4
-        self.assertIn("| #N | [Asunto] · [Remitente] · [DD/MM] | X | ▲ [razón] · ▼ [razón] |", self.t)
+        self.assertIn("| #N | [Asunto] · [Remitente] · [DD/MM] | [qué es] | X | ▲ [razón] · ▼ [razón] |", self.t)
         self.assertIn("`detalle #N`", self.p)
+
+    # v3.28.18 (prueba real 2026-11-29): en confirmación, lote y veloz la
+    # pregunta solo daba números; asunto y contenido quedaban en salidas de
+    # comandos plegadas o más arriba, y la persona no podía decidir.
+    def test_la_tabla_dice_que_es_cada_correo(self):
+        self.assertIn("| # | Correo | Qué es | Score | ▲ / ▼ |", self.t)
+        for trozo in ("**Qué es (v3.28.18).**", "a partir del texto saneado",
+                      "de qué trata el correo y qué pide",
+                      "No copies frases del correo ni enlaces"):
+            self.assertIn(trozo, self.p)
+
+    def test_la_pregunta_se_entiende_sola(self):
+        for trozo in ("**La pregunta se entiende sola (v3.28.18), en todos los modos que preguntan.**",
+                      "en el mismo mensaje y justo antes de la pregunta",
+                      "nunca solo en la salida de un comando",
+                      "la pregunta del diálogo repite, una por línea, las filas de los correos por los que pregunta"):
+            self.assertIn(trozo, self.p)
+        # La regla va antes de las opciones de confirmación, no después.
+        self.assertLess(self.p.index("**La pregunta se entiende sola"),
+                        self.p.index("«Sí, los [N] / Sí, excepto… / No»"))
+
+    def test_el_veloz_no_recorta_el_que_es(self):
+        veloz = plano(leer("references", "modo-veloz.md"))
+        self.assertIn("(asunto · qué es · banderita+tier · score)", veloz)
+        self.assertIn("El «qué es» y la pregunta que se entiende sola del 4.K no se recortan", veloz)
 
     def test_reading_later_no_se_pregunta(self):  # F1
         self.assertIn("`READING_LATER` no se pregunta porque no se mueve", self.p)

@@ -14,7 +14,7 @@ compatibility: >
   PyYAML es necesario para mover correo.
 license: Apache-2.0
 metadata:
-  version: "3.28.17"
+  version: "3.28.18"
   author: novanoticia
 ---
 
@@ -778,6 +778,12 @@ que queda como formato de detalle, y sobre el «uno a uno» de 4.G.
 explícito mueve correo. Una respuesta vacía, sin opción elegida o ambigua **no mueve
 nada**: dilo y vuelve a preguntar una sola vez; si tampoco es explícita, cierra sin
 mover. El silencio nunca es aceptación.
+
+**La pregunta se entiende sola (v3.28.18, rige aunque no leas la referencia).**
+Antes de preguntar si mueves, la tabla de los correos por los que preguntas va en
+tu respuesta, en el mismo mensaje, con una columna «Qué es» (de qué trata y qué
+pide, en unas 12 palabras tuyas). Si usas un diálogo de opciones, la pregunta
+repite esas filas: el diálogo puede tapar lo anterior.
 
 ### 4.J — Evaluación de hilos como unidad
 

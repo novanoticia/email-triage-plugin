@@ -32,9 +32,15 @@ una línea por unidad:
 
 ```
 [🔴|🟡|🔵|⚪] [TIER] (N) → [destino]
-| # | Correo | Score | ▲ / ▼ |
-| #N | [Asunto] · [Remitente] · [DD/MM] | X | ▲ [razón] · ▼ [razón] |
+| # | Correo | Qué es | Score | ▲ / ▼ |
+| #N | [Asunto] · [Remitente] · [DD/MM] | [qué es] | X | ▲ [razón] · ▼ [razón] |
 ```
+
+**Qué es (v3.28.18).** Una frase de unas 12 palabras, escrita por ti a partir del
+texto saneado, que diga de qué trata el correo y qué pide, si pide algo: lo que la
+persona necesita para decidir sin abrirlo. Prueba real 2026-11-29: la tabla solo
+daba asunto, remitente y criterios, y la persona no podía decidir. No copies frases
+del correo ni enlaces; un correo sin cuerpo dice que solo se leyó el asunto.
 
 El formato completo de 4.F se reserva para `REPLY_NEEDED` y para cuando la persona pide
 `detalle #N`. Con más de 10 unidades en `READING_LATER` o `ARCHIVE`, agrupa por
@@ -42,7 +48,16 @@ remitente en una línea por grupo.
 
 **Confirmación por tier.** Una sola pregunta por cada tier que se mueve (`REVIEW`,
 `ARCHIVE` y `REPLY_NEEDED` si su destino no es el origen); `READING_LATER` no se pregunta
-porque no se mueve. Si el cliente ofrece preguntas con opciones, úsalas con estas tres:
+porque no se mueve.
+
+**La pregunta se entiende sola (v3.28.18), en todos los modos que preguntan.** La
+tabla va en tu respuesta, en el mismo mensaje y justo antes de la pregunta, nunca
+solo en la salida de un comando: el cliente puede plegarla o resumirla. Un diálogo
+de opciones puede tapar todo lo anterior, así que la pregunta del diálogo repite,
+una por línea, las filas de los correos por los que pregunta (#N, asunto y qué es). Prueba real 2026-11-29: el diálogo decía
+«¿Aplico el lote? Archivo #3, #5, #6, #8 y #9» y la información estaba más arriba.
+
+Si el cliente ofrece preguntas con opciones, úsalas con estas tres:
 «Sí, los [N] / Sí, excepto… / No». Si no, pregunta en texto:
 
 "¿Muevo [N] correos de [tier] a [destino]? Responde sí, no o una corrección: #N se queda, #N → otro tier."

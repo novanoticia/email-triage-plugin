@@ -56,9 +56,9 @@ frases:
   - {clave: compacto.cabecera, fichero: references/interfaz-revision.md,
      patron: '^(\[🔴\|🟡\|🔵\|⚪\] \[TIER\] \(N\) → \[destino\])$'}
   - {clave: compacto.columnas, fichero: references/interfaz-revision.md,
-     patron: '^(\| # \| Correo \| Score \| ▲ / ▼ \|)$'}
+     patron: '^(\| # \| Correo \| Qué es \| Score \| ▲ / ▼ \|)$'}
   - {clave: compacto.fila, fichero: references/interfaz-revision.md,
-     patron: '^(\| #N \| \[Asunto\] · \[Remitente\] · \[DD/MM\] \| X \| ▲ \[razón\] · ▼ \[razón\] \|)$'}
+     patron: '^(\| #N \| \[Asunto\] · \[Remitente\] · \[DD/MM\] \| \[qué es\] \| X \| ▲ \[razón\] · ▼ \[razón\] \|)$'}
   - {clave: confirmar.opciones, fichero: references/interfaz-revision.md, riesgo: alto, lista: true,
      patron: '«(Sí, los \[N\] / Sí, excepto… / No)»'}
   - {clave: confirmar.tier, fichero: references/interfaz-revision.md, riesgo: alto,

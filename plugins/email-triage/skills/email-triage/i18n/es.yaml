@@ -230,14 +230,14 @@ frases:
     lista: false
     invariable: false
   compacto.columnas:
-    texto: '| # | Correo | Score | ▲ / ▼ |'
+    texto: '| # | Correo | Qué es | Score | ▲ / ▼ |'
     origen: original
     fuente: references/interfaz-revision.md:35
     riesgo: normal
     lista: false
     invariable: false
   compacto.fila:
-    texto: '| #N | [Asunto] · [Remitente] · [DD/MM] | X | ▲ [razón] · ▼ [razón] |'
+    texto: '| #N | [Asunto] · [Remitente] · [DD/MM] | [qué es] | X | ▲ [razón] · ▼ [razón] |'
     origen: original
     fuente: references/interfaz-revision.md:36
     riesgo: normal
@@ -246,140 +246,140 @@ frases:
   confirmar.opciones:
     texto: Sí, los [N] / Sí, excepto… / No
     origen: original
-    fuente: references/interfaz-revision.md:46
+    fuente: references/interfaz-revision.md:61
     riesgo: alto
     lista: true
     invariable: false
   confirmar.tier:
     texto: '¿Muevo [N] correos de [tier] a [destino]? Responde sí, no o una corrección: #N se queda, #N → otro tier.'
     origen: original
-    fuente: references/interfaz-revision.md:48
+    fuente: references/interfaz-revision.md:63
     riesgo: alto
     lista: false
     invariable: false
   confirmar.reintento:
     texto: 'No he movido nada: necesito un sí explícito o una corrección (#N se queda, #N → otro tier).'
     origen: original
-    fuente: references/interfaz-revision.md:63
+    fuente: references/interfaz-revision.md:78
     riesgo: alto
     lista: false
     invariable: false
   resumen.titulo:
     texto: RESUMEN DE TRIAJE
     origen: original
-    fuente: SKILL.md:757
+    fuente: SKILL.md:763
     riesgo: normal
     lista: false
     invariable: false
   resumen.informe:
     texto: '📄 Informe: [ruta del informe]'
     origen: original
-    fuente: SKILL.md:788
+    fuente: SKILL.md:794
     riesgo: normal
     lista: false
     invariable: false
   resumen.deshacer:
     texto: '↩️ Para deshacer: «deshaz el triaje»'
     origen: original
-    fuente: SKILL.md:789
+    fuente: SKILL.md:795
     riesgo: alto
     lista: false
     invariable: false
   resumen.bandeja:
     texto: '📥 Bandeja de entrada: X correos revisados'
     origen: original
-    fuente: SKILL.md:759
+    fuente: SKILL.md:765
     riesgo: normal
     lista: false
     invariable: false
   resumen.urgentes:
     texto: '   → Y urgentes identificados'
     origen: original
-    fuente: SKILL.md:760
+    fuente: SKILL.md:766
     riesgo: normal
     lista: false
     invariable: false
   resumen.pendiente:
     texto: '📂 [Carpeta pendiente]: X correos revisados'
     origen: original
-    fuente: SKILL.md:762
+    fuente: SKILL.md:768
     riesgo: normal
     lista: false
     invariable: false
   resumen.distribucion:
     texto: '   Distribución por tier:'
     origen: original
-    fuente: SKILL.md:764
+    fuente: SKILL.md:770
     riesgo: normal
     lista: false
     invariable: false
   resumen.tier_reply:
     texto: '   🔴 REPLY_NEEDED: N correos → movidos a [destino]'
     origen: original
-    fuente: SKILL.md:765
+    fuente: SKILL.md:771
     riesgo: normal
     lista: false
     invariable: false
   resumen.tier_review:
     texto: '   🟡 REVIEW:       N correos → movidos a [destino]'
     origen: original
-    fuente: SKILL.md:766
+    fuente: SKILL.md:772
     riesgo: normal
     lista: false
     invariable: false
   resumen.tier_later:
     texto: '   🔵 READING_LATER: N correos → dejados en [pendiente]'
     origen: original
-    fuente: SKILL.md:767
+    fuente: SKILL.md:773
     riesgo: normal
     lista: false
     invariable: false
   resumen.tier_archive:
     texto: '   ⚪ ARCHIVE:       N correos → movidos a [destino_archive] / archivados / dejados'
     origen: original
-    fuente: SKILL.md:768
+    fuente: SKILL.md:774
     riesgo: alto
     lista: true
     invariable: false
   resumen.scoring:
     texto: '📊 Scoring:'
     origen: original
-    fuente: SKILL.md:770
+    fuente: SKILL.md:776
     riesgo: normal
     lista: false
     invariable: false
   resumen.puntuacion:
     texto: '   Puntuación media: X.X | Máxima: X | Mínima: X'
     origen: original
-    fuente: SKILL.md:771
+    fuente: SKILL.md:777
     riesgo: normal
     lista: false
     invariable: false
   resumen.ejes:
     texto: '   Ejes dominantes: [eje con más peso en esta sesión]'
     origen: original
-    fuente: SKILL.md:772
+    fuente: SKILL.md:778
     riesgo: normal
     lista: false
     invariable: false
   resumen.criterios:
     texto: '📈 Criterios más activados:'
     origen: original
-    fuente: SKILL.md:774
+    fuente: SKILL.md:780
     riesgo: normal
     lista: false
     invariable: false
   resumen.correcciones:
     texto: '🔄 Correcciones del usuario: N (si hubo overrides)'
     origen: original
-    fuente: SKILL.md:780
+    fuente: SKILL.md:786
     riesgo: normal
     lista: false
     invariable: false
   resumen.aprendidos:
     texto: '🧠 Ajustes aprendidos aplicados:'
     origen: original
-    fuente: SKILL.md:782
+    fuente: SKILL.md:788
     riesgo: normal
     lista: false
     invariable: false
@@ -491,49 +491,49 @@ frases:
   resumen.crit_pos1:
     texto: '   ▲ [criterio positivo más frecuente]: N veces'
     origen: original
-    fuente: SKILL.md:775
+    fuente: SKILL.md:781
     riesgo: normal
     lista: false
     invariable: false
   resumen.crit_pos2:
     texto: '   ▲ [criterio positivo 2]: N veces'
     origen: original
-    fuente: SKILL.md:776
+    fuente: SKILL.md:782
     riesgo: normal
     lista: false
     invariable: false
   resumen.crit_neg1:
     texto: '   ▼ [criterio negativo más frecuente]: N veces'
     origen: original
-    fuente: SKILL.md:777
+    fuente: SKILL.md:783
     riesgo: normal
     lista: false
     invariable: false
   resumen.crit_neg2:
     texto: '   ▼ [criterio negativo 2]: N veces'
     origen: original
-    fuente: SKILL.md:778
+    fuente: SKILL.md:784
     riesgo: normal
     lista: false
     invariable: false
   resumen.remitentes:
     texto: '   Remitentes con boost: N | con penalización: N'
     origen: original
-    fuente: SKILL.md:783
+    fuente: SKILL.md:789
     riesgo: normal
     lista: false
     invariable: false
   resumen.keywords:
     texto: '   Keywords ajustadas: N'
     origen: original
-    fuente: SKILL.md:784
+    fuente: SKILL.md:790
     riesgo: normal
     lista: false
     invariable: false
   resumen.basado:
     texto: '   Basado en X correcciones de los últimos 90 días'
     origen: original
-    fuente: SKILL.md:785
+    fuente: SKILL.md:791
     riesgo: normal
     lista: false
     invariable: false
