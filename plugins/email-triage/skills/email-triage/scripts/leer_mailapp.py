@@ -128,7 +128,11 @@ def _indice_ordenado(argumentos, orden, ventana):
     del lector con un AppleScript propio, porque el lector solo daba los
     primeros del buzón. Aquí Mail solo entrega id y antigüedad de cada correo;
     asunto, remitente y cuerpo se leen después con la misma verificación de
-    identidad de siempre. Un correo sin fecha va al final en los dos órdenes.
+    identidad de siempre. Un correo sin fecha va al final en los dos órdenes;
+    con `ventana_horas` se descarta (no cuenta en `total`), porque no se puede
+    saber si cae dentro de la ventana. Como en la lectura de siempre
+    (`date received > corte`), la ventana solo acota hacia atrás: un correo
+    con fecha futura entra.
     """
     id_cuenta, total, filas = _capturar([*argumentos, ""])
     if len(filas) != total:
