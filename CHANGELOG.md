@@ -4,6 +4,23 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.18
+
+- **Las preguntas de mover se entienden solas.** Antes de preguntar si mueve
+  correos, el modelo enseña la tabla en el mismo mensaje, justo antes de la
+  pregunta, y no solo dentro de la salida de un comando, que el cliente puede
+  plegar. Si usa un diálogo de opciones, la pregunta repite las filas de los
+  correos por los que pregunta, porque el diálogo puede tapar lo anterior. En
+  la prueba real del 29-11-2026, en los modos confirmación, lote y veloz, el
+  diálogo decía «¿Aplico el lote? Archivo #3, #5, #6, #8 y #9» y no había
+  forma de decidir sin buscar más arriba.
+- **Columna «Qué es» en la tabla compacta.** Una frase de unas 12 palabras,
+  escrita por el modelo a partir del texto saneado, con de qué trata el correo
+  y qué pide, por ejemplo «boletín de la asociación: pide confirmar asistencia a
+  la reunión del jueves». No copia frases del correo ni enlaces. El modo veloz también la
+  muestra. Las traducciones `en` y `fr` de la tabla se han actualizado y
+  siguen siendo borrador sin revisar. No cambia ningún script.
+
 ## Novedades en v3.28.17
 
 - **Qué hacer si la lectura de Mail.app agota el tiempo.** El `SKILL.md`

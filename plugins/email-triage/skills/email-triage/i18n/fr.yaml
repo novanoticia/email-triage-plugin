@@ -933,14 +933,14 @@ frases:
     lista: false
     invariable: false
   compacto.columnas:
-    texto: '| # | E-mail | Score | ▲ / ▼ |'
+    texto: '| # | E-mail | De quoi il s’agit | Score | ▲ / ▼ |'
     origen: original
     fuente: references/interfaz-revision.md:30
     riesgo: normal
     lista: false
     invariable: false
   compacto.fila:
-    texto: '| #N | [Objet] · [Expéditeur] · [DD/MM] | X | ▲ [raison] · ▼ [raison] |'
+    texto: '| #N | [Objet] · [Expéditeur] · [DD/MM] | [de quoi il s’agit] | X | ▲ [raison] · ▼ [raison] |'
     origen: original
     fuente: references/interfaz-revision.md:31
     riesgo: normal

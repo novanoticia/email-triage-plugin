@@ -43,8 +43,10 @@ Cuando `modo_veloz: true`, anunciarlo al inicio y aplicar:
    sus hard rules) se mantiene.
 5. **Cuerpo recortado**: `max_caracteres_cuerpo: 800`, `max_lineas_cuerpo: 20`.
 6. **Explicación mínima**: 1 razón positiva + 1 negativa, sin rationale.
-7. **Presentación compacta**: tabla de 1 línea por correo (asunto ·
+7. **Presentación compacta**: tabla de 1 línea por correo (asunto · qué es ·
    banderita+tier · score), agrupada por tier. Sin bloque extenso por correo.
+   El «qué es» y la pregunta que se entiende sola del 4.K no se recortan
+   (v3.28.18).
 
 `modo_veloz` es compatible con `modo_simulacion` y `modo_rutina`. Ahorro
 típico estimado: ~45–60 % de tokens frente al perfil por defecto (sesión
