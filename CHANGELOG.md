@@ -4,6 +4,19 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.20
+
+- **El lector de Mail.app lee los correos más antiguos o desde una
+  posición.** La lectura de metadatos admite `"orden": "antiguos"` (o
+  `"recientes"`) y `"desde"`, la posición por la que empieza en ese orden.
+  Así se puede pedir «los 50 más antiguos» o «los siguientes 10» sin salir del
+  lector. En la prueba real del 29-11-2026 el modelo, para llegar a los más
+  antiguos, escribió su propio AppleScript fuera del plugin. Con estas
+  opciones, Mail solo entrega el identificador y la fecha de cada correo; el
+  lector los ordena por fecha de recepción y lee los elegidos con la misma
+  comprobación de identidad de siempre. Sin `orden` ni `desde`, la lectura es
+  la de antes.
+
 ## Novedades en v3.28.19
 
 - **Mail.app confirma los movimientos en iCloud.** Al mover un correo dentro

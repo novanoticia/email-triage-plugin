@@ -23,8 +23,13 @@ _ACCOUNT_ID = re.compile(r"[A-Za-z0-9._-]{1,128}")
 _MID = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+")
 _ERRORES_ORIGEN = {
     "sin_cuenta", "cuenta_ambigua", "cuenta_cambiada",
-    "sin_buzon", "buzon_ambiguo",
+    "sin_buzon", "buzon_ambiguo", "buzon_cambiado",
 }
+_ORDENES = ("recientes", "antiguos")
+_MAX_DESDE = 100_000
+# Correos por llamada al leer los elegidos tras ordenar: cada uno se busca
+# por su id en el buzón, y así cada llamada queda lejos de los 180 s.
+_SUBLOTE_ORDENADO = 100
 
 
 class ErrorCaptura(Exception):
@@ -116,6 +121,35 @@ def _filas_verificadas(filas, accesos):
     return salidas
 
 
+def _indice_ordenado(argumentos, orden, ventana):
+    """Ids del buzón ordenados por fecha de recepción (v3.28.20).
+
+    Prueba real 2026-11-29: para leer «los 50 más antiguos» el modelo salió
+    del lector con un AppleScript propio, porque el lector solo daba los
+    primeros del buzón. Aquí Mail solo entrega id y antigüedad de cada correo;
+    asunto, remitente y cuerpo se leen después con la misma verificación de
+    identidad de siempre. Un correo sin fecha va al final en los dos órdenes.
+    """
+    id_cuenta, total, filas = _capturar([*argumentos, ""])
+    if len(filas) != total:
+        raise ErrorCaptura("respuesta_mail_invalida")
+    vistos, con_fecha, sin_fecha = set(), [], []
+    for fila in filas:
+        if not (isinstance(fila, list) and len(fila) == 2 and _identidad(fila[0])
+                and fila[0] not in vistos
+                and (fila[1] == "" or (type(fila[1]) is int and fila[1] <= 86400))):
+            raise ErrorCaptura("respuesta_mail_invalida")
+        vistos.add(fila[0])
+        if fila[1] == "":
+            sin_fecha.append(fila[0])
+        elif ventana is None or fila[1] >= -ventana * 3600:
+            con_fecha.append((fila[1], fila[0]))
+    if ventana is not None:
+        sin_fecha = []
+    con_fecha.sort(key=lambda par: (par[0], par[1]), reverse=(orden == "recientes"))
+    return id_cuenta, [mail_id for _, mail_id in con_fecha] + sorted(sin_fecha)
+
+
 def leer(datos):
     if not isinstance(datos, dict):
         raise ErrorCaptura("peticion_invalida")
@@ -133,7 +167,42 @@ def leer(datos):
     correos = []
     no_disponibles = []
 
-    if operacion == "metadatos":
+    extra = {}
+    if operacion == "metadatos" and ("orden" in datos or "desde" in datos):
+        limite = datos.get("limite", 50)
+        ventana = datos.get("ventana_horas")
+        orden, desde = datos.get("orden", "recientes"), datos.get("desde", 1)
+        if not _entero(limite, 1, _MAX_LOTE) or (
+            ventana is not None and not _entero(ventana, 1, 24 * 365)
+        ):
+            raise ErrorCaptura("limite_o_ventana_invalido")
+        if orden not in _ORDENES or not _entero(desde, 1, _MAX_DESDE):
+            raise ErrorCaptura("orden_o_desde_invalido")
+        id_cuenta, ordenados = _indice_ordenado(
+            ["indice", cuenta, origen, str(th.MAX_ENTRADA_SANITIZAR)], orden, ventana)
+        total = len(ordenados)
+        elegidos = ordenados[desde - 1:desde - 1 + limite]
+        for inicio in range(0, len(elegidos), _SUBLOTE_ORDENADO):
+            bloque = elegidos[inicio:inicio + _SUBLOTE_ORDENADO]
+            # Misma lectura que «cuerpos», sin cuerpo (límite 0) y atada a la
+            # cuenta del índice: si la cuenta cambia entre llamadas, se detiene.
+            cuenta_capturada, n, filas = _capturar([
+                "cuerpos", cuenta, origen, str(th.MAX_ENTRADA_SANITIZAR),
+                id_cuenta, "0", *map(str, bloque),
+            ])
+            if cuenta_capturada != id_cuenta:
+                raise ErrorCaptura("cuenta_cambiada")
+            validadas = _filas_verificadas(filas, {"metadatos", "no_disponible"})
+            if n != len(bloque) or set(validadas) != set(bloque):
+                raise ErrorCaptura("respuesta_mail_invalida")
+            for mail_id in bloque:
+                fila = validadas[mail_id]
+                if fila[5] == "no_disponible":
+                    no_disponibles.append(mail_id)
+                else:
+                    correos.append(_saneado(fila, max_chars))
+        extra = {"orden": orden, "desde": desde}
+    elif operacion == "metadatos":
         limite = datos.get("limite", 50)
         ventana = datos.get("ventana_horas")
         if not _entero(limite, 1, _MAX_LOTE) or (
@@ -198,6 +267,7 @@ def leer(datos):
         "total": total,
         "correos": correos,
         "mail_ids_no_disponibles": no_disponibles,
+        **extra,
     }
 
 

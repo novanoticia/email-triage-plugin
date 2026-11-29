@@ -17,6 +17,12 @@ solo vive en memoria durante la captura.
    y el buzón configurados. `operacion` toma el valor `metadatos` por defecto.
    La entrada admite `limite` y `ventana_horas` opcional. Conserva
    `mail_account_id` y los pares `mail_id` + `message_id` de las filas saneadas.
+   Para «los N más antiguos» o «los siguientes N» (v3.28.20) añade
+   `"orden": "antiguos"` (o `"recientes"`) y `"desde"`, la posición en ese
+   orden por la que empieza (1 es la primera). Cuenta sobre el buzón tal como
+   está ahora: los correos movidos ya no ocupan posición. Nunca leas posiciones
+   ni ids con un AppleScript propio: prueba real 2026-11-29, el modelo sacó así
+   las posiciones 451 a 512 fuera del lector.
 
    ```bash
    # SOLICITUD_MAIL apunta al JSON privado de esta ejecución.
