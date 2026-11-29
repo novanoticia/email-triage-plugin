@@ -94,6 +94,12 @@ class TestFormaYCoincidencia(unittest.TestCase):
                       "2030 " + TARJETA + " 99", TARJETA.replace(" ", "") + " 12/30"):
             with self.subTest(texto=texto):
                 self.assertTrue(th.contiene_dato_privado([texto], (), True))
+        # Revisión Codex, PR #241: partidos entre líneas, con tabulador o con
+        # espacio duro tampoco se escapan.
+        for texto in ("Tarjeta 4111 1111\n1111 1111", "IBAN ES91 2100\n0418 4502 0005 1332",
+                      "4111 1111 1111 1111", "ES91\t2100 0418 4502 0005 1332"):
+            with self.subTest(texto=texto):
+                self.assertTrue(th.contiene_dato_privado([texto], (), True))
         # Dígito de control o Luhn erróneos, o enmascarados: no cuentan.
         for texto in ("ES91 2100 0418 4502 0005 1333", "4111 1111 1111 1112",
                       "ES** **** **** **** **** 1332", "Pedido 1234567890123",

@@ -4814,7 +4814,10 @@ def contiene_dato_privado(textos, terminos, bancarios):
     """True si algún texto contiene un término (palabra completa) o, con
     `bancarios`, un IBAN o una tarjeta válidos. `terminos` ya normalizados."""
     for texto in textos:
-        if bancarios and (_hay_iban(texto) or _hay_tarjeta(texto)):
+        # Saltos de línea, tabuladores y espacios duros pasan a un espacio:
+        # un número partido entre líneas no se escapa (revisión Codex, PR #241).
+        plano = " ".join(texto.split())
+        if bancarios and (_hay_iban(plano) or _hay_tarjeta(plano)):
             return True
         n = normalizar_privacidad(texto)
         if any(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", n) for t in terminos):
