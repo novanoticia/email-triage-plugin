@@ -36,7 +36,9 @@ def _bloques_de_la_base():
     """`(activo, tamaño)` de `scoring.bloques` en el config.yaml de la base.
 
     v3.28.22. Solo alimenta un aviso: si el config no se puede leer, no hay
-    aviso y la lectura sigue igual (nunca la frena)."""
+    aviso y la lectura sigue igual (nunca la frena). Sin PyYAML tampoco hay
+    aviso, a propósito: la evaluación por bloques ya lo exige, porque
+    `scoring` en modo determinista no arranca sin él (revisión Codex, PR #242)."""
     try:
         import yaml
         with open(Path(th.base_estado()) / "config.yaml", encoding="utf-8") as f:

@@ -38,6 +38,10 @@ class TestLecturaPorBloques(unittest.TestCase):
             self.assertIn(trozo, ref)
         self.assertIn("pide solo los cuerpos del bloque en curso",
                       _leer("references", "paso-1-doctrina-ejecucion.md"))
+        # Revisión Codex, PR #242: el protocolo de proveedores, que el PASO 1
+        # manda leer, tampoco puede pedir los cuerpos en ese paso.
+        self.assertIn("Con `scoring.bloques: true`, esta etapa no va en el PASO 1",
+                      _leer("references", "paso-1-proveedores.md"))
 
     def test_el_plan_y_el_lector_lo_dicen(self):
         plan = th.cmd_planificar_bloques({"ids": ["a", "b", "c"]},

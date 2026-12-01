@@ -1,5 +1,6 @@
 """La frontera de lectura usa solo correo ficticio y subprocesos simulados."""
 
+import importlib.util
 import io
 import json
 import os
@@ -357,6 +358,8 @@ class AvisoBloques(CapturaMailApp):
         return lector.leer(self.cuerpo(
             *[(i, "<m%d@example.invalid>" % i) for i in range(1, n + 1)]))
 
+    @unittest.skipUnless(importlib.util.find_spec("yaml"),
+                         "sin PyYAML no hay modo bloques: scoring lo exige")
     def test_avisa_si_se_piden_mas_cuerpos_que_el_bloque(self):
         self.config("scoring:\n  bloques: true\n  tamano_bloque: 2\n")
         r = self.leer_cuerpos(3)

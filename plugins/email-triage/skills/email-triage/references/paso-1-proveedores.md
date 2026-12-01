@@ -37,6 +37,9 @@ solo vive en memoria durante la captura.
    `resiliencia.sublote_con_cuerpo`. Conserva los campos de seguridad de la
    fila devuelta junto con el extracto. Si un `message_id` es nulo, limita la
    evaluación a metadatos y excluye el correo de los movimientos.
+   Con `scoring.bloques: true`, esta etapa no va en el PASO 1: pide los
+   cuerpos de cada bloque en el PASO 4, después de puntuar el anterior
+   (`references/evaluacion-bloques.md`; v3.28.22).
 
 3. **Identidad y reintentos.** Usa `mail_id` y `message_id` conjuntamente
    para asociar el resultado del cuerpo con su fila. Si aparece en
