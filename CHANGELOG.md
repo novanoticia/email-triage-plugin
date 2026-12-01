@@ -4,6 +4,20 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.22
+
+- **Con la evaluación por bloques, los cuerpos se leen bloque a bloque.**
+  Con `scoring.bloques: true`, el PASO 1 lee solo los metadatos. Después de
+  agrupar los hilos y repartir los bloques, se leen los cuerpos del bloque 1,
+  se evalúan y se puntúan, y solo entonces se leen los del bloque 2. Hasta
+  ahora el PASO 1 leía todos los cuerpos de entrada: en la prueba real del
+  29-11-2026 el modelo tenía los 401 en contexto y los evaluó todos antes de
+  puntuar el primer bloque, que es justo lo que los bloques intentan evitar.
+  Además, si con bloques activos se piden en una sola llamada más cuerpos
+  que `tamano_bloque`, el lector de Mail.app los lee igual pero lo señala
+  con `aviso_bloques`. Es un aviso y no un freno: un bloque puede traer
+  hilos con muchos mensajes. Sin `scoring.bloques`, nada cambia.
+
 ## Novedades en v3.28.21
 
 - **Puedes impedir que ciertos correos salgan hacia los proveedores

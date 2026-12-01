@@ -1,8 +1,11 @@
 """La frontera de lectura usa solo correo ficticio y subprocesos simulados."""
 
+import importlib.util
 import io
 import json
+import os
 import subprocess
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
@@ -16,6 +19,14 @@ class CapturaMailApp(unittest.TestCase):
         sustituto = patch.object(lector.subprocess, "run")
         self.osa = sustituto.start()
         self.addCleanup(sustituto.stop)
+        # v3.28.22: el lector lee scoring.bloques de la base; la suite no
+        # depende del config real de quien la ejecuta.
+        base = tempfile.TemporaryDirectory()
+        self.addCleanup(base.cleanup)
+        self.base = base.name
+        entorno = patch.dict(os.environ, {"EMAIL_TRIAGE_HOME": base.name})
+        entorno.start()
+        self.addCleanup(entorno.stop)
 
     def poner_respuestas(self, *respuestas):
         self.osa.side_effect = [
@@ -328,6 +339,49 @@ class NombresConTilde(unittest.TestCase):
         self.assertIn("my exacto(idCuenta, idCuentaEsperado)", self.script)
         self.assertIn("my exacto(inicioMid, finMid)", self.script)
         self.assertNotIn("precomposed", self.handler("exacto"))
+
+
+class AvisoBloques(CapturaMailApp):
+    """v3.28.22. Prueba real 2026-11-29: con scoring.bloques activo se leyeron
+    los 401 cuerpos antes de puntuar el primer bloque. El lector no frena
+    (un bloque puede traer hilos largos), pero avisa en la salida."""
+
+    def config(self, texto):
+        with open(os.path.join(self.base, "config.yaml"), "w", encoding="utf-8") as f:
+            f.write(texto)
+
+    def leer_cuerpos(self, n):
+        filas = [self.fila(i, "<m%d@example.invalid>" % i, "Asunto %d" % i,
+                           "cuerpo", "Texto de prueba del correo %d." % i)
+                 for i in range(1, n + 1)]
+        self.poner_respuestas(["ok", "cuenta-simulada", n, filas])
+        return lector.leer(self.cuerpo(
+            *[(i, "<m%d@example.invalid>" % i) for i in range(1, n + 1)]))
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"),
+                         "sin PyYAML no hay modo bloques: scoring lo exige")
+    def test_avisa_si_se_piden_mas_cuerpos_que_el_bloque(self):
+        self.config("scoring:\n  bloques: true\n  tamano_bloque: 2\n")
+        r = self.leer_cuerpos(3)
+        self.assertTrue(r["ok"])
+        self.assertEqual(len(r["correos"]), 3)
+        self.assertEqual(r["aviso_bloques"]["cuerpos_pedidos"], 3)
+        self.assertEqual(r["aviso_bloques"]["tamano_bloque"], 2)
+
+    def test_sin_aviso_dentro_del_bloque_o_sin_bloques(self):
+        for texto in ("scoring:\n  bloques: true\n  tamano_bloque: 3\n",
+                      "scoring:\n  bloques: false\n  tamano_bloque: 2\n",
+                      "scoring: [\n"):
+            with self.subTest(texto=texto):
+                self.config(texto)
+                r = self.leer_cuerpos(3)
+                self.assertTrue(r["ok"])
+                self.assertNotIn("aviso_bloques", r)
+
+    def test_sin_config_en_la_base_no_avisa(self):
+        r = self.leer_cuerpos(12)
+        self.assertTrue(r["ok"])
+        self.assertNotIn("aviso_bloques", r)
 
 
 if __name__ == "__main__":

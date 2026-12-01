@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.21).
+"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.22).
 
 Extrae a código las partes del SKILL.md que no deben depender de la
 aritmética mental del modelo:
@@ -2335,9 +2335,9 @@ def cmd_planificar_bloques(datos, cfg) -> dict:
         ini = fin
     out = {"ok": True, "activo": activo, "tamano": tam, "correos": n,
            "bloques": bloques,
-           "siguiente": "evalúa el bloque 1 criterio a criterio y "
-                        "puntúalo con --desglose-append antes de leer el "
-                        "bloque 2"}
+           "siguiente": "lee los cuerpos solo del bloque 1, evalúalo "
+                        "criterio a criterio y puntúalo con "
+                        "--desglose-append antes de leer el bloque 2"}
     if not activo:
         out["aviso"] = ("scoring.bloques no está activo: el plan es "
                         "orientativo y scoring no lo exige")
