@@ -294,7 +294,11 @@ rompes la conformidad (gate #7) y el skill deja de cargar fuera de Claude.
   `cmd_scoring_dispatch`: modelos y clasificadores no cambian). Con
   `--desglose-append` también se acumula `plantilla` (idénticos): los
   grupos que mezclan lotes van a `alerta_plantilla` con `ids_previos`, y
-  `vectores` los omite. Las tres
+  `vectores` los omite. Desde v3.28.22, con bloques el PASO 1 lee solo
+  metadatos y los cuerpos se piden bloque a bloque; `leer_mailapp` añade
+  `aviso_bloques` si una llamada pide más cuerpos que `tamano_bloque` (solo
+  aviso: un bloque puede traer hilos largos). Prueba real 2026-11-29: 401
+  cuerpos leídos y evaluados antes de puntuar el primer bloque. Las tres
   vías miden los mismos veredictos aceptados (`_veredictos_aceptados`); lo
   que no se pudo medir va a `huellas_plantilla_omitidas`, nunca como huella.
   Desde v3.21.12 un movimiento de triaje exige además

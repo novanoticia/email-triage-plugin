@@ -32,6 +32,19 @@ _MAX_DESDE = 100_000
 _SUBLOTE_ORDENADO = 100
 
 
+def _bloques_de_la_base():
+    """`(activo, tamaño)` de `scoring.bloques` en el config.yaml de la base.
+
+    v3.28.22. Solo alimenta un aviso: si el config no se puede leer, no hay
+    aviso y la lectura sigue igual (nunca la frena)."""
+    try:
+        import yaml
+        with open(Path(th.base_estado()) / "config.yaml", encoding="utf-8") as f:
+            return th._config_bloques(yaml.safe_load(f))
+    except Exception:
+        return False, th.TAMANO_BLOQUE_DEF
+
+
 class ErrorCaptura(Exception):
     """Error con código estable y sin contenido del buzón."""
 
@@ -261,6 +274,16 @@ def leer(datos):
                     no_disponibles.append(mail_id)
                 else:
                     correos.append(_saneado(fila, max_chars))
+        # v3.28.22. Prueba real 2026-11-29: con scoring.bloques activo se
+        # leyeron los 401 cuerpos antes de puntuar el primer bloque. Se lee
+        # igual (un bloque de unidades puede traer hilos de muchos mensajes),
+        # pero la salida lo dice.
+        activo, tam = _bloques_de_la_base()
+        if activo and total > tam:
+            extra = {"aviso_bloques": {
+                "cuerpos_pedidos": total, "tamano_bloque": tam,
+                "regla": "con scoring.bloques, lee solo los cuerpos del bloque "
+                         "en curso y puntúalo antes de leer el siguiente"}}
     else:
         raise ErrorCaptura("operacion_invalida")
     return {

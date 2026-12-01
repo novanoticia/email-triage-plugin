@@ -14,7 +14,9 @@ los cuerpos de las filas elegidas, con `sublote` igual a
 `resiliencia.sublote_con_cuerpo`. El lector consulta el buzón de la cuenta
 identificada por `mail_account_id` y vincula cada respuesta al `mail_id` local
 y al `message_id` esperado. La posición de la fila puede variar sin afectar
-a la asociación.
+a la asociación. Con `scoring.bloques: true`, pide solo los cuerpos del bloque
+en curso (`references/evaluacion-bloques.md`); si se piden más que
+`tamano_bloque`, el lector lo señala con `aviso_bloques`.
 
 ## Reintentos
 

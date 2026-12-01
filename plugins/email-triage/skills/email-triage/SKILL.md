@@ -14,7 +14,7 @@ compatibility: >
   PyYAML es necesario para mover correo.
 license: Apache-2.0
 metadata:
-  version: "3.28.21"
+  version: "3.28.22"
   author: novanoticia
 ---
 
@@ -271,7 +271,9 @@ vacío, continúa sin ajustes: no es un error.
 capturar correo sin que el texto crudo llegue al agente. En Mail.app usa
 `scripts/leer_mailapp.py` tanto para metadatos como para cuerpos. En Gmail u
 otro proveedor, exige un conector que ejecute S0–S5 antes de mostrar la respuesta.
-Detén la captura si no hay una vía compatible.
+Detén la captura si no hay una vía compatible. Con `scoring.bloques: true`, aquí
+solo los metadatos: los cuerpos se leen bloque a bloque en el PASO 4
+(`references/evaluacion-bloques.md`).
 
 **Si el lector devuelve `tiempo_agotado` (v3.28.17).** No relances la lectura
 enseguida: cortar el proceso no cancela la petición y Mail sigue atendiéndola.
@@ -597,8 +599,8 @@ Si `telemetria.guardar_vector: true` y no `guardar_desglose`, añade igual
 (solo en ejecución real): de ahí saca `vectores` el vector en el PASO 5.B.
 
 **Bloques** (`scoring.bloques: true`): **lee `references/evaluacion-bloques.md`
-AHORA**. Rige igual: puntúa cada bloque con `--desglose-append` antes de leer
-el siguiente.
+AHORA**. Rige igual: lee los cuerpos de cada bloque solo después de puntuar el
+anterior con `--desglose-append`.
 
 **Contrato P2 (opt-in):** solo si `scoring.contrato_p2: true` y el modo es
 `determinista`, **lee `references/contrato-p2.md` AHORA**: veredictos
