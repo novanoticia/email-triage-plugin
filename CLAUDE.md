@@ -583,8 +583,10 @@ validan mecanismos, no la calidad de los modelos ni compatibilidad real del host
 Lo que no cubren las secciones anteriores ni `ROADMAP.md` (una tarea cada vez,
 tests, idioma ya están allí).
 
-- **macOS con zsh.** Herramientas BSD: `sed -i ''` (no `sed -i`), `python3`,
-  Homebrew. Un script que solo funcione con GNU rompe en el Mac del mantenedor.
+- **macOS con zsh**, `python3` y Homebrew; el CI corre en Linux. Los scripts
+  del repo tienen que funcionar en los dos: para editar en sitio, usa la forma
+  portable de `scripts/bump-version.sh` (`sed -i.bak … && rm -f ….bak`), nunca
+  `sed -i` (falla en BSD) ni `sed -i ''` (falla en GNU).
 - **Commits y PR en español**, diciendo qué cambia y por qué.
 - **Ramas.** Puedes hacer commit y push a ramas `claude/*` y abrir el PR en
   borrador. Nunca push a `main`, nunca merge (lo hace el mantenedor tras los
