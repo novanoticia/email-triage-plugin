@@ -221,7 +221,7 @@ Claude Code u otro) que solo conoce lo que hay en estos archivos. Por eso:
    pocos conocimientos de GitHub: indica rama, comandos exactos y qué
    esperar en cada paso. Prefiere PRs pequeños a uno grande.
 5. **Versiones:** nunca a mano; `./scripts/bump-version.sh X.Y.Z` y entrada
-   en el changelog del README, según `CLAUDE.md`.
+   en `CHANGELOG.md`, según `CLAUDE.md`.
 6. **Si algo de lo pedido contradice este archivo o `CLAUDE.md`,** dilo
    antes de hacerlo y propón la alternativa compatible.
 7. **Idioma:** documentación, comentarios, commits y respuestas en español.
