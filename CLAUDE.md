@@ -578,6 +578,24 @@ validan mecanismos, no la calidad de los modelos ni compatibilidad real del host
   "modo mental"). No añadas dependencias sin una razón fuerte.
 - Cambios en el scoring o en S0–S5: **añade un test** que fije el comportamiento.
 
+## Entorno, Git y acciones sensibles
+
+Lo que no cubren las secciones anteriores ni `ROADMAP.md` (una tarea cada vez,
+tests, idioma ya están allí).
+
+- **macOS con zsh**, `python3` y Homebrew; el CI corre en Linux. Los scripts
+  del repo tienen que funcionar en los dos: para editar en sitio, usa la forma
+  portable de `scripts/bump-version.sh` (`sed -i.bak … && rm -f ….bak`), nunca
+  `sed -i` (falla en BSD) ni `sed -i ''` (falla en GNU).
+- **Commits y PR en español**, diciendo qué cambia y por qué.
+- **Ramas.** Puedes hacer commit y push a ramas `claude/*` y abrir el PR en
+  borrador. Nunca push a `main`, nunca merge (lo hace el mantenedor tras los
+  gates en verde) y nunca force-push sobre trabajo ajeno.
+- **Nunca subas secretos** (`.env`, tokens, claves).
+- **Pide confirmación antes de** borrar archivos fuera del repo, instalar algo
+  de forma global, tocar `~/.ssh`, el llavero o la configuración del sistema, y
+  antes de cambiar cualquier cosa en producción.
+
 ## Cómo cortar un release (checklist)
 
 1. `./scripts/bump-version.sh X.Y.Z`
