@@ -5,6 +5,7 @@ S1 y S4 cortaban en la primera coincidencia y tiraban todo lo que seguía: un
 suelto dejaban el cuerpo vacío o a medias, y ningún campo lo decía. Todos los
 correos son inventados.
 """
+import html
 import json
 import os
 import random
@@ -101,11 +102,13 @@ class TestContenidoQueSeConserva(unittest.TestCase):
             with self.subTest(nombre):
                 self.assertIn(contenido, sanear(correo)["texto"])
 
-    def test_lo_citado_dentro_de_un_reenvio_si_se_corta(self):
-        r = sanear("---------- Forwarded message ---------\nDe: Ana <ana@example.invalid>\n\n"
-                   "La convocatoria cierra el viernes.\n\nEl 3 nov 2026 a las 10:00, Eva escribió:" + VIEJO)
-        self.assertIn("viernes", r["texto"])
-        self.assertNotIn("caducó", r["texto"])
+    def test_lo_citado_dentro_de_un_reenvio_se_conserva(self):
+        """Desde la marca de reenvío S1 no toca nada (decisión del mantenedor, PR 244)."""
+        correo = ("---------- Forwarded message ---------\nDe: Ana <ana@example.invalid>\n\n"
+                  "La convocatoria cierra el viernes.\n\nEl 3 nov 2026 a las 10:00, Eva escribió:" + VIEJO)
+        r = sanear(correo)
+        self.assertEqual(r["texto"].split(), correo.split())
+        self.assertEqual(r["cortes"], {"caracteres": 0, "tipos": {}})
 
     def test_reenvio_de_apple_mail_con_comentario_sigue_entero(self):
         r = sanear("¿Qué te parece esto? Hay que decidirlo.\n\nInicio del mensaje reenviado:\n\n"
@@ -226,15 +229,16 @@ class TestRevision(unittest.TestCase):
                 self.assertIn(self.CONTENIDO, r["texto"])
                 self.assertNotIn("reenvio", r["cortes"]["tipos"])
                 self.assertIn(comentario.split("\n")[0], r["texto"])
+        # Con un comentario largo tampoco se corta (decisión del mantenedor, PR 244).
         r = sanear(self.REUNION + "\n" + self.REENVIO)
-        self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (self.REUNION, ["reenvio"]))
+        self.assertEqual(r["texto"].split(), (self.REUNION + "\n" + self.REENVIO).split())
+        self.assertEqual(r["cortes"]["caracteres"], 0)
         # Una cita ordinaria con «FYI» encima se corta como hasta ahora.
         r = sanear("FYI\n-----Mensaje original-----\n" + self.CONTENIDO)
         self.assertEqual((r["etiqueta"], list(r["cortes"]["tipos"])), ("[cuerpo no legible]", ["cita_sin_marcar"]))
-        # Y lo antiguo que arrastre el reenvío también.
-        r = sanear("FYI\n" + self.REENVIO + "\nEl 3 nov 2026 a las 10:00, Eva escribió:" + VIEJO)
-        self.assertIn("viernes", r["texto"])
-        self.assertNotIn("caducó", r["texto"])
+        # Lo antiguo que arrastre el reenvío se queda (PR 244).
+        correo = "FYI\n" + self.REENVIO + "\nEl 3 nov 2026 a las 10:00, Eva escribió:" + VIEJO
+        self.assertEqual(sanear(correo)["texto"].split(), correo.split())
 
     def test_d10_etiquetas_con_letras_que_cambian_de_caja(self):
         """«İ».lower() son dos letras: el cierre no aparecía y se lanzaba una excepción."""
@@ -250,23 +254,18 @@ class TestRevision(unittest.TestCase):
             correo = "<div>" + PROPIO + "</div><" + nombre + rng.choice((">", " a>", "")) + "x</" + otro + ">"
             json.dumps(sanear(correo * rng.randint(1, 3)))
 
-    def test_d11_un_reenvio_con_comentario_minimo_no_arrastra_el_hilo_anterior(self):
+    def test_d11_un_reenvio_conserva_el_hilo_anterior(self):
+        """Antes se quitaba el hilo; ahora no se interpreta lo reenviado (PR 244)."""
         hilo, atribucion = "> Plazo ANTIGUO\n> Nadie debe ir\n> No existe la sala.", "El 3 de mayo Eva escribió:\n"
         apple = "Inicio del mensaje reenviado:\n"
         for reenvio in (self.REENVIO[:-len(self.CONTENIDO)], apple):
-            for cuerpo, quedan in (("Nos vemos mañana.\n" + hilo, ["FYI", "mañana"]),
-                                   (self.CONTENIDO + "\n" + hilo, ["FYI", "viernes"]),
-                                   ("Hola.\n" + atribucion + hilo + "\nFirma mañana.", ["FYI", "Hola", "Firma mañana."]),
-                                   ("Hola.\n" + atribucion + "Plazo ANTIGUO", ["FYI", "Hola"])):
+            for cuerpo in ("Nos vemos mañana.\n" + hilo, self.CONTENIDO + "\n" + hilo,
+                           "Hola.\n" + atribucion + hilo + "\nFirma mañana.", "Hola.\n" + atribucion + "Plazo ANTIGUO",
+                           hilo, atribucion + hilo, "-----Mensaje original-----\n" + self.CONTENIDO):
                 with self.subTest(reenvio=reenvio[:9], cuerpo=cuerpo):
                     r = sanear("FYI\n" + reenvio + cuerpo)
-                    self.assertNotIn("ANTIGUO", r["texto"])
-                    for dato in quedan:
-                        self.assertIn(dato, r["texto"])
-            # Si lo reenviado es solo una cita, esa cita es el mensaje.
-            for cuerpo in (hilo, atribucion + hilo, "-----Mensaje original-----\n" + self.CONTENIDO):
-                with self.subTest(reenvio=reenvio[:9], cuerpo=cuerpo):
-                    self.assertIn(cuerpo[-15:], sanear("FYI\n" + reenvio + cuerpo)["texto"])
+                    self.assertEqual(r["texto"], "FYI\n" + reenvio + cuerpo)
+                    self.assertEqual(r["cortes"]["caracteres"], 0)
 
     def test_d12_atribucion_partida_antes_o_en_medio_del_nombre(self):
         for atribucion in ("El 3 de mayo por la mañana,\nEva escribió:", "On Wednesday, May 3,\nEva <e@example.invalid> wrote:",
@@ -287,7 +286,10 @@ class TestRevision(unittest.TestCase):
                 r = sanear("x" * 29 + invisible + "\n" + self.REENVIO)
                 self.assertIn(self.CONTENIDO, r["texto"])
         self.assertIn(self.CONTENIDO, sanear("<div>" + "x" * 29 + "&#8203;</div>\n" + self.REENVIO)["texto"])
-        self.assertEqual(sanear("x" * 30 + "\u200b\n" + self.REENVIO)["texto"], "x" * 30)
+        # Al llegar a 30 tampoco se corta: un reenvío no se corta nunca (PR 244).
+        r = sanear("x" * 30 + "\u200b\n" + self.REENVIO)
+        self.assertEqual(r["texto"].split(), ("x" * 30 + "\n" + self.REENVIO).split())
+        self.assertEqual(r["cortes"], {"caracteres": 0, "tipos": {}})
 
 
 class TestLoQueSiSeCorta(unittest.TestCase):
@@ -318,7 +320,11 @@ class TestLoQueSiSeCorta(unittest.TestCase):
                 self.comprobar(PROPIO + "\n\n" + cita + "\n" + VIEJO, "cita_sin_marcar")
 
     def test_reenvio_con_comentario(self):
-        self.comprobar(PROPIO + "\n\n---------- Forwarded message ---------\nDe: Eva\n" + VIEJO, "reenvio")
+        """La excepción: un reenvío no se corta nunca, tampoco el de Gmail (PR 244)."""
+        correo = PROPIO + "\n\n---------- Forwarded message ---------\nDe: Eva\n" + VIEJO
+        r = sanear(correo)
+        self.assertEqual(r["texto"].split(), correo.split())
+        self.assertEqual(r["cortes"], {"caracteres": 0, "tipos": {}})
 
     def test_avisos_legales(self):
         for aviso in (
@@ -355,6 +361,214 @@ class TestLoQueSiSeCorta(unittest.TestCase):
                    "a las 10:00, Eva escribió:<br>El plazo antiguo ya caducó.</blockquote>")
         self.assertEqual(r["texto"], PROPIO)
         self.assertEqual(sorted(r["cortes"]["tipos"]), ["cita_sin_marcar", "firma_movil"])
+
+
+class TestFormulariosYReenvios(unittest.TestCase):
+    """Regresiones frente a `main` que vio el mantenedor en el PR 244."""
+
+    INTRO = "Has recibido un mensaje nuevo desde el formulario de la web."
+    CONTENIDO = "La convocatoria cierra el viernes 12 y falta el presupuesto."
+    CAMPOS = {
+        "De/Fecha/Asunto": ["De: Ana", "Fecha: 3 de noviembre de 2026", "Asunto: Alquiler de la sala"],
+        "De/Para/Asunto": ["De: Ana <ana@example.invalid>", "Para: Taller ficticio", "Asunto: Alquiler de la sala"],
+        "From/Date/Subject": ["From: Ana", "Date: November 3, 2026", "Subject: Room rental"],
+        "De/Date/Pour/Sujet": ["De : Ana", "Date : lundi", "Pour : Atelier fictif", "Sujet : Location de la salle"],
+    }
+
+    def entero(self, correo, **datos):
+        r = th.cmd_sanitizar(correo, 1500, **datos)
+        visible = re.sub(r"<[^>]+>", " ", correo) if "<p>" in correo else correo
+        self.assertEqual(r["texto"].split(), visible.split())
+        self.assertEqual(r["cortes"], {"caracteres": 0, "tipos": {}})
+        self.assertEqual(sanear(r["texto"], 2000)["texto"], r["texto"])
+
+    def test_formularios_web(self):
+        for nombre, campos in self.CAMPOS.items():
+            lineas = [self.INTRO] + campos + [self.CONTENIDO]
+            for formato, correo in (("texto", "\n".join(lineas)),
+                                    ("texto con huecos", "\n\n".join(lineas)),
+                                    ("HTML", "\n".join("<p>" + x + "</p>" for x in lineas)),
+                                    ("HTML con br", "<p>" + "<br>\n".join(lineas) + "</p>")):
+                with self.subTest(nombre, formato=formato):
+                    self.entero(correo)
+
+    def test_reenvios_con_comentario_largo(self):
+        thunderbird = "\nAsunto: Convocatoria\nFecha: lun, 3 nov 2026 10:00:00 +0100\nDe: Ana\nPara: Eva\n\n"
+        completa = "\nDe: Ana\nFecha: lun, 3 nov 2026\nAsunto: Convocatoria\nPara: Eva\n\n"
+        for nombre, reenvio in {
+            "Thunderbird es": "-------- Mensaje reenviado --------" + thunderbird,
+            "Thunderbird fr": "-------- Message transféré --------\nSujet : Convocation\n"
+                              "Date : lun. 3 nov. 2026 10:00\nDe : Ana\nPour : Eva\n\n",
+            "asunto delante": "-------- Mensaje reenviado --------\nAsunto: Convocatoria" + completa,
+            "Gmail": "---------- Forwarded message ---------" + completa,
+            "Apple Mail": "Inicio del mensaje reenviado:\n" + completa,
+        }.items():
+            for cuerpo in (self.CONTENIDO, "> Hola:\n> " + self.CONTENIDO + "\n> Ana"):
+                with self.subTest(nombre, cuerpo=cuerpo[:6]):
+                    self.entero(PROPIO + "\n\n" + reenvio + cuerpo)
+
+    def test_cuantos_campos_hacen_falta_para_cortar(self):
+        fecha, para, asunto = "Enviado: lunes", "Para: Ana", "Asunto: Sala"
+        raya = "________________________________\n"
+        for hueco in ("\n", "\n\n"):
+            r = sanear(PROPIO + "\n" + hueco.join(("De: Eva", fecha, para, asunto)) + "\n" + VIEJO)
+            self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (PROPIO, ["cita_sin_marcar"]))
+        for dos in ((fecha, para), (fecha, asunto), (para, asunto)):
+            cabecera = "\n".join(("De: Eva",) + dos)
+            with self.subTest(dos=dos):
+                self.entero(PROPIO + "\n" + cabecera + "\n" + VIEJO)
+                r = sanear(PROPIO + "\n" + raya + cabecera + "\n" + VIEJO)
+                self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (PROPIO, ["cita_sin_marcar"]))
+                r = sanear(PROPIO + "\n" + cabecera + "\n\n> Plazo viejo\n> y otro\nNos vemos el jueves.")
+                self.assertEqual((r["texto"], list(r["cortes"]["tipos"])),
+                                 (PROPIO + "\nNos vemos el jueves.", ["cita_marcada"]))
+        for uno in (fecha, para, asunto):
+            with self.subTest(uno=uno):
+                self.entero(PROPIO + "\n" + raya + "De: Eva\n" + uno + "\n" + VIEJO)
+
+    def test_un_formulario_no_impide_quitar_las_citas_de_encima(self):
+        r = sanear(PROPIO + "\n> uno\n> dos\n> tres\n" + "\n".join(self.CAMPOS["De/Fecha/Asunto"]))
+        self.assertNotIn("> dos", r["texto"])
+        self.assertIn("Alquiler", r["texto"])
+
+    def test_reenvios_con_lineas_de_mas_en_la_cabecera(self):
+        """Las líneas que siguen a la marca no se interpretan, sean las que sean."""
+        es = ["De: Ana", "Fecha: lunes", "Asunto: Reunión de la junta", "Para: Eva"]
+        fr = ["De : Ana", "Date : lundi", "Pour : Eva", "Sujet : Salle"]
+        outlook = ["De: Ana", "Enviado el: lunes", "Para: Eva", "Asunto: Reunión de la junta"]
+        thunderbird = ["Asunto: Reunión de la junta", " en la sede central", " y por vídeo", "Fecha: lunes", "De: Ana", "Para: Eva"]
+        doblado = es[:3] + [" en la sede central"] + es[3:]
+        for marca in ("---------- Forwarded message ---------", "-------- Mensaje reenviado --------",
+                      "-------- Message transféré --------", "Inicio del mensaje reenviado:"):
+            for cabecera in (["Responder a:", " ana@example.invalid"] + outlook, ["Nota: x"] * 9 + outlook, outlook + ["", "", "", ""] + es,
+                             ["Répondre à : ana@example.invalid"] + fr, ["Responder a: ana@example.invalid"] + outlook,
+                             ["Reply-To: ana@example.invalid", "Organización: Taller ficticio", "Grupo: x", "Lista: y", "Nota: z"] + outlook, thunderbird, doblado,
+                             ["Asunto: Reunión de la junta", " en la sede central"] + outlook):
+                for comentario in ([], ["FYI"], [PROPIO]):
+                    for cuerpo in ([self.CONTENIDO], ["> Hola:", "> " + self.CONTENIDO, "> Ana"]):
+                        lineas = comentario + [marca] + cabecera + cuerpo
+                        with self.subTest(marca=marca, cabecera=cabecera[:2], comentario=comentario, cuerpo=cuerpo[0][:6]):
+                            self.entero("\n".join(lineas))
+                            self.entero("\n\n".join(comentario + [marca] + cabecera) + "\n" + "\n".join(cuerpo))
+                            if cuerpo[0][0] != ">":
+                                self.entero("\n".join("<p>" + x + "</p>" for x in lineas))
+
+    def test_reenvios_en_html_con_br_al_final_de_cada_linea(self):
+        """Con `<br>` y salto en cada línea la marca de reenvío no se reconocía."""
+        es = ["De: Ana", "Fecha: lunes", "Asunto: Sala", "Para: Eva"]
+        thunderbird = ["Asunto: Sala", "Fecha: lunes", "De: Ana", "Para: Eva"]
+        fr = ["Sujet : Salle", "Date : lundi", "De : Ana", "Pour : Eva"]
+        for br in ("<br>", "<br/>", "<BR />", '<br class="">', "<br> ", "<br><br>"):
+            for marca, cabecera in (("---------- Forwarded message ---------", es),
+                                    ("-------- Mensaje reenviado --------", thunderbird),
+                                    ("-------- Message transféré --------", fr),
+                                    ("-------- Message transféré --------", ["Répondre à : x"] + fr),
+                                    ("Inicio del mensaje reenviado:", es)):
+                for comentario in ([], ["FYI"], [PROPIO]):
+                    with self.subTest(br=br, marca=marca, comentario=comentario):
+                        correo = (br + "\n").join(comentario + [marca] + cabecera + ["", self.CONTENIDO])
+                        r = sanear("<div>" + correo + "</div>")
+                        self.assertEqual(r["texto"].split(), re.sub(r"<[^>]+>", " ", correo).split())
+                        self.assertEqual(r["cortes"], {"caracteres": 0, "tipos": {}})
+            # Una respuesta con ese mismo HTML se sigue cortando.
+            for cita in (["El 3 de mayo Eva escribió:"], ["-----Mensaje original-----"], ["-----Mensaje original-----"] + es,
+                         es, ["On May 3, 2026,", "Eva wrote:"]):
+                with self.subTest(br=br, cita=cita):
+                    r = sanear("<div>" + (br + "\n").join([PROPIO] + cita + [VIEJO]) + "</div>")
+                    self.assertEqual(r["texto"].strip(), PROPIO)
+                    self.assertEqual(list(r["cortes"]["tipos"]), ["cita_sin_marcar"])
+            # Y lo escrito debajo de una cita con `>` se conserva.
+            r = sanear("<div>" + (br + "\n").join([PROPIO, "El 3 de mayo Eva escribió:", "&gt; uno", self.CONTENIDO]) + "</div>")
+            self.assertEqual(r["texto"].split(), (PROPIO + " " + self.CONTENIDO).split())
+            self.assertEqual(list(r["cortes"]["tipos"]), ["cita_marcada"])
+
+    def test_fuera_de_un_reenvio_las_citas_se_cortan_igual(self):
+        """La misma cita entra detrás de la marca de reenvío y se corta delante o sin ella."""
+        respuesta = "De: Ana <ana@example.invalid>\nFecha: lunes\nPara: Eva\nAsunto: Sala"
+        reenvio = "-------- Mensaje reenviado --------\nResponder a: x\n" + respuesta + "\n"
+        for cita in ("El 3 de mayo Eva escribió:", "El 3 de mayo Eva\n<eva@example.invalid> escribió:",
+                     "On May 3, 2026,\nEva wrote:", "Le 3 mai 2026, Eva a écrit :", respuesta,
+                     "Am 3. Mai 2026 schrieb Eva <eva@example.invalid>:", "Il 3 maggio 2026 Eva ha scritto:",
+                     "-----Mensaje original-----", "________________\n" + respuesta):
+            cita += "\n" + VIEJO.strip()
+            with self.subTest(cita=cita):
+                self.entero(PROPIO + "\n" + reenvio + self.CONTENIDO + "\n" + cita)
+                for detras in ("", "\n" + reenvio + self.CONTENIDO):
+                    r = sanear(PROPIO + "\n" + cita + detras)
+                    self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (PROPIO, ["cita_sin_marcar"]))
+        # Una marca de reenvío que está dentro de una cita es parte de la cita.
+        for cita in ("El 3 de mayo Eva escribió:\n> " + reenvio.replace("\n", "\n> "),
+                     "El 3 de mayo a las 10:00 Eva escribió: " + reenvio + VIEJO):
+            with self.subTest(cita=cita):
+                self.assertEqual(sanear(PROPIO + "\n" + cita)["texto"], PROPIO)
+
+    def test_html_con_el_nombre_enlazado_en_la_atribucion(self):
+        """El enlace no impide reconocer «… escribió:» (ronda 6 de la revisión)."""
+        for fin in ("<br>", "<br>\n"):
+            with self.subTest(fin):
+                r = sanear("<div>" + PROPIO + "<br>\nEl 3 de mayo <a href=\"mailto:eva@example.invalid\">Eva</a> escribió:"
+                           + fin + "<blockquote>" + VIEJO.strip() + "</blockquote></div>")
+                self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (PROPIO, ["cita_sin_marcar"]))
+
+    def test_marcas_de_reenvio_tapadas_o_en_medio_de_la_linea(self):
+        """Gmail manda la marca y la cabecera en una sola línea de HTML; otras veces la
+        tapan una etiqueta, una entidad o un carácter invisible."""
+        otra = "\n".join(["Hola.", "De: Luz", "Fecha: hoy", "Para: Ana", "Asunto: Obra", self.CONTENIDO])
+        for marca in ("---------- Forwarded message ---------", "Inicio del mensaje reenviado:"):
+            for abre in ("<br><div>", "</div><div>", "</div>\n<div\nclass='x'>", "<br>\n<b>"):
+                with self.subTest(marca=marca, abre=abre):
+                    correo = "<div>" + PROPIO + abre + marca + "<br>De: <b>Ana</b><br>Fecha: lunes<br><br>" + otra + "</div>"
+                    r = sanear(correo)
+                    self.assertEqual(r["texto"].split(), re.sub(r"<[^>]+>", " ", correo).split())
+                    self.assertEqual(r["cortes"]["caracteres"], 0)
+        for marca in ("-------- Message transf&eacute;r&eacute; --------", "D&eacute;but du message r&eacute;exp&eacute;di&eacute;&nbsp;:"):
+            with self.subTest(marca=marca):
+                self.assertIn(self.CONTENIDO, sanear("<div>" + (PROPIO + "\n" + marca + "\n" + otra).replace("\n", "<br>\n") + "</div>")["texto"])
+        for marca in ("--------\u00a0Mensaje reenviado --------", "\u200b-------- Mensaje\u00ad reenviado --------"):
+            with self.subTest(marca=ascii(marca)):
+                self.assertIn(self.CONTENIDO, sanear(PROPIO + "\n" + marca + "\n" + otra)["texto"])
+
+    def test_las_citas_de_encima_de_un_reenvio_se_quitan_aparte(self):
+        """Antes y después de un reenvío se decide por separado."""
+        viejas = "> Plazo ANTIGUO\n> Nadie debe ir\n> No existe la sala.\n"
+        reenvio = "-------- Mensaje reenviado --------\nDe: Ana\nFecha: lunes\nPara: Eva\nAsunto: Sala\n"
+        citado = "> Hola:\n> " + self.CONTENIDO + "\n> Ana"
+        for encima in (viejas, "El 3 de mayo Eva escribió:\n> Plazo ANTIGUO\n"):
+            for cuerpo in (citado, self.CONTENIDO):
+                with self.subTest(encima=encima[:8], cuerpo=cuerpo[:6]):
+                    r = sanear(PROPIO + "\n" + encima + reenvio + cuerpo)
+                    self.assertEqual(r["texto"], PROPIO + "\n" + reenvio + cuerpo)
+                    self.assertEqual(list(r["cortes"]["tipos"]), ["cita_marcada"])
+        # Una o dos líneas sueltas siguen pudiendo ser una lista.
+        self.entero(PROPIO + "\n> 500 unidades: 20 %.\n" + reenvio + citado)
+        # Con solo citas encima, manda lo que haya escrito debajo.
+        r = sanear(viejas + reenvio + self.CONTENIDO)
+        self.assertEqual(r["texto"], reenvio + self.CONTENIDO)
+
+    def test_limite_reenvio_de_outlook_igual_que_una_respuesta(self):
+        """Límite conocido, en los cinco idiomas: sin raya ni «Mensaje reenviado»,
+        el cuerpo de un reenvío de Outlook con comentario es el de una respuesta.
+        El asunto no se usa: el mismo cuerpo daría otro texto al sanearlo sin él.
+        Se corta y se avisa. Sin comentario encima se conserva."""
+        for cabecera in ("De: Ana\nEnviado el: lunes\nPara: Eva\nAsunto: Sala", "From: Ana\nSent: Monday\nTo: Eva\nSubject: Room",
+                         "De : Ana\nEnvoyé : lundi\nÀ : Eva\nObjet : Salle", "Von: Ana\nGesendet: Montag\nAn: Eva\nBetreff: Raum",
+                         "Da: Ana\nInviato: lunedì\nA: Eva\nOggetto: Sala"):
+            self.entero(cabecera + "\n\n" + self.CONTENIDO)
+            for asunto in (None, "RV: Sala", "RE: Sala", "Fwd: Sala", "TR: Sala", "WG: Sala"):
+                with self.subTest(cabecera=cabecera[:9], asunto=asunto):
+                    r = th.cmd_sanitizar(PROPIO + "\n\n" + cabecera + "\n\n" + self.CONTENIDO, 1500, asunto=asunto)
+                    self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (PROPIO, ["cita_sin_marcar"]))
+
+    def test_el_extracto_no_cambia(self):
+        rng = random.Random(244)
+        trozos = [PROPIO, "Hola.", "> a", "", "_______", "De: Eva", "Fecha: lunes", "Para: Ana", "Asunto: Sala",
+                  "-------- Mensaje reenviado --------", "Inicio del mensaje reenviado:", "<p>x</p>", "--", "Eva",
+                  "Responder a: x", " en la sede", "> b\n> c\n> d", "El 3 de mayo Eva escribió:"]
+        for _ in range(4000):
+            correo = rng.choice(("\n", "\n\n")).join(rng.choices(trozos, k=rng.randint(2, 14)))
+            texto = sanear(correo, rng.choice((60, 1500)))["texto"]
+            if texto:
+                self.assertEqual(sanear(texto, 2000)["texto"], texto, repr(correo))
 
 
 class TestCampoCortes(unittest.TestCase):
