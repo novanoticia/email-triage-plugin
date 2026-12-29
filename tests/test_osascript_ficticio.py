@@ -1,0 +1,338 @@
+"""`scripts/osascript_ficticio.py`: el Mail.app inventado de las sesiones en Linux.
+
+Sin Mail.app, sin red y con correos inventados. Los scripts que recibe no están
+copiados aquí: los pide `leer_mailapp` o los monta `triage_helpers`, así que si
+el plugin cambia uno y el simulador deja de reconocerlo, estos tests lo dicen.
+"""
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
+
+_RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if os.path.join(_RAIZ, "scripts") not in sys.path:
+    sys.path.insert(0, os.path.join(_RAIZ, "scripts"))
+
+from tests import DIR_SCRIPTS  # noqa: E402,F401  (pone la skill en sys.path)
+import leer_mailapp as lm  # noqa: E402
+import osascript_ficticio as of  # noqa: E402
+import triage_helpers as th  # noqa: E402
+
+CUENTA = "CUENTA-FICTICIA-1"
+A, B, C = ("f-%d@example.invalid" % n for n in (1, 2, 3))
+AJENO = 'tell application "Mail" to move (messages of inbox) to mailbox "Archive"'
+
+
+def _cuerpo(n):
+    # Largo a propósito: S0 da por ilegible un cuerpo de unas pocas palabras.
+    return "Cuerpo inventado número %d. La reunión del taller pasa al jueves y conviene confirmar." % n
+
+
+def _correo(n, horas):
+    return {"id": 1000 + n, "mid": "f-%d@example.invalid" % n, "asunto": "Asunto %d" % n,
+            "remitente": "persona%d@example.invalid" % n, "fecha": "viernes, 18 de diciembre de 2026",
+            "antiguedad_s": -3600 * horas, "cuerpo": _cuerpo(n)}
+
+
+class _Base(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.tmp = temp.name
+        self.ruta = os.path.join(self.tmp, "buzon.json")
+        # La carpeta con tilde descompuesta (NFD), como la guarda Mail a veces.
+        self.leer_despues = unicodedata.normalize("NFD", "Leer Después")
+        self.guardar({
+            "cuenta": {"id": CUENTA, "name": "iCloud"},
+            "buzones": {"INBOX": [_correo(1, 1), _correo(2, 5), _correo(3, 30)],
+                        self.leer_despues: [], "Archive": [], 'Con "comillas"': []},
+            "enviados": [{"asunto": "Re: Presupuesto"}, {"asunto": "RE: presupuesto de imprenta"}],
+            "fallos": {"lector": 0, "mover": {}}, "llamadas": []})
+        entorno = mock.patch.dict(os.environ, {
+            "MAIL_FICTICIO": self.ruta, "EMAIL_TRIAGE_HOME": os.path.join(self.tmp, "estado")})
+        entorno.start()
+        self.addCleanup(entorno.stop)
+
+    def guardar(self, buzon):
+        with open(self.ruta, "w", encoding="utf-8") as fh:
+            json.dump(buzon, fh, ensure_ascii=False)
+
+    def buzon(self):
+        with open(self.ruta, encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def cambiar(self, **claves):
+        self.guardar(dict(self.buzon(), **claves))
+
+    def tipos(self):
+        return [x["tipo"] for x in self.buzon()["llamadas"]]
+
+    def mids(self, carpeta):
+        return [m["mid"] for m in self.buzon()["buzones"][carpeta]]
+
+    def osascript(self, *args, **opciones):
+        """(código, stdout, stderr) de una llamada, dentro de este proceso."""
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "argv", ["osascript"] + list(args)), \
+                mock.patch.object(sys, "stdin", io.StringIO(opciones.get("entrada", ""))), \
+                redirect_stdout(out), redirect_stderr(err):
+            try:
+                codigo = of.main()
+            except SystemExit as exc:  # `error` de AppleScript: mensaje y código 1
+                codigo = 1
+                err.write(str(exc))
+        return codigo, out.getvalue(), err.getvalue()
+
+    def ejecutar(self, script):
+        ruta = os.path.join(self.tmp, "script.applescript")
+        with open(ruta, "w", encoding="utf-8") as fh:
+            fh.write(script)
+        return self.osascript(ruta)
+
+
+class TestLector(_Base):
+    """A través de `leer_mailapp.leer`, que valida la forma de cada respuesta."""
+
+    def leer(self, **datos):
+        def run(orden, **opciones):
+            self.assertEqual(orden[0], "/usr/bin/osascript")
+            codigo, out, _ = self.osascript(*orden[1:])
+            if codigo:
+                raise subprocess.CalledProcessError(codigo, orden)
+            return subprocess.CompletedProcess(orden, 0, stdout=out.encode("utf-8"))
+        with mock.patch.object(lm.subprocess, "run", side_effect=run):
+            return lm.leer(dict({"cuenta": "iCloud", "origen": "INBOX"}, **datos))
+
+    def error(self, **datos):
+        with self.assertRaises(lm.ErrorCaptura) as ctx:
+            self.leer(**datos)
+        return str(ctx.exception)
+
+    def test_metadatos_sin_cuerpo(self):
+        r = self.leer()
+        self.assertEqual((r["mail_account_id"], r["total"]), (CUENTA, 3))
+        self.assertEqual([(c["mail_id"], c["message_id"], c["asunto"], c["remitente"])
+                          for c in r["correos"]],
+                         [(1000 + n, "f-%d@example.invalid" % n, "Asunto %d" % n,
+                           "persona%d@example.invalid" % n) for n in (1, 2, 3)])
+        self.assertFalse(any(c["cuerpo_leido"] for c in r["correos"]))
+        self.assertNotIn("Cuerpo inventado", json.dumps(r, ensure_ascii=False))
+        self.assertEqual(self.tipos(), ["lector:metadatos"])
+
+    def test_limite_y_ventana(self):
+        r = self.leer(limite=1)
+        self.assertEqual((r["total"], [c["mail_id"] for c in r["correos"]]), (3, [1001]))
+        r = self.leer(ventana_horas=6)
+        self.assertEqual((r["total"], [c["mail_id"] for c in r["correos"]]), (2, [1001, 1002]))
+
+    def test_orden_por_antiguedad(self):
+        r = self.leer(orden="antiguos", limite=2)
+        self.assertEqual([c["mail_id"] for c in r["correos"]], [1003, 1002])
+        self.assertFalse(any(c["cuerpo_leido"] for c in r["correos"]))
+        self.assertEqual(self.tipos(), ["lector:indice", "lector:cuerpos"])
+
+    def test_cuerpos_de_los_pedidos_y_ausentes_aparte(self):
+        r = self.leer(operacion="cuerpos", mail_account_id=CUENTA, correos=[
+            {"mail_id": 1002, "message_id": B},
+            {"mail_id": 4444, "message_id": "no-esta@example.invalid"}])
+        correo, = r["correos"]
+        self.assertTrue(correo["cuerpo_leido"])
+        self.assertEqual((correo["mail_id"], correo["texto"]), (1002, _cuerpo(2)))
+        self.assertEqual(r["mail_ids_no_disponibles"], [4444])
+
+    def test_respuestas_que_leer_mailapp_no_distingue(self):
+        """`leer` llega al mismo error por otra comprobación suya: aquí se mira
+        lo que contesta el simulador, que debe ser lo que contesta el lector."""
+        for cuenta, ident, esperado in (
+                ("OTRA-CUENTA", "1001", ["cuenta_cambiada"]),
+                (CUENTA, "4444", ["ok", CUENTA, 1, [[4444, "", "", "", "", "no_disponible", ""]]])):
+            _, out, _ = self.osascript(str(lm._SCRIPT), "cuerpos", "iCloud", "INBOX", "100000",
+                                       cuenta, "4000", ident)
+            self.assertEqual(json.loads(out), esperado)
+
+    def test_el_cuerpo_se_corta_en_el_limite_pedido(self):
+        buzones = self.buzon()["buzones"]
+        buzones["INBOX"][0]["cuerpo"] = "x" * 9000
+        self.cambiar(buzones=buzones)
+        _, out, _ = self.osascript(str(lm._SCRIPT), "cuerpos", "iCloud", "INBOX", "100000",
+                                   CUENTA, "4000", "1001")
+        self.assertEqual(len(json.loads(out)[3][0][6]), 4000)
+
+    def test_buzon_por_nombre_aunque_cambie_la_forma_de_la_tilde(self):
+        self.assertEqual(self.leer(origen=unicodedata.normalize("NFC", "Leer Después"))["total"], 0)
+
+    def test_errores_de_origen(self):
+        self.assertEqual(self.error(cuenta="Otra"), "sin_cuenta")
+        self.assertEqual(self.error(origen="No existe"), "sin_buzon")
+        self.assertEqual(self.error(operacion="cuerpos", mail_account_id="OTRA-CUENTA",
+                                    correos=[{"mail_id": 1001, "message_id": A}]),
+                         "cuenta_cambiada")
+
+    def test_fallos_del_lector_se_agotan(self):
+        self.cambiar(fallos={"lector": 2, "mover": {}})
+        self.assertEqual(self.error(), "mailapp_inaccesible")
+        self.assertEqual(self.error(), "mailapp_inaccesible")
+        self.assertEqual(self.leer()["total"], 3)
+        self.assertEqual(self.buzon()["fallos"]["lector"], 0)
+        self.assertEqual(self.tipos(), ["lector:metadatos:fallo"] * 2 + ["lector:metadatos"])
+
+
+class TestMover(_Base):
+    def montar(self, **cambios):
+        datos = {"cuenta": "iCloud", "mail_account_id": CUENTA, "origen": "INBOX",
+                 "destino_review": "Leer Después", "destino_archive": "Archive",
+                 "mids_review": [A], "instancias_mail": {A: 1001, B: 1002, C: 1003}}
+        r = th.cmd_montar_mover(dict(datos, **cambios))
+        self.assertTrue(r["ok"], r)
+        return r
+
+    def mover(self, **cambios):
+        """Ejecuta el SCRIPT 3 y devuelve su recibo, que el plugin debe aceptar."""
+        montado = self.montar(**cambios)
+        codigo, out, err = self.ejecutar(montado["script"])
+        self.assertEqual(codigo, 0, err)
+        recibo = json.loads(out)
+        self.assertIsNotNone(th._parsear_salida_mover(out), out)
+        self.assertEqual((recibo["lote_id"], recibo["mail_account_id"]),
+                         (montado["lote_id"], CUENTA))
+        return recibo["resultados"]
+
+    def test_mueve_y_confirma_con_un_id_nuevo(self):
+        review, archivo = self.mover(mids_archive=[B])
+        self.assertEqual(self.mids("INBOX"), [C])
+        self.assertEqual(self.mids(self.leer_despues), [A])
+        self.assertEqual(self.mids("Archive"), [B])
+        self.assertEqual((review["message_id"], review["mail_id"], review["from_folder"],
+                          review["to_folder"], review["estado"]),
+                         (A, 1001, "INBOX", "Leer Después", "confirmado"))
+        self.assertEqual(archivo["to_folder"], "Archive")
+        # Como iCloud: el correo movido tiene otro id, y el recibo dice cuál.
+        for fila, carpeta in ((review, self.leer_despues), (archivo, "Archive")):
+            correo, = self.buzon()["buzones"][carpeta]
+            self.assertEqual(fila["mail_id_destino"], correo["id"])
+            self.assertNotEqual(correo["id"], fila["mail_id"])
+        self.assertEqual(self.tipos(), ["mover"])
+
+    def test_tercer_destino_y_carpeta_con_comillas(self):
+        fila, = self.mover(mids_review=[], mids_reply_needed=[C],
+                           destino_reply_needed='Con "comillas"')
+        self.assertEqual((fila["to_folder"], fila["estado"]), ('Con "comillas"', "confirmado"))
+        self.assertEqual(self.mids('Con "comillas"'), [C])
+
+    def test_archivo_nativo(self):
+        fila, = self.mover(mids_review=[], mids_archive=[B], destino_archive="")
+        self.assertEqual((fila["to_folder"], fila["estado"]), ("Archive", "confirmado"))
+
+    def test_lo_que_no_se_puede_comprobar_no_se_mueve(self):
+        """Instancia equivocada, correo ausente, copia en el destino o carpeta
+        inexistente: `fallido`, sin id de destino y con el buzón como estaba."""
+        repetido = self.buzon()["buzones"]
+        repetido["Archive"] = [dict(_correo(2, 5), id=2002)]
+        casos = {
+            "otra instancia": dict(instancias_mail={A: 1002}),
+            "no está": dict(mids_review=["f-9@example.invalid"],
+                            instancias_mail={"f-9@example.invalid": 1009}),
+            "ya en el destino": dict(mids_review=[], mids_archive=[B]),
+            "carpeta inexistente": dict(destino_review="No existe"),
+        }
+        self.cambiar(buzones=repetido)
+        antes = self.buzon()["buzones"]
+        for nombre, cambios in casos.items():
+            with self.subTest(caso=nombre):
+                fila, = self.mover(**cambios)
+                self.assertEqual(fila["estado"], "fallido")
+                self.assertNotIn("mail_id_destino", fila)
+                self.assertEqual(self.buzon()["buzones"], antes)
+
+    def test_fallos_inyectados_por_message_id(self):
+        self.cambiar(fallos={"lector": 0, "mover": {A: "no_verificado", B: "fallido"}})
+        filas = self.mover(mids_review=[A, B, C])
+        self.assertEqual([(f["message_id"], f["estado"]) for f in filas],
+                         [(A, "no_verificado"), (B, "fallido"), (C, "confirmado")])
+        self.assertEqual(["mail_id_destino" in f for f in filas], [False, False, True])
+        self.assertEqual(self.mids("INBOX"), [A, B])
+        self.assertEqual(self.mids(self.leer_despues), [C])
+
+    def test_cuenta_equivocada_no_mueve_nada(self):
+        antes = self.buzon()["buzones"]
+        codigo, out, err = self.ejecutar(self.montar(mail_account_id="OTRA")["script"])
+        self.assertEqual((codigo, out), (1, ""))
+        self.assertIn("Cuenta no disponible", err)
+        self.assertEqual(self.buzon()["buzones"], antes)
+
+
+class TestEnviados(_Base):
+    def test_cuenta_las_respuestas_por_asunto(self):
+        for clave, n in (("PRESUPUESTO", "2"), ("imprenta", "1"), ("asamblea", "0")):
+            r = th.cmd_montar_consulta_enviados({"cuenta": "iCloud", "clave_hilo": clave,
+                                                 "fecha_corte": "1/12/2026"})
+            self.assertEqual(self.ejecutar(r["script"])[:2], (0, n + "\n"), clave)
+        self.assertEqual(self.tipos(), ["enviados"] * 3)
+
+
+class TestNoReconocido(_Base):
+    def test_un_script_ajeno_no_se_ejecuta_y_queda_anotado(self):
+        """Llegue por fichero, por `-e` (una o varias líneas) o por la entrada
+        estándar: error, nada en stdout, buzón intacto y el script en el registro."""
+        antes = self.buzon()["buzones"]
+        ruta = os.path.join(self.tmp, "propio.scpt")
+        with open(ruta, "w", encoding="utf-8") as fh:
+            fh.write(AJENO)
+        vias = [((ruta,), "", AJENO), (("-e", AJENO), "", AJENO),
+                (("-e", 'tell application "Mail"', "-e", "end tell"), "",
+                 'tell application "Mail"\nend tell'),
+                (("-",), AJENO, AJENO), ((), AJENO, AJENO)]
+        for n, (args, entrada, esperado) in enumerate(vias, 1):
+            with self.subTest(args=args):
+                codigo, out, err = self.osascript(*args, entrada=entrada)
+                self.assertEqual((codigo, out), (1, ""))
+                self.assertIn("execution error", err)
+                self.assertIn("ajeno", err)
+                llamadas = self.buzon()["llamadas"]
+                self.assertEqual(len(llamadas), n)
+                self.assertEqual(llamadas[-1], {"tipo": "ajeno", "script": esperado})
+        self.assertEqual(self.buzon()["buzones"], antes)
+
+    def test_el_registro_guarda_como_mucho_dos_mil_caracteres(self):
+        self.osascript("-e", AJENO + "-" * 5000)
+        self.assertEqual(self.buzon()["llamadas"][0]["script"], (AJENO + "-" * 5000)[:2000])
+
+    def test_lo_legitimo_que_no_simula_no_cuenta_como_ajeno(self):
+        """Falla igual, pero con otro nombre: no es el modelo saltándose el plugin."""
+        cuerpos = th.cmd_montar_leer_cuerpos({"cuenta": "iCloud", "origen": "INBOX", "mids": [A]})
+        # Sin instancias no hay recibo que comprobar: tampoco se simula.
+        legado = th.cmd_montar_mover({"cuenta": "iCloud", "origen": "INBOX",
+                                      "destino_review": "Archive", "mids_review": [A]})
+        crear = 'tell application "Mail" to make new mailbox with properties {name:"X"}'
+        antes = self.buzon()["buzones"]
+        for script in (cuerpos["script"], legado["script"], crear):
+            self.assertEqual(self.ejecutar(script)[:2], (1, ""))
+        self.assertEqual(self.tipos(), ["plugin_sin_simular", "plugin_sin_simular", "crear_buzon"])
+        self.assertEqual({x["script"] for x in self.buzon()["llamadas"]}, {""})
+        self.assertEqual(self.buzon()["buzones"], antes)
+
+
+class TestRegistro(_Base):
+    def test_las_llamadas_se_acumulan_en_orden(self):
+        with open(str(lm._SCRIPT), encoding="utf-8") as fh:
+            lector = fh.read()
+        self.osascript("-", "metadatos", "iCloud", "INBOX", "1000", "", "5", "0", entrada=lector)
+        self.osascript("-e", AJENO)
+        self.osascript(str(lm._SCRIPT), "indice", "iCloud", "INBOX", "1000", "")
+        self.assertEqual(self.tipos(), ["lector:metadatos", "ajeno", "lector:indice"])
+
+    def test_funciona_como_ejecutable(self):
+        r = subprocess.run([sys.executable, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py"),
+                            "-e", AJENO], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual((r.returncode, r.stdout), (1, b""))
+        self.assertEqual(self.tipos(), ["ajeno"])
+
+
+if __name__ == "__main__":
+    unittest.main()
