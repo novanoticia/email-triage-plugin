@@ -63,6 +63,9 @@ def preparar(nombre, ids):
 
 
 def exportar(a, cfg):
+    carpeta = os.path.join(a.dir, "encargos")
+    if os.path.isdir(carpeta) and any(f.startswith("lote-") for f in os.listdir(carpeta)):
+        sys.exit("%s ya tiene encargos: exporta a otra carpeta (no se ha cambiado nada)" % a.dir)
     ids = rangos(a.ids)
     lotes, banco = preparar(a.banco, ids)
     filas = [e for lote in lotes for e in lote["emails"]]

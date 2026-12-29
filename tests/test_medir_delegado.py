@@ -134,6 +134,17 @@ class TestExportar(_Base):
         self.assertNotEqual(ordenes["a"], ordenes["c"])
         self.assertEqual(sorted(ordenes["a"]), sorted(ordenes["c"]))
 
+    def test_no_mezcla_encargos_de_dos_exportaciones(self):
+        """Con menos lotes que antes, los sobrantes serían de otra selección."""
+        self.exportar("--ids", "1-40")
+        antes = {f: _leer(self.dir, f) for f in ("banco.json", "instrucciones.md")}
+        encargos = self.encargos()
+        with self.assertRaises(SystemExit) as ctx:
+            self.exportar("--ids", "1-10")
+        self.assertIn("ya tiene encargos", str(ctx.exception))
+        self.assertEqual({f: _leer(self.dir, f) for f in antes}, antes)
+        self.assertEqual(self.encargos(), encargos)
+
     def test_las_instrucciones_llevan_el_esquema_que_despues_se_exige(self):
         self.exportar("--ids", "1")
         esquema = json.loads(_leer(self.dir, "instrucciones.md").splitlines()[-1])
