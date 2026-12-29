@@ -1,0 +1,18 @@
+== venv
+correos_ficticios 120 main/punta 0 7379930/punta 0 main/7379930 0
+correos_lector 12 main/punta 0 7379930/punta 0 main/7379930 0
+PERDIDOS que pierden 0 de 12 | NO_CORTADAS que pasan 0 de 6
+S0: 72 controles; detectados en main y no aquí: 0
+azar: 20000 correos; cambian al resanear 0 ; S0 de main perdidos 0
+100.000 caracteres, peor CPU: 0.189 s '--\n'
+132 correos | huella fbf2b22f12dc2a2c434d
+OK: catálogos válidos
+== venv39
+correos_ficticios 120 main/punta 0 7379930/punta 0 main/7379930 0
+correos_lector 12 main/punta 0 7379930/punta 0 main/7379930 0
+PERDIDOS que pierden 0 de 12 | NO_CORTADAS que pasan 0 de 6
+S0: 72 controles; detectados en main y no aquí: 0
+azar: 20000 correos; cambian al resanear 0 ; S0 de main perdidos 0
+100.000 caracteres, peor CPU: 0.208 s '_____\nDe: a\n'
+132 correos | huella fbf2b22f12dc2a2c434d
+OK: catálogos válidos
