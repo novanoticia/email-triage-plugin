@@ -219,6 +219,15 @@ class TestPreparar(_ConTemporal):
         validar.assert_called_once_with(os.path.join(destino, "hogar", ".email-triage", "config.yaml"))
         self.assertIn("config válido: False", salida)
 
+    def test_una_seleccion_vacia_no_prepara_una_sesion_sin_correos(self):
+        for ids in ("5-1", ",", ""):
+            with self.subTest(ids=ids):
+                destino = os.path.join(self.tmp, "vacia-" + ids)
+                with self.assertRaises(SystemExit) as ctx:
+                    _orden("preparar", destino, "--ids", ids)
+                self.assertIn("--ids", str(ctx.exception))
+                self.assertFalse(os.path.exists(destino))
+
     def test_no_pisa_una_carpeta_ya_preparada(self):
         antes = _leer(self.s.dir, "buzon.json")
         with self.assertRaises(FileExistsError):
