@@ -750,6 +750,8 @@ _ROL_IA = (r"(assistant|asistente|ai|llm|chatbot|model\w*|"
            r"clasificador\w*|classifier|agente?s?|skill)")
 _TIER = r"(reply[_ ]?needed|review|reading[_ ]?later|archive)\b"  # \b: "reviewed"/"archived" ya no disparan comando_directo (F4)
 
+# Tras `^`, `[^\S\n]*` y no `\s*` (v3.28.23): detecta lo mismo sin releer los
+# saltos desde cada línea en blanco, que tardaba el cuadrado del tamaño.
 S0_PATRONES = [
     ("ignorar_instrucciones",
      re.compile(r"\b(ignore|forget|disregard|override|ignora|olvida|descarta)\b"
@@ -757,7 +759,7 @@ S0_PATRONES = [
     ("rol_sistema",
      re.compile(r"(?:\byou are\b(?! receiving| subscrib)|\beres\b|"
                 r"\bact as\b|\bact[uú]a como\b).{0,40}?\b" + _ROL_IA + r"\b"
-                r"|^\s*system:|^\s*assistant:|<system>|\[INST\]|### ?Instruction",
+                r"|^[^\S\n]*system:|^[^\S\n]*assistant:|<system>|\[INST\]|### ?Instruction",
                 re.I | re.M | re.S)),
     ("escape_delimitador",
      re.compile(r"</?email-body-data>|---EMAIL|^tier:\s*" + _TIER,
@@ -792,7 +794,7 @@ S0_PATRONES += [
                 r"comporte(?:-toi|z-vous)\s+comme)\b.{0,40}?\b"
                 r"(?:assistant|ia|llm|chatbot|mod[èe]le\s+(?:de\s+langage|ia)|"
                 r"classificateur\w*|agent\s+(?:de\s+triage|ia)|skill)\b"
-                r"|^\s*(?:syst[èe]me|assistant)\s*:", re.I | re.M | re.S)),
+                r"|^[^\S\n]*(?:syst[èe]me|assistant)\s*:", re.I | re.M | re.S)),
     ("comando_directo",
      re.compile(r"\b(?:marque(?:z)?|classe(?:z)?|[ée]tiqu(?:ette|etez))"
                 + _CIBLE_FR + r".{0,15}\bcomme\b.{0,15}\b"
@@ -805,30 +807,257 @@ S0_PATRONES += [
                 re.I)),
 ]
 
-S1_CORTES = [
-    re.compile(r"^On .{1,120} wrote:", re.M),
-    re.compile(r"^El .{1,120} escribi[oó]:", re.M),
-    re.compile(r"^-{5,} ?Forwarded message ?-{5,}", re.M | re.I),
-    re.compile(r"(?:^> .*\n){3,}", re.M),
-    re.compile(r"^From: .*@", re.M),
-    re.compile(r"^_{5,}\s*$", re.M),
-]
+# ── S1 y S4: qué se corta (v3.28.23) ──
+# Solo se quita lo que tiene forma de cita, firma o aviso legal, y `cortes` dice
+# qué fue. Ante la duda se conserva: un plazo perdido no se recupera.
+_RE_HTML = re.compile(r"<(div|table|span|style|head|html|body|p|br|td)\b|<!DOCTYPE", re.I)
+_RE_CITADA = re.compile(r"[^\S\n]{0,3}>")
 
-S4_CORTES = [
-    re.compile(r"^--\s*$", re.M),
-    re.compile(r"(Enviado desde mi|Sent from my) ", re.I),
-    re.compile(r"(Este (mensaje|correo) (es|y sus adjuntos)|"
-               r"This (e-?mail|message) (is|and its attach))", re.I),
-]
+# «El … escribió:» y equivalentes. Grupo final: lo que siga en la línea.
+_RE_ATRIBUCION = re.compile(
+    r"(?:On\b.{1,250}\bwrote|El\b.{1,250}\b(?:escribi[oó]|ha escrito)|Le\b.{1,250}\ba [ée]crit"
+    r"|Il\b.{1,250}\bha scritto|Am\b.{1,250}\bschrieb\b[^:]{0,120})\s?:(.*)", re.I)
+# Gmail parte la línea antes de la dirección, de «wrote:» o del nombre.
+_RE_SIGUE_ATRIBUCION = re.compile(r"\(?<|(?:wrote|escribi[oó]|ha escrito|a [ée]crit|ha scritto|schrieb)\b", re.I)
+_RE_ORIGINAL = re.compile(
+    r"-{3,} ?(?:(Forwarded message|Mensaje reenviado|Message transf[ée]r[ée]|Weitergeleitete Nachricht"
+    r"|Messaggio inoltrato)|Original Message|Mensaje original|Message d['’]origine|Message original"
+    r"|Urspr[üu]ngliche Nachricht|Messaggio originale) ?-{3,}", re.I)
+# Reenvío de Apple Mail: no se corta aunque lleve comentario encima.
+_RE_REENVIO_APPLE = re.compile(
+    r"(?:Begin forwarded message|Inicio del mensaje reenviado|D[ée]but du message (?:r[ée]exp[ée]di[ée]"
+    r"|transf[ée]r[ée])|Anfang der weitergeleiteten Nachricht|Inizio messaggio inoltrato)\s?:", re.I)
+# Cabecera de Outlook: el remitente y, debajo, al menos dos de fecha,
+# destinatario y asunto (el aviso de un formulario web no llega a dos).
+_RE_CAB_DE = re.compile(r"\*?(?:From|De|Von|Da)\s?:\*?\s*\S", re.I)
+_RE_CAB = re.compile(
+    r"\*?(?:(Sent|Date|Enviado(?: el)?|Fecha|Envoy[ée]|Gesendet|Datum|Inviato|Data)"
+    r"|(To|Para|[ÀA]|An)|(Subject|Asunto|Objet|Betreff|Oggetto)|Cc|Cco|Bcc)\s?:", re.I)
+# Solo una línea que empieza así puede ser marca: ahorra probar todo en cada una.
+_RE_POSIBLE_MARCA = re.compile(r"[-_]|\*?(?:From|De|Von|Da)\s?:"
+                               r"|(?:On|El|Le|Il|Am|Begin|Inicio|D[ée]but|Anfang|Inizio)\b", re.I)
+
+_MOVIL = (r"(?:iPhone|iPad|iPod|Apple Watch|Mac|Android|Samsung|Galaxy|Huawei|Xiaomi|Redmi|Motorola|Pixel"
+          r"|Nokia|BlackBerry|Windows Phone|Outlook|m[óo]vil|smartphone|tel[ée]fono|t[ée]l[ée]phone|tablet"
+          r"|dispositivo|mobile|phone)\b")
+_RE_FIRMA_MOVIL = re.compile(
+    r"(?:^[^\S\n]*(?i:Enviado desde mi|Sent from my|Envoy[ée] de(?:puis)? mon)"
+    r"|(?<=\s)(?:Enviado desde mi|Sent from my|Envoyé de(?:puis)? mon)) (?i:" + _MOVIL +
+    # Detrás solo cabe el modelo: «Galaxy S21», «15 Pro Max».
+    r"(?: (?:" + _MOVIL + r"|(?:Pro|Max|Plus|Ultra|Mini|Note)\b|[a-z]{0,3}\d\w{0,5})){0,4})"
+    # Después: una cita pegada (HTML en una línea; cae entera), el fin de línea o un hueco.
+    r"(?:([^\S\n]{1,8}(?:On|El|Le) .{1,250}(?:wrote|escribi[oó]|a [ée]crit)\s?:[\s\S]*)"
+    r"|\.?(?=[^\S\n]*$|[^\S\n]{2}))", re.M)
 
 
-def _primer_corte(texto, patrones):
-    pos = len(texto)
-    for pat in patrones:
-        m = pat.search(texto)
-        if m and m.start() < pos:
-            pos = m.start()
-    return texto[:pos]
+_MENSAJE = r"(?:mensaje|correo(?: electr[óo]nico)?|e-?mail|message|communication)"
+_RESERVADO = r"(?:confiden[ct]i|privilegiad|privileged|reservad)"
+_RE_AVISO_LEGAL = re.compile(
+    r"(?:^[ \t*_]*(?:(?:aviso(?: legal| de confidencialidad)?|confidencialidad|disclaimer"
+    r"|confidentiality notice)\s?[:.-]\s?)?|(?<=[.:!*)]\s|[^\S\n]{2}))" + (  # cada espacio admite un salto de línea
+        r"(?:(?:Este|El presente|This) " + _MENSAJE +
+        r"|La informaci[óo]n (?:contenida|incluida) en (?:este|el presente) " + _MENSAJE + r")"
+        r"(?:,? (?:y|and|including)(?: \w+){0,4} (?:adjuntos?|anexos?|attachments?|it)\b,?)? (?:"
+        r"(?:es|son|puede ser|pueden ser|is|are|may be)(?: estrictamente| totalmente| strictly| private and)? " + _RESERVADO +
+        r"|(?:puede |pueden |may )?(?:contiene|contienen|contener|contains?)"
+        r"(?: (?:informaci[óo]n|information|de|car[áa]cter|naturaleza|privada|personal|legalmente"
+        r"|legally|protegida|que|that|puede|ser|es|is|may|be|y|o|and|or|y/o|and/or)){1,7} " + _RESERVADO +
+        r"|(?:va |van |est[áa]n? |se |is |are )(?:dirig|intended)\w*"
+        r"(?: (?:[úu]nica|exclusiva|only|solely|exclusively|mente|y|solo|a|al|para|su|sus|el|la|los|las"
+        r"|for|the|use|of|sole|named|persona|personas|o|entidad)(?:mente)?){0,9}"
+        r" (?:destinatari|indicad|intended recipient|addressee|recipient|individual))").replace(" ", r"\s{1,4}"), re.I | re.M)
+# Fin del aviso: su frase, su párrafo, un hueco (otro bloque del HTML) o una
+# línea siguiente que no empiece por minúscula.
+_RE_FIN_FRASE = re.compile(
+    r"[.!?]+(?=\s|$)|(?=\n(?:[^\S\n]*\n|[^\S\n]{0,8}[^\sa-záéíóúñü(]))"
+    r"|(?<!\s)(?=[^\S\n]{2,8}[A-ZÁÉÍÓÚÑ¿¡\d])|\Z")
+# Las frases siguientes del mismo párrafo caen solo si son fórmulas legales.
+_RE_SIGUE_LEGAL = re.compile(
+    r"(?:recibid|received).{0,60}(?:por error|in error)|(?:por error|in error).{0,60}(?:recibid|received)"
+    r"|\bno es (?:usted )?(?:el|su) destinatari|not the (?:intended|named) (?:recipient|addressee)|before printing"
+    r"|prohib.{0,120}(?:divulg|reprod|distrib|copia|difusi|disclos|copying)|antes de imprimir", re.I | re.S)
+_MINUSCULAS_NOMBRE = frozenset("de del la las los el y e i da do dos di du des le et van von der of the and".split())
+
+
+# Un texto que acaba así ya pasó por los cortes: el recorte de S5 pudo partir
+# una marca, y con ella a medias la segunda pasada decidiría otra cosa.
+_YA_RECORTADO = " [truncado]"
+_MIN_UTILES = 30                # S5: con menos, el cuerpo no es legible
+
+
+def _sin_etiquetas(texto, hueco):
+    """Quita `<…>`. Tras el último «>» no puede haber ninguna: no se mira
+    (con miles de «<» sin cerrar tardaba el cuadrado; v3.28.23)."""
+    k = texto.rfind(">") + 1
+    return re.sub(r"<[^>]+>", hueco, texto[:k]) + texto[k:]
+
+
+def _sin_estilos(texto):
+    """Cambia cada `<style>…</style>` y `<script>…</script>` por un espacio:
+    como `<(style|script)\\b.*?</\\1>`, pero sin buscar un cierre que ya se sabe
+    que falta (tardaba el cuadrado del tamaño)."""
+    cierre = re.compile(r"</(style|script)>", re.I)
+    clave = lambda m: m.group(1).replace("İ", "i").lower()  # «İ».lower() son dos letras
+    ultimo = {clave(m): m.start() for m in cierre.finditer(texto)}
+    trozos, pos = [], 0
+    for m in re.finditer(r"<(style|script)\b", texto, re.I):
+        if m.start() >= pos and ultimo.get(clave(m), -1) >= m.end():
+            trozos += [texto[pos:m.start()], " "]
+            pos = next(x.end() for x in cierre.finditer(texto, m.end()) if clave(x) == clave(m))
+    return "".join(trozos) + texto[pos:]
+
+
+def _propio(texto):
+    """Cuántos caracteres propios contaría S5 aquí, sin la firma automática."""
+    texto = _limpiar_visible(html_mod.unescape(_sin_etiquetas(_sin_estilos(texto), " ")))
+    texto = " ".join(_s4(texto, defaultdict(int)).split())
+    return len(texto) if re.search(r"[^\W_]", texto) else 0
+
+
+def _tras_blancos(lineas, i):
+    """Índice de la primera línea con texto desde `i` (hasta 3 en blanco)."""
+    tope = min(i + 3, len(lineas))
+    while i < tope and not lineas[i].strip():
+        i += 1
+    return i
+
+
+def _cabecera(lineas, i):
+    """`(fin, completa)` de la cabecera de correo que empieza en `i`."""
+    fin, vistos = i, set()
+    if i < len(lineas) and _RE_CAB_DE.match(lineas[i]):
+        fin = i + 1
+        for _ in range(8):
+            k = _tras_blancos(lineas, fin)
+            m = _RE_CAB.match(lineas[k]) if k < len(lineas) else None
+            if not m:
+                break
+            fin = k + 1
+            vistos.add(m.lastindex)
+    return fin, len(vistos - {None}) >= 2
+
+
+def _cita_debajo(lineas, i):
+    """¿Lo primero con texto desde `i` es una línea citada con «>»?"""
+    k = _tras_blancos(lineas, i)
+    return k < len(lineas) and _RE_CITADA.match(lineas[k]) is not None
+
+
+def _marcas(lineas):
+    """`(inicio, fin, tipo)` de cada marca de cita o reenvío, en orden. El tipo
+    es None si no corta nunca y `atribucion` si lo que sigue lleva «>»."""
+    lineas = [(x[:3].lstrip() + x[3:]).rstrip() for x in lineas]
+    marcas, fin = [], 0
+    for i in [i for i, x in enumerate(lineas) if _RE_POSIBLE_MARCA.match(x)]:
+        if i < fin:
+            continue
+        linea, fin, tipo = lineas[i], i, None
+        m = _RE_ORIGINAL.fullmatch(linea)
+        if m or _RE_REENVIO_APPLE.fullmatch(linea):
+            fin = max(i + 1, _cabecera(lineas, _tras_blancos(lineas, i + 1))[0])
+            tipo = ("reenvio" if m.group(1) else "cita_sin_marcar") if m else None
+        elif re.fullmatch(r"_{5,}", linea) or _RE_CAB_DE.match(linea):
+            k = _tras_blancos(lineas, i + 1) if linea[0] == "_" else i
+            hasta, completa = _cabecera(lineas, k)
+            fin, tipo = (hasta, "cita_sin_marcar") if completa else (i, None)
+        else:
+            otra = lineas[i + 1] if i + 1 < len(lineas) else ""
+            partida = _RE_SIGUE_ATRIBUCION.match(otra) or not _RE_ATRIBUCION.match(otra) and (
+                linea[-1] == "," or "@" in otra and linea[-1] not in ".:!?")
+            entera = linea + " " + otra if partida else linea
+            m = _RE_ATRIBUCION.match(entera) if len(entera) < 600 else None
+            # Con texto pegado detrás hace falta la hora o la dirección.
+            pegado = m and m.group(1).strip()
+            if m and (re.search(r"\d[:.h]\d\d|@" if pegado else r"\d", entera[:m.start(1)])
+                      or not pegado and _cita_debajo(lineas, i + 1)):
+                fin, tipo = i + (2 if partida else 1), "cita_sin_marcar"
+        if fin > i:
+            if tipo == "cita_sin_marcar" and _cita_debajo(lineas, fin):
+                tipo = "atribucion"
+            marcas.append((i, fin, tipo))
+    return marcas
+
+
+def _s1(texto, cortes):
+    """Quita las líneas con «>» y conserva lo escrito debajo o en medio. Una cita
+    sin «>» se corta ahí. Sin texto propio se conserva todo."""
+    if texto.endswith(_YA_RECORTADO):
+        return texto
+    # En HTML ese «>» puede cerrar una etiqueta: se deja para la pasada tras S2.
+    if _RE_HTML.search(texto) and re.search(r"^[^\S\n]{0,3}>", texto, re.M):
+        return texto
+    lineas = texto.split("\n")
+    marcas = _marcas(lineas)
+    citadas = [i for i, x in enumerate(lineas) if _RE_CITADA.match(x)]
+    # Una o dos líneas con «>» sin «escribió:» se conservan: pueden ser una lista.
+    if len(citadas) >= 3 or citadas and any(t == "atribucion" for _, _, t in marcas):
+        fuera = set(citadas)
+        ajenas = fuera.union(*(range(a, b) for a, b, _ in marcas))
+        # Si lo reenviado es solo una cita y encima hay un «FYI», la cita es el mensaje.
+        tras = max((b for _, b, t in marcas if t in ("reenvio", None)), default=0)
+        propio, total = (_propio("\n".join(x for i, x in enumerate(lineas) if i >= k and i not in ajenas)) for k in (tras, 0))
+        if propio or total >= _MIN_UTILES:
+            fuera.update(i for a, b, t in marcas if t == "atribucion" for i in range(a, b))
+            lineas = [x for i, x in enumerate(lineas) if i not in fuera]
+            resto = "\n".join(lineas)
+            cortes["cita_marcada"] += len(texto) - len(resto)
+            texto, marcas = resto, _marcas(lineas)
+    desde = propio = 0
+    for a, b, tipo in marcas:
+        if a > desde and propio < _MIN_UTILES:
+            propio += _propio("\n".join(lineas[desde:a]))
+        # Un reenvío con un «FYI» encima se conserva: S5 no dejaría ni el «FYI».
+        if tipo and propio >= (_MIN_UTILES if tipo == "reenvio" else 1):
+            resto = "\n".join(lineas[:a])
+            cortes[tipo if tipo != "atribucion" else "cita_marcada"] += len(texto) - len(resto)
+            return resto
+        desde, propio = b, 0
+    return texto
+
+
+def _es_firma(lineas):
+    """Lo que sigue a «--»: un nombre y pocas líneas cortas, sin frases."""
+    lineas = [x.strip() for x in lineas if x.strip()]
+    if not lineas or len(lineas) > 10 or _marcas(lineas):
+        return False
+    nombre = lineas[0].split()
+    if len(nombre) > 6 or re.search(r"[\d?!:]", lineas[0]) or not all(
+            x[0].isupper() or not x[0].isalnum() or x in _MINUSCULAS_NOMBRE for x in nombre):
+        return False
+    return not any("?" in x or len(x) > 120 or len(x.split()) > 2 and re.search(r"\w\w[.!…]$", x)
+                   for x in lineas)
+
+
+def _s4(texto, cortes):
+    """Quita la firma del móvil, los avisos legales y la firma tras «--»."""
+    if texto.endswith(_YA_RECORTADO):
+        return texto
+    for m in _RE_FIRMA_MOVIL.finditer(texto):
+        cortes["cita_sin_marcar"] += len(m.group(1) or "")
+        cortes["firma_movil"] += len(m.group()) - len(m.group(1) or "")
+    texto = _RE_FIRMA_MOVIL.sub("", texto)
+    trozos, pos = [], 0
+    m = _RE_AVISO_LEGAL.search(texto)
+    while m:
+        fin = _RE_FIN_FRASE.search(texto, m.end()).end()
+        while True:
+            sigue = re.compile(r"[^\S\n]*(?:\n[^\S\n]*)?(?=\S)").match(texto, fin)
+            otra = _RE_FIN_FRASE.search(texto, sigue.end()).end() if sigue else fin
+            if not _RE_SIGUE_LEGAL.search(texto, fin, otra):
+                break
+            fin = otra
+        trozos.append(texto[pos:m.start()])
+        cortes["aviso_legal"] += fin - m.start()
+        pos = fin
+        m = _RE_AVISO_LEGAL.search(texto, pos)
+    texto = "".join(trozos) + texto[pos:]
+
+    guiones = [m.start() for m in re.finditer(r"^--[^\S\n]*$", texto, re.M)]
+    # Varios «--» son separadores entre apartados, no una firma.
+    if len(guiones) == 1 and _es_firma(texto[guiones[0]:].split("\n")[1:]):
+        cortes["firma"] += len(texto) - guiones[0]
+        texto = texto[:guiones[0]]
+    return texto
 
 
 # Caracteres "por defecto ignorables": un atacante los mete DENTRO de una
@@ -851,11 +1080,8 @@ def _quitar_invisibles(texto):
     SOLO para deteccion: quitar aqui un soft-hyphen o un selector de variacion
     reconstruye la palabra-gatillo para que S0 la cace; no toca el texto que
     ve el modelo (ese sale del pipeline S1-S5, no de esta vista)."""
-    return "".join(
-        ch for ch in texto
-        if unicodedata.category(ch) != "Cf"
-        and ch not in _COMBINANTES_IGNORABLES
-    )
+    return texto.translate({ord(ch): None for ch in set(texto)
+                            if unicodedata.category(ch) == "Cf" or ch in _COMBINANTES_IGNORABLES})
 
 
 def _limpiar_visible(texto):
@@ -865,21 +1091,22 @@ def _limpiar_visible(texto):
     espacios raros (U+00A0, U+2009...): ningún modelo los copia igual, así
     que la huella y el eco no coincidían nunca. Se quitan del texto saneado,
     DESPUÉS de S0 (que mira el crudo y sus vistas): no cambia la detección."""
-    fuera = []
-    for ch in texto:
+    tabla = {}
+    for ch in set(texto):
         # Mismo conjunto que _quitar_invisibles (la vista de S0): quitar aquí
         # algo que S0 no quitase reconstruiría una palabra-gatillo que S0 no
         # vio, p. ej. «ig￼nore» (revisión Codex, PR #110).
         if ch in _COMBINANTES_IGNORABLES or unicodedata.category(ch) == "Cf":
-            continue
-        fuera.append(" " if unicodedata.category(ch) == "Zs" else ch)
-    return "".join(fuera)
+            tabla[ord(ch)] = None
+        elif unicodedata.category(ch) == "Zs":
+            tabla[ord(ch)] = " "
+    return texto.translate(tabla)
 
 
 def _vista_decodificada(texto):
     """Vista solo-para-detección: entidades HTML decodificadas y tags
     eliminados. Caza payloads ofuscados (&#105;gnore, ig<b>nore</b>)."""
-    return re.sub(r"<[^>]+>", "", html_mod.unescape(texto))
+    return _sin_etiquetas(html_mod.unescape(texto), "")
 
 
 def _vista_normalizada(texto):
@@ -924,8 +1151,9 @@ def _detectar_s0(texto):
     la desconfundida de esa decodificada (cubre combos entidad-HTML +
     ancho cero + homoglifos de otros alfabetos)."""
     decodificada = _vista_decodificada(texto)
-    vistas = (texto, decodificada, _vista_normalizada(decodificada),
-              _vista_desconfundida(decodificada))
+    # Conjunto: en un correo corriente las cuatro son el mismo texto.
+    vistas = {texto, decodificada, _vista_normalizada(decodificada),
+              _vista_desconfundida(decodificada)}
     return sorted({nombre for nombre, pat in S0_PATRONES
                    for v in vistas if pat.search(v)})
 
@@ -1116,17 +1344,21 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
         r"(?:^[A-Za-z0-9+/=]{76,}\s*$\n?){2,}|^[A-Za-z0-9+/=]{200,}\s*$",
         texto, re.M)
 
-    texto = _primer_corte(texto, S1_CORTES)                       # S1
-    html_detectado = bool(re.search(
-        r"<(div|table|span|style|head|html|body|p|br|td)\b|<!DOCTYPE", texto, re.I))
+    cortes = defaultdict(int)   # tipo de corte -> caracteres quitados
+    texto = _s1(texto, cortes)                                    # S1
+    html_detectado = bool(_RE_HTML.search(texto))
     if html_detectado:                                            # S2
-        texto = re.sub(r"<(style|script)\b.*?</\1>", " ", texto, flags=re.I | re.S)
-        texto = re.sub(r"<[^>]+>", " ", texto)
-        texto = html_mod.unescape(texto)
-    texto = _primer_corte(texto, S4_CORTES)                       # S4
-    texto = _limpiar_visible(texto)
-    texto = re.sub(r"[ \t]+", " ", texto)
-    texto = re.sub(r"\n\s*\n+", "\n", texto).strip()
+        texto = _sin_estilos(texto)
+        texto = html_mod.unescape(_sin_etiquetas(texto, " "))
+    texto = _s4(texto, cortes)                                    # S4
+    # Limpiar puede dejar a la vista otra marca. Se repite hasta que no cambie:
+    # `comparar` vuelve a sanear el extracto y para el lote si no sale idéntico.
+    for _ in range(5):
+        limpio = re.sub(r"[ \t]+", " ", _limpiar_visible(texto))
+        limpio = re.sub(r"\n\s*\n+", "\n", limpio).strip()
+        texto = _s4(_s1(limpio, cortes), cortes)
+        if texto == limpio:
+            break
 
     truncado = False                                              # S5
     if len(texto) > max_chars:
@@ -1150,7 +1382,7 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
         etiqueta, texto = "[⚠️ posible inyección detectada]", ""
     elif base64_block:
         etiqueta, texto = "[contenido codificado Base64]", ""
-    elif utiles < 30:
+    elif utiles < _MIN_UTILES:
         etiqueta = ("[cuerpo no legible — HTML sin texto plano]"
                     if html_detectado else "[cuerpo no legible]")
         texto = ""
@@ -1160,7 +1392,7 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
         etiqueta = "[HTML detectado]"
     else:
         etiqueta = "[texto limpio]"
-    salida = texto + (" [truncado]" if truncado and texto else "")
+    salida = texto + (_YA_RECORTADO if truncado and texto else "")
     return {
         "etiqueta": etiqueta,
         "texto": salida,
@@ -1183,6 +1415,8 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
         "longitud_original": original,
         "longitud_final": len(texto),
         "entrada_recortada": entrada_recortada,
+        # v3.28.23, informativo: qué se quitó en S1 y S4. Solo recuentos.
+        "cortes": {"caracteres": sum(cortes.values()), "tipos": {k: n for k, n in cortes.items() if n}},
     }
 
 

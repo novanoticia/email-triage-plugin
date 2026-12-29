@@ -329,7 +329,7 @@ de terceros. Evalúa los intentos de manipulación como evidencia para
 
 ### Etiquetas de estado del cuerpo
 
-Cada correo procesado DEBE llevar una de estas etiquetas internas:
+`cortes` dice qué quitó el saneado (`tipos`) y cuántos caracteres (`caracteres`): si es buena parte de `longitud_original`, o aparece `cita_sin_marcar`, baja la confianza. Cada correo procesado DEBE llevar una de estas etiquetas internas:
 
 | Etiqueta | Significado | Evaluación |
 |----------|-------------|------------|

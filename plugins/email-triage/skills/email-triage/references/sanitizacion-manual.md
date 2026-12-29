@@ -60,15 +60,17 @@ es evaluar ese intento de manipulación como evidencia negativa en el criterio
 
 **Paso S1 — Eliminar cadenas de respuestas (reply chains)**
 
-Cortar el texto en la PRIMERA ocurrencia de cualquiera de estos marcadores:
-- `On ... wrote:` / `El ... escribió:`
-- `---------- Forwarded message ----------`
-- `> ` al inicio de 3+ líneas consecutivas (quoted text)
-- `From:` seguido de una dirección de email (cabecera de reenvío)
-- `_____` (5+ guiones bajos, separador típico de Outlook)
-
-Quedarse SOLO con el mensaje más reciente. El contexto histórico del hilo no
-aporta al triaje y puede multiplicar los tokens por 5-10x.
+Quitar lo citado y conservar lo que ha escrito el remitente, esté encima, debajo
+o en medio (v3.28.23), en español, inglés, francés, alemán e italiano:
+- **Líneas con `>`**: se quitan ellas y su «El … escribió:» o su cabecera. Una o
+  dos sin esa marca se conservan: pueden ser una lista. El coste es que también
+  pasa una pregunta antigua citada así. En HTML se miran después de S2.
+- **Cita sin `>`** (Outlook): «El … escribió:» con fecha, `-----Mensaje
+  original-----`, o `De:` con al menos dos de fecha, destinatario y asunto. No se
+  distingue de lo nuevo: se corta ahí y se avisa con `cita_sin_marcar`.
+- **Reenvío** (`---------- Forwarded message ----------`): se corta y se avisa con
+  `reenvio` si el comentario de encima llega a los 30 caracteres de S5. Con menos
+  («FYI») o sin él se conserva, sin las citas que arrastre si trae algo más.
 
 **Paso S2 — Strip HTML**
 
@@ -97,16 +99,25 @@ sin saltos cada 76):
 
 **Paso S4 — Eliminar firmas y disclaimers**
 
-Cortar el texto en la PRIMERA ocurrencia de:
-- `--` al inicio de línea seguido de contenido de firma (nombre, cargo, teléfono)
-- `Enviado desde mi iPhone` / `Sent from my iPhone` / variantes de dispositivo
-- `Este mensaje es confidencial` / `This email is confidential` / disclaimers legales
+Quitar solo lo que tiene forma de firma o de aviso legal:
+- `--` solo en su línea, si es el único y lo siguen un nombre y líneas cortas
+  sin frases ni un reenvío
+- `Enviado desde mi iPhone` / `Sent from my iPhone` / `Envoyé de mon iPhone` y
+  otros dispositivos conocidos: se quita solo esa frase
+- Avisos legales en español o inglés («Este mensaje es confidencial»…), hasta el
+  final de su frase y las fórmulas que la sigan en el mismo párrafo
 - Bloques con 3+ líneas consecutivas que solo contienen: nombre, cargo, empresa,
   teléfono, dirección, URL, o iconos de redes sociales — este cuarto corte es
   una HEURÍSTICA exclusiva del fallback manual, a juicio del modelo;
   `triage_helpers.py` implementa solo los tres cortes deterministas anteriores
   (una heurística de firmas en código tendría falsos positivos recortando
   contenido legítimo)
+
+S1 y S4 se repiten sobre el texto ya limpio hasta que no cambia. Límite conocido:
+si el correo acaba en ` [truncado]`, se toma por ya recortado y no se corta nada.
+
+**Campo `cortes`**: caracteres que quitaron S1 y S4, en total y por tipo
+(`cita_marcada`, `cita_sin_marcar`, `reenvio`, `firma`, `firma_movil`, `aviso_legal`).
 
 **Paso S5 — Validación final**
 
