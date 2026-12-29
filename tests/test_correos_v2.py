@@ -4,7 +4,7 @@ Fija la forma del banco y lo que lo hace útil: el mismo formato que los otros
 bancos, direcciones solo en `example.invalid`, diez familias con su mínimo, el
 reparto por idiomas, una reserva del 40 % de cada familia y la coherencia entre
 `CORREOS`, `ESPERADOS`, `FAMILIAS`, `IDIOMAS` y `RESERVA`. No fija ningún nivel
-concreto: `ESPERADOS` es una propuesta que decide el mantenedor. Sin red.
+concreto: `ESPERADOS` lo decide el mantenedor. Sin red.
 """
 import collections
 import os
@@ -74,9 +74,17 @@ class TestFormato(unittest.TestCase):
         for tier in TIERS:
             self.assertNotIn(tier, cv.PERFIL)
 
-    def test_la_propuesta_se_declara_pendiente(self):
-        """`ESPERADOS` no está aceptado: el módulo tiene que decirlo."""
-        self.assertIn("PROPUESTA pendiente", cv.__doc__)
+    def test_el_modulo_dice_si_esperados_esta_aceptado(self):
+        """Mientras no haya huella, `ESPERADOS` es una propuesta y el módulo lo dice.
+
+        Cuando el mantenedor lo acepta, el módulo lleva `HUELLA_ESPERADOS` y deja
+        de llamarlo propuesta (la huella la mira `test_correos_v2_huella.py`).
+        """
+        if hasattr(cv, "HUELLA_ESPERADOS"):
+            self.assertIn("ACEPTADO por el mantenedor", cv.__doc__)
+            self.assertNotIn("PROPUESTA pendiente", cv.__doc__)
+        else:
+            self.assertIn("PROPUESTA pendiente", cv.__doc__)
         self.assertIn("SIN_DECIDIR", cv.__doc__)
 
 
