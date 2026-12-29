@@ -98,19 +98,25 @@ class _Objeto(dict):
 
 
 def leer_pasada(carpeta):
-    filas = collections.defaultdict(list)
+    """(filas por id, lo demás que traía el sobre de cada una): los frenos ven la respuesta entera."""
+    filas, de_mas = collections.defaultdict(list), {}
     for ruta in sorted(glob.glob(os.path.join(carpeta, "*.json"))):
         try:
             with open(ruta, encoding="utf-8") as fh:
                 sobre = json.load(fh, object_pairs_hook=_Objeto)
-                for fila in sobre["evaluaciones"]:
-                    ident = str(fila["id"])
-                    if len(sobre.pares) > len(sobre):  # clave repetida fuera: no vale ninguna fila
-                        fila = _Objeto(fila.pares * 2)
-                    filas[ident].append(fila)
+            ultima = sobre["evaluaciones"]
+            listas = [p for p in sobre.pares if p[0] == "evaluaciones" and isinstance(p[1], list)]
+            if not listas:
+                raise TypeError(type(ultima))
+            resto = [p for p in sobre.pares if p is not listas[0]]
+            for fila in (f for _, lista in listas for f in lista):
+                ident = str(fila["id"])
+                filas[ident].append(fila)
+                if resto:
+                    de_mas[ident] = resto
         except (ValueError, KeyError, TypeError) as exc:
             print("respuesta ilegible: %s (%s)" % (ruta, type(exc).__name__))
-    return filas
+    return filas, de_mas
 
 
 def importar(a, cfg):
@@ -122,11 +128,12 @@ def importar(a, cfg):
             "max_llamadas": POR_INVOCACION}
     pasadas, motivos = [], collections.Counter()
     for carpeta in sorted(glob.glob(os.path.join(a.dir, "respuestas", a.modelo, "pasada-*"))):
-        filas = leer_pasada(carpeta)
+        filas, de_mas = leer_pasada(carpeta)
 
-        def transporte(body, key, timeout, filas=filas):
+        def transporte(body, key, timeout, filas=filas, de_mas=de_mas):
             ident = re.search(r'"id": "(\d+)"', body["messages"][1]["content"]).group(1)
-            texto = json.dumps({"evaluaciones": filas.get(ident, [])}, ensure_ascii=False)
+            texto = json.dumps(_Objeto([("evaluaciones", filas.get(ident, []))] + de_mas.get(ident, [])),
+                               ensure_ascii=False)
             return {"model": "pcc", "usage": {"prompt_tokens": 1, "completion_tokens": 1},
                     "choices": [{"finish_reason": "stop", "message": {"content": texto}}]}
 

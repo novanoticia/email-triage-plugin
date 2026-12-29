@@ -375,6 +375,31 @@ class TestImportar(_Base):
                 self.assertEqual({k: v for k, v in contados.items() if k not in
                                   ("propuesta_validada", "reevaluar_tier_o_umbral")}, motivos)
 
+    def contados(self, salida):
+        """Los motivos que da `importar`, sin los de una propuesta aceptada."""
+        return {k: v for k, v in ast.literal_eval(salida.split("motivos: ")[1]).items()
+                if k not in ("propuesta_validada", "reevaluar_tier_o_umbral")}
+
+    def test_lo_que_sobra_fuera_de_las_filas_tambien_se_frena(self):
+        """El sobre pasa por el esquema del plugin igual que las filas: una
+        clave de más o repetida invalida las suyas, no las de otro fichero."""
+        self.exportar("--ids", "1-3")
+        f = self.filas()
+        dos = json.dumps([f["1"], f["2"]], ensure_ascii=False)
+        casos = {
+            "clave de más": ('{"nota": "x", "evaluaciones": %s}', "esquema_no_conforme"),
+            "clave de más repetida": ('{"a": 1, "a": 1, "evaluaciones": %s}', "json_clave_duplicada"),
+            "la última lista, vacía": ('{"evaluaciones": %s, "evaluaciones": []}', "json_clave_duplicada"),
+            "la última lista, nula": ('{"evaluaciones": %s, "evaluaciones": null}', "json_clave_duplicada"),
+        }
+        self.responder([f["3"]], nombre="lote-02.json")
+        for nombre, (sobre, motivo) in casos.items():
+            with self.subTest(caso=nombre):
+                self.responder(sobre % dos)
+                salida, datos = self.importar()
+                self.assertEqual([x["id"] for x in datos["pasadas"][0]], ["3"])
+                self.assertEqual(self.contados(salida), {motivo: 2})
+
     def test_un_correo_sin_respuesta_queda_contado(self):
         self.exportar("--ids", "1-3")
         self.responder([self.filas()["1"]])
@@ -398,6 +423,8 @@ class TestImportar(_Base):
                                  (b"\xff\xfe\x00", "UnicodeDecodeError"),
                                  ('{"otra_clave": []}', "KeyError"),
                                  ('{"evaluaciones": null}', "TypeError"),
+                                 ("[1, 2]", "TypeError"),
+                                 ('{"evaluaciones": {"id": "1"}}', "TypeError"),
                                  ('{"evaluaciones": [{"sin": "id"}]}', "KeyError")):
             with self.subTest(contenido=contenido):
                 ruta = self.responder(contenido, nombre="lote-02.json")
