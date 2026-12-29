@@ -4215,10 +4215,10 @@ def cmd_verificar_sesion(datos: dict) -> dict:
                                  _identidad_movimiento_mail(f)
                                  for f in recibos_mail[lote]["resultados"]}
                              for lote, filas in intentos_mail.items()))
-    if not cierres:
-        cierre = "legado" if _sesion_legado(sid) else "sin_cerrar"
-    elif falta_recibo:
+    if falta_recibo:      # antes que `legado`: con lote_id sí podía cerrarse
         cierre = "sin_cerrar"
+    elif not cierres:
+        cierre = "legado" if _sesion_legado(sid) else "sin_cerrar"
     elif not lotes_cuadran or n_ok_legados + len(fallidos_legados) != n_legados:
         cierre = "descuadre"
     else:
