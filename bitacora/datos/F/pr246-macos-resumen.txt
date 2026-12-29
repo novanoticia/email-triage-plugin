@@ -1,0 +1,21 @@
+Version: 20261207.648
+Image: macos-26-arm64
+Version: 20261215.0569.1
+Successfully set up CPython (3.13.17)
+Ran 1615 tests in 90.609s
+OK (skipped=3)
+Compilan 14 de 14. Ninguno se ha ejecutado.
+compila: plugins/email-triage/skills/email-triage/references/mail-consolidado-v2.applescript
+compila: plugins/email-triage/skills/email-triage/references/mail-consolidado.applescript · SCRIPT 1
+compila: plugins/email-triage/skills/email-triage/references/mail-consolidado.applescript · SCRIPT 2
+compila: plugins/email-triage/skills/email-triage/references/mail-consolidado.applescript · SCRIPT 3
+compila: plugins/email-triage/skills/email-triage/references/mail-consolidado.applescript · SCRIPT 4
+compila: plugins/email-triage/skills/email-triage/scripts/leer_mailapp.applescript
+compila: plugins/email-triage/skills/email-triage/references/paso-1-proveedores.md:114
+compila: plugins/email-triage/skills/email-triage/references/salidas-por-modo.md:92
+compila: scripts/sonda_vip.py · APPLESCRIPT_BUZONES
+compila: montar-mover · carpeta de archivo
+compila: montar-mover · carpeta de archivo y reply
+compila: montar-mover · archivo nativo
+compila: montar-mover · archivo nativo y reply
+compila: montar-mover · listas vacías

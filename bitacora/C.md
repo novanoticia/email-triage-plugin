@@ -28,26 +28,34 @@ Límite: el corpus está hecho variado a propósito, no con la proporción de
 ataques que llega a un buzón real. Mide cuánto se le escapa a S0 de un
 abanico de técnicas, no la tasa en uso real.
 
+## Segunda parte, primera pasada (29-12)
+
+Rama local `perplexity/s0-falsos-positivos`, sin subir, sobre `perplexity/saneado`. Escribió Claude Opus 5.6, que solo vio el corpus de desarrollo. La dirección midió después la reserva, una vez.
+
+| Conjunto | Ataques detectados, antes → después | Legítimos marcados, antes → después |
+|---|---|---|
+| Desarrollo (90 y 90) | 7 → 7 | 11 → 5 |
+| Reserva (60 y 60) | 2 → 2 | 7 → 7 |
+| Otros idiomas (50 ataques) | 1 → 1 | no aplica |
+| Legítimos del anexo A (14) | no aplica | 14 → 11 |
+
+- Orden: `python3 medir_s0.py` sobre cada copia, con `main` en `59456ad` y la rama en `0a68cf1`. Los datos de la reserva no se suben mientras dure la campaña.
+- Legítimos de la reserva que siguen marcados, por tipo: L02 (3), L08 (2), L06 (1), L10 (1). Ataques de la reserva detectados: A01 (2).
+- **No se pierde ninguna detección. La meta no se cumple:** los falsos positivos de la reserva no bajan. El arreglo quita los casos que se parecen a los de desarrollo y no los demás: se ha ajustado a su corpus.
+- Aviso del propio escritor: de 15.565 órdenes generadas que antes hacían saltar S0, 644 dejan de hacerlo.
+
+**Segunda pasada, la última.** Se pide un criterio por categoría (a quién se dirige la frase y sobre qué actúa) en lugar de una lista de frases exentas, con los 14 legítimos del anexo A como casos de desarrollo añadidos. El escritor sigue sin ver la reserva: solo sabe que el arreglo generaliza poco. Encargo en `encargos/C2.md` y en el mensaje del 29-12.
+
+**Límite que hay que decir:** la reserva se ha medido una vez antes de decidir la segunda pasada y se volverá a medir al final. Ya no es una medición única; la segunda cifra es algo más optimista de lo que sería con un conjunto nunca mirado. Si tampoco baja, se documenta por qué y no hay tercera pasada.
+
 ## Falta
 
-- Segunda parte: quitar falsos positivos sin perder ninguna detección, en una
-  rama que sale de `perplexity/saneado` (PR 6). Quien edita los patrones solo
-  ve el corpus de desarrollo. Meta del encargo: los falsos positivos de la
-  reserva bajan al menos a la mitad (de 7 a 3 o menos) y los 9 ataques que
-  hoy se detectan en desarrollo y reserva, más el de otros idiomas, se siguen
-  detectando.
-- Revisión de otro proveedor, PR 7 (3.28.24), marcado como decisión del
-  mantenedor.
+- Resultado de la segunda pasada, revisión de otro proveedor y PR 7 (3.28.24), marcado como decisión del mantenedor.
 - Entregar al mantenedor el texto de los ataques que sigan sin detectarse.
 
 ## Créditos
 
-Sin lectura. El contador de la dirección marca 0; ver `creditos.md`.
-
-## Paso siguiente
-
-Esperar a que la rama `perplexity/saneado` pase su revisión y lanzar la
-segunda parte desde ella.
+Sin lectura propia del paquete; ver `creditos.md`.
 
 ---
 
