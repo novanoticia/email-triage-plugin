@@ -981,14 +981,22 @@ def _marcas(lineas):
     return marcas
 
 
+def _marcada_en_html(lineas):
+    """¿La marca de la primera línea tendrá debajo una cita con «>» cuando S2 quite
+    etiquetas y entidades? Entonces esa pasada quita la cita y conserva la respuesta."""
+    lineas = [x for x in _visible("\n".join(lineas)).split("\n") if x.strip()]
+    return [(a, tipo) for a, _, tipo in _marcas(lineas)[:1]] == [(0, "atribucion")]
+
+
 def _s1(texto, cortes):
     """Quita las líneas con «>» y conserva lo escrito debajo o en medio. Una cita
     sin «>» se corta ahí. Sin texto propio se conserva todo."""
     if texto.endswith(_YA_RECORTADO):
         return texto
     # En HTML ese «>» puede cerrar una etiqueta, y otra tapar un reenvío: se deja para la pasada tras S2.
-    if _RE_HTML.search(texto) and (re.search(r"^[^\S\n]{0,3}>", texto, re.M)
-                                   or None in [m[2] for m in _marcas(_visible(texto).split("\n"))]):
+    html = _RE_HTML.search(texto)
+    if html and (re.search(r"^[^\S\n]{0,3}>", texto, re.M)
+                 or None in [m[2] for m in _marcas(_visible(texto).split("\n"))]):
         return texto
     lineas = texto.split("\n")
     marcas = _marcas(lineas)
@@ -1005,7 +1013,7 @@ def _s1(texto, cortes):
         texto, marcas = "\n".join(lineas), _marcas(lineas)
     desde = 0
     for a, b, tipo in (m for m in marcas if m[2] != "cabecera"):
-        if tipo and _propio("\n".join(lineas[desde:a])):
+        if tipo and _propio("\n".join(lineas[desde:a])) and not (html and _marcada_en_html(lineas[a:b + 20])):
             resto = "\n".join(lineas[:a])
             cortes[tipo if tipo != "atribucion" else "cita_marcada"] += len(texto) - len(resto)
             return resto
