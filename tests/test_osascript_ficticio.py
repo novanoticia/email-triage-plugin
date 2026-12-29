@@ -403,6 +403,23 @@ class TestSiempreAnotado(_Base):
             self.assertEqual(self.osascript("-e", fh.read())[:2], (1, ""))
         self.assertEqual(self.tipos(), ["lector:sin_argumentos:fallo"])
 
+    def test_bytes_sueltos_por_cualquier_entrada(self):
+        """Con LC_ALL=C Python no protesta al leerlos, sino al guardar el buzón."""
+        orden = [sys.executable, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py")]
+        antes = self.buzon()
+        casos = (([], b"propio \xff fin", "propio ? fin"),
+                 (["-l", b"Java\xff", "-e", "x"], b"", "osascript -l Java? -e x"),
+                 ([str(lm._SCRIPT), b"\xff"], b"", ""))
+        for args, entrada, script in casos:
+            with self.subTest(args=args):
+                self.guardar(antes)
+                r = subprocess.run(orden + args, input=entrada, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   env=dict(os.environ, LC_ALL="C"))
+                self.assertIn(b"execution error", r.stderr)
+                buzon = self.buzon()
+                self.assertEqual([x["script"] for x in buzon["llamadas"]], [script])
+                self.assertEqual(buzon["buzones"], antes["buzones"])
+
     def test_consulta_a_enviados_sin_asunto_que_buscar(self):
         self.osascript("-e", "-- Consulta a Enviados (PASO 1.C) generada por\n-- triage_helpers.py")
         self.assertEqual(len(self.tipos()), 1)

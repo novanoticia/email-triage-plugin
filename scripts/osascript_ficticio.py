@@ -38,9 +38,14 @@ def literal(patron, script):
     return re.sub(r"\\(.)", r"\1", m.group(1)) if m else None
 
 
+def legible(s):
+    """Un byte suelto llega como un carácter que no se puede guardar: rompería el buzón a medio escribir."""
+    return s.encode("utf-8", "replace").decode("utf-8")
+
+
 def leer_script(argv):
     if argv and argv[0] == "-e":
-        return "\n".join(argv[1::2]).encode("utf-8", "replace").decode("utf-8"), ["sin_argumentos"]
+        return "\n".join(argv[1::2]), ["sin_argumentos"]
     try:
         if not argv or argv[0] == "-":
             return sys.stdin.read(), argv[1:] or ["sin_argumentos"]
@@ -169,6 +174,7 @@ def registrados():
 def main():
     ruta = os.environ["MAIL_FICTICIO"]
     script, args = leer_script(sys.argv[1:])
+    script, args = legible(script), [legible(x) for x in args]
     fh = open(ruta, "r+", encoding="utf-8")
     fcntl.flock(fh, fcntl.LOCK_EX)  # hasta cerrarlo: dos llamadas a la vez no se pisan
     b = json.load(fh)
