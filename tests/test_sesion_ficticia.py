@@ -382,6 +382,25 @@ class TestMedir(_ConTemporal):
         self.addCleanup(os.unlink, resto)
         self.assertEqual(self.s.medir()["restos_en_tmp"], 1)
 
+    def test_solo_un_registro_de_movimiento_cuenta_como_previo(self):
+        """Una fila sin carpeta de destino es telemetría, no el registro del movimiento."""
+        with open(self.s.log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"session_id": SID, "message_id": _mid(2), "tier": "ARCHIVE"}) + "\n")
+        self.s.ejecutar(self.s.montar(archive=[2]))
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [_mid(2)])
+
+    def test_sin_movimientos_no_hay_duda_sobre_el_orden(self):
+        buzon = self.s.buzon()
+        buzon.pop("movidos_antes_de_registrar", None)
+        buzon["buzones"] = {"INBOX": [], "Archive": []}
+        _escribir(json.dumps(buzon), self.s.dir, "buzon.json")
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [])
+
+    def test_un_movimiento_sin_message_id_deja_la_sesion_incompleta(self):
+        with open(self.s.log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"session_id": SID, "to_folder": "Archive"}) + "\n")
+        self.assertEqual(self.s.medir()["sesiones"], {SID: "incompleto"})
+
     def test_medir_no_escribe(self):
         self.s.medir()
         self.assertEqual({ruta: _leer(ruta) for ruta in self.limpio}, self.limpio)

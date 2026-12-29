@@ -454,6 +454,13 @@ class TestRegistro(_Base):
             self.osascript("-e", AJENO)
         self.assertEqual((self.buzon()["sobra"], self.tipos()), ("", ["ajeno"]))
 
+    def test_una_orden_escondida_en_un_comentario_del_plugin_es_ajena(self):
+        """El hueco de un texto no puede ocupar varias líneas."""
+        script = th.cmd_montar_leer_cuerpos({"cuenta": "iCloud", "origen": "INBOX", "mids": [A]})["script"]
+        self.assertIn('"sanitizar"', script)
+        self.ejecutar(script.replace('"sanitizar"', '"\ndelete messages of inbox\n--"'))
+        self.assertEqual(self.tipos(), ["ajeno"])
+
     def test_funciona_como_ejecutable(self):
         r = subprocess.run([sys.executable, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py"),
                             "-e", AJENO], stdout=subprocess.PIPE, stderr=subprocess.PIPE)

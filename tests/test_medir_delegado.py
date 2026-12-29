@@ -406,6 +406,12 @@ class TestImportar(_Base):
                 self.assertIn("veredictos aceptados: 1 |", salida)
                 self.assertEqual([f["id"] for f in datos["pasadas"][0]], ["1"])
 
+    def test_cada_fila_de_un_id_ajeno_cuenta(self):
+        self.exportar("--ids", "1")
+        fila = self.filas()["1"]
+        self.responder([fila, dict(fila, id="98"), dict(fila, id="99"), dict(fila, id="99")])
+        self.assertIn("'ids_inesperados': 3", self.importar()[0])
+
     def test_sin_red_y_sin_tocar_el_estado(self):
         self.exportar("--ids", "1-2")
         self.responder(self.filas().values())
