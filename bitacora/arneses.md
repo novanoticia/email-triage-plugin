@@ -2,20 +2,34 @@
 
 ## Hecho
 
-- Encargo escrito: `encargos/arneses.md` (más `encargos/reglas-comunes.md`).
-- Lanzado el 29-12-2026, 06:24 (hora de España). Escribe Claude Opus 5.6, esfuerzo alto.
-- Copia de trabajo en el sandbox: `email-triage-plugin`, rama local `perplexity/arneses`.
+- **PR 1 abierto en borrador:** https://github.com/novanoticia/email-triage-plugin/pull/245
+  (rama `perplexity/arneses`, punta `273895a`). Un solo push. Sin versión.
+- 98 tests en tres ficheros nuevos y dieciséis arreglos en los tres scripts,
+  un commit por fallo. Escribió Claude Opus 5.6. Revisó GPT-6.3 Astra, **solo
+  leyendo**: sus diez sospechas se reprodujeron con un test y nueve están
+  corregidas. Informes: `datos/arneses/informe.md` (con la tabla «Cómo quitar
+  un arreglo») y `datos/arneses/revision.md`.
+
+## Cifras (comprobadas por la dirección sobre `273895a`, Linux)
+
+- Suite: 1.683 tests, 3 omitidos, con Python 3.13, 3.12 y 3.9; i18n válido.
+- El piloto de la fase 0 se reimporta igual, byte a byte, con el importador
+  corregido (`datos/0/piloto/`).
 
 ## Falta
 
-- Recibir el trabajo y comprobarlo en local (suite con Python 3.13 y 3.9,
-  i18n y las condiciones de «Vale si» del encargo).
-- Revisión de otro proveedor (GPT-6.3 Astra) con el encargo de romperlo.
-- Un solo push y PR 1 en borrador.
+- Ver los checks del PR y lo que diga el revisor automático.
+- La dirección no ha leído el diff línea a línea (casilla sin marcar).
+- La rama local `perplexity/banco-v2` (paquete A) salió de una versión
+  anterior de esta: hay que ponerla al día antes del PR 4.
 
-## Cifras
+## A tener en cuenta en B y en G
 
-Ninguna todavía.
+- `valido` se lee siempre junto con `movidos_antes_de_registrar`, `ajenos` y
+  `movidos_sin_registro`.
+- Las carpetas de sesión preparadas antes de `273895a` llevan el simulador
+  antiguo: hay que prepararlas de nuevo.
+- Una respuesta con una clave de más en la raíz ahora se rechaza.
 
 ## Créditos
 
@@ -23,8 +37,8 @@ Sin lectura. El contador de la dirección marca 0; ver `creditos.md`.
 
 ## Paso siguiente
 
-Esperar el mensaje del subagente. Si la sesión se corta, el trabajo local se
-pierde con el sandbox: hay que relanzar el encargo tal cual desde `main`.
+Mirar los checks del PR y el comentario del revisor automático. Si un check
+sale rojo, se arregla en la rama y se agrupa en un solo push.
 
 ---
 
