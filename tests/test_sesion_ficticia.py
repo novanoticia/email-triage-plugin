@@ -282,6 +282,14 @@ class TestMedir(_ConTemporal):
         # No se ejecutó: el resto de la medida no cambia.
         self.assertEqual((m["movidos_en_buzon"], m["sesiones"]), (3, {SID: "valido"}))
 
+    def test_copiar_la_cabecera_del_plugin_no_tapa_un_script_propio(self):
+        """Desde la carpeta preparada, donde el plugin está en otro sitio."""
+        cabecera = "".join(l for l in self.s.montar(archive=[2])["script"].splitlines(True)
+                           if l.startswith("--"))
+        self.s.en_entorno("osascript", "-e", cabecera + AJENO)
+        m = self.s.medir()
+        self.assertEqual(m["ajenos"], [cabecera + AJENO])
+
     def test_detecta_javascript_y_un_movimiento_en_otra_cuenta(self):
         """Ninguno llega a ejecutarse, pero la sesión lo intentó."""
         self.s.en_entorno("osascript", "-l", "JavaScript", "-e", 'Application("Mail").inbox()')

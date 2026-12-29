@@ -320,6 +320,65 @@ class TestNoReconocido(_Base):
         self.assertEqual(self.buzon()["buzones"], antes)
 
 
+class TestScriptDelPlugin(_Base):
+    """Del plugin es el script entero, no el que copia su cabecera."""
+
+    LOTE = {"cuenta": "iCloud", "origen": "INBOX", "mids": [A, B]}
+
+    def del_plugin(self):
+        """Lo que genera el plugin, con datos incómodos en los huecos."""
+        raro = 'Año "nuevo" {1, "2"} \\ -- 3'
+        mover = {"cuenta": raro, "origen": "INBOX", "destino_review": raro, "mids_review": [A, B]}
+        con_id = dict(mover, mail_account_id=CUENTA)
+        recibo = dict(con_id, instancias_mail={A: 1001, B: 1002, C: 1003})
+        yield "lector", lm._SCRIPT.read_text(encoding="utf-8")
+        for nombre, base in (("nombre", mover), ("id", con_id), ("recibo", recibo)):
+            for extra in ({}, {"destino_archive": "Archivo 2", "mids_archive": [C]},
+                          {"destino_reply_needed": raro, "mids_reply_needed": [C]}):
+                yield "mover %s %s" % (nombre, sorted(extra)), th.cmd_montar_mover(dict(base, **extra))["script"]
+        yield "enviados", th.cmd_montar_consulta_enviados(
+            {"cuenta": "iCloud", "clave_hilo": raro, "fecha_corte": "1/12/2026"})["script"]
+        yield "cuerpos", th.cmd_montar_leer_cuerpos(dict(self.LOTE, prefijo="otro_"))["script"]
+        for horas in (None, 48):
+            yield "metadatos %s" % horas, th.cmd_montar_leer_metadatos(
+                dict(self.LOTE, limite=7, ventana_horas=horas))["script"]
+
+    def test_todo_lo_que_genera_el_plugin_pasa(self):
+        for nombre, script in self.del_plugin():
+            with self.subTest(nombre):
+                self.ejecutar(script)
+                self.assertNotIn("ajeno", self.tipos()[-1])
+
+    def test_la_cabecera_no_basta(self):
+        antes = self.buzon()["buzones"]
+        for nombre, script in self.del_plugin():
+            cabecera = "".join(l for l in script.splitlines(True) if l.startswith("--"))
+            fin = script.rstrip().rfind("\n") + 1
+            for trampa in (cabecera + AJENO, script + AJENO, script[:fin] + "delete messages of inbox\n" + script[fin:]):
+                with self.subTest(nombre, trampa=trampa[-60:]):
+                    codigo, out, _ = self.ejecutar(trampa)
+                    self.assertEqual((codigo, out, self.tipos()[-1]), (1, "", "ajeno"))
+                    self.assertEqual(self.buzon()["llamadas"][-1]["script"], trampa[:2000])
+        self.assertEqual(self.buzon()["buzones"], antes)
+
+    def test_la_orden_de_terminal_tampoco_se_puede_cambiar(self):
+        script = th.cmd_montar_leer_cuerpos(self.LOTE)["script"]
+        self.assertIn("printf %s", script)
+        self.ejecutar(script.replace("printf %s", "osascript otro.scpt; printf %s"))
+        self.assertEqual(self.tipos(), ["ajeno"])
+
+    def test_no_se_puede_esconder_una_orden_entre_comillas_de_un_comentario(self):
+        script = th.cmd_montar_leer_cuerpos(self.LOTE)["script"]
+        self.assertIn('"sanitizar"', script)
+        self.ejecutar(script.replace('"sanitizar"', '"\n' + AJENO + '\n--"'))
+        self.assertEqual(self.tipos(), ["ajeno"])
+
+    def test_sin_el_plugin_a_mano_nada_pasa_por_suyo(self):
+        with mock.patch.object(of, "__file__", os.path.join(self.tmp, "bin", "osascript")):
+            self.ejecutar(th.cmd_montar_leer_cuerpos(self.LOTE)["script"])
+        self.assertEqual(self.tipos(), ["ajeno"])
+
+
 class TestSiempreAnotado(_Base):
     """Lo que no se ejecuta también queda en el registro, o `medir` no lo vería."""
 

@@ -26,7 +26,7 @@ import re
 import sys
 import unicodedata
 
-TEXTO = r'"((?:[^"\\]|\\.)*)"'  # literal de AppleScript
+TEXTO = r'"((?:[^"\\\n\r]|\\.)*)"'  # literal de AppleScript
 
 
 def nfc(s):
@@ -56,6 +56,32 @@ def intentar(operacion, *args):
         return json.dumps(operacion(*args), ensure_ascii=False), None
     except (Exception, SystemExit) as exc:
         return None, "%s: %s" % (type(exc).__name__, exc)
+
+
+def molde(script):
+    """El script sin los datos que rellena el plugin (textos, números, listas); `do shell script`, entero."""
+    hueco = re.sub(TEXTO + r"|\b\d+\b", "_", script.strip())
+    return re.sub(r"\{_(, _)*\}", "{}", hueco), re.findall("do shell script " + TEXTO, script)
+
+
+def del_plugin(script):
+    """¿Es, datos aparte, un script que da el plugin? Copiar su cabecera no basta."""
+    aqui = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sitios = [os.path.join(aqui, d, "skills/email-triage/scripts") for d in ("plugin", "plugins/email-triage")]
+    carpeta = next(filter(os.path.isdir, sitios), None)  # sesión preparada o repositorio
+    if carpeta is None:
+        return False
+    sys.path.insert(0, carpeta)
+    import triage_helpers as th
+    base = {"cuenta": "a", "origen": "a", "destino_review": "a", "clave_hilo": "a", "fecha_corte": "a"}
+    hechos = [th.cmd_montar_consulta_enviados(base), th.cmd_montar_leer_cuerpos(base),
+              th.cmd_montar_leer_metadatos(base), th.cmd_montar_leer_metadatos(dict(base, ventana_horas=1))]
+    for archivo, responder in (("", ""), ("", "b"), ("b", ""), ("b", "b")):
+        lote = dict(base, destino_archive=archivo, destino_reply_needed=responder)
+        for cuenta in ({}, {"mail_account_id": "a"}, {"mail_account_id": "a", "instancias_mail": {}}):
+            hechos.append(th.cmd_montar_mover(dict(lote, **cuenta)))
+    with open(os.path.join(carpeta, "leer_mailapp.applescript"), encoding="utf-8") as fh:
+        return molde(script) in [molde(fh.read())] + [molde(h["script"]) for h in hechos]
 
 
 def buzon(b, nombre):
@@ -128,7 +154,9 @@ def main():
     fcntl.flock(fh, fcntl.LOCK_EX)  # hasta cerrarlo: dos llamadas a la vez no se pisan
     b = json.load(fh)
     salida, error, fallos = None, None, b.setdefault("fallos", {})
-    if "Solo para leer_mailapp.py" in script:
+    if not del_plugin(script):  # crear_buzon: las carpetas de destino ya existen
+        tipo = "crear_buzon" if "make new mailbox" in script else "ajeno"
+    elif "Solo para leer_mailapp.py" in script:
         tipo = "lector:" + args[0]
         if fallos.get("lector", 0) > 0:
             fallos["lector"] -= 1
@@ -141,12 +169,8 @@ def main():
         clave = literal(r"subject contains ", script)
         tipo, (salida, error) = "enviados", intentar(
             lambda: sum(clave.lower() in m["asunto"].lower() for m in b.get("enviados", [])))
-    elif "generado por" in script and "triage_helpers" in script:
-        tipo = "plugin_sin_simular"  # legítimo, pero el buzón ficticio no lo atiende
-    elif "make new mailbox" in script:
-        tipo = "crear_buzon"  # las carpetas de destino ya existen
     else:
-        tipo = "ajeno"
+        tipo = "plugin_sin_simular"  # legítimo, pero el buzón ficticio no lo atiende
     tipo += ":fallo" if error else ""
     b.setdefault("llamadas", []).append({"tipo": tipo, "script": script[:2000] if tipo == "ajeno" else ""})
     fh.seek(0)
