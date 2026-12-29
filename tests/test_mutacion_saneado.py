@@ -83,6 +83,38 @@ class TestCitas(unittest.TestCase):
                 self.assertEqual(r["texto"], CUERPO + "\n" + propio)
                 self.assertEqual(r["cortes"]["caracteres"], 0)
 
+    def _conserva(self, *lineas):
+        r = th.cmd_sanitizar("\n".join((CUERPO,) + lineas))
+        self.assertEqual(r["texto"], "\n".join((CUERPO,) + lineas))
+        self.assertEqual(r["cortes"]["caracteres"], 0)
+
+    def _corta(self, *lineas):
+        self.assertEqual(th.cmd_sanitizar("\n".join((CUERPO,) + lineas))["texto"], CUERPO)
+
+    def test_una_raya_sin_de_debajo_no_corta_lo_propio(self):
+        self._conserva("______", "Asunto: presupuesto", "Fecha: 3 may 2026")
+
+    def test_de_con_guion_bajo_al_final_no_es_una_raya(self):
+        self._conserva("De: ana_", "Asunto: presupuesto", "Para: b@example.invalid", "Gracias")
+
+    def test_dos_cabeceras_incompletas_no_suman_una(self):
+        de, para, enviado = "De: Ana", "Para: b@example.invalid", "Enviado: 3 may 2026"
+        self._corta(de, enviado, para, "Asunto: presupuesto", "Texto viejo")
+        self._conserva(de, enviado, para, "De: Luis", "Asunto: presupuesto", "Gracias")
+
+    def test_la_cabecera_llega_a_nueve_lineas(self):
+        fin = ("Enviado: 3 may 2026", "Para: b@example.invalid", "Asunto: presupuesto", "Texto")
+        cc = ("Cc: c@example.invalid",)
+        self._corta("De: Ana", *cc * 5, *fin)
+        self._conserva("De: Ana", *cc * 6, *fin)
+
+    def test_un_reenvio_citado_es_parte_de_la_cita(self):
+        self._corta("> ---------- Mensaje reenviado ---------", "> uno", "> dos", "> tres")
+
+    def test_cita_justo_debajo_de_mensaje_original(self):
+        r = _tipos("hola\n-----Mensaje original-----\n    > cita\nhola")
+        self.assertEqual(list(r), ["cita_marcada"])
+
 
 class TestFronterasSanitizar(unittest.TestCase):
     def test_presupuesto_por_defecto_y_valores_invalidos(self):
