@@ -26,6 +26,11 @@ Copia de trabajo: `/home/user/workspace/campana/wt-ci`, rama
    depende además del texto del fichero: comprueba qué líneas busca antes de
    mover nada.
 4. No hagas obligatorios los checks nuevos. Eso lo decide el mantenedor.
+5. (Añadido el 29-12, 06:29.) En la raíz de `tests.yml`, justo antes de
+   `jobs:`, añade `permissions:` con `contents: read`. Cierra dos avisos de
+   CodeQL (`actions/missing-workflow-permissions`) de `unittest` y
+   `sincronia-con-release`, y cubre los trabajos nuevos. No toques el bloque
+   de permisos que ya tiene `i18n`: hay un test que lo comprueba.
 
 ## Vale si
 

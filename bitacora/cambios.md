@@ -36,6 +36,18 @@ tests de los arneses y A, con estos cambios:
 9. **Presupuesto:** los topes de los paquetes se mantienen; la reserva baja de
    7.000 a 4.798 (ver `creditos.md`).
 
+## 29-12-2026, 06:29 (hora de España)
+
+10. **Añadido a F:** en `.github/workflows/tests.yml`, justo antes de `jobs:`,
+    un bloque `permissions:` con `contents: read` en la raíz del fichero.
+    CodeQL tiene dos avisos abiertos (`actions/missing-workflow-permissions`)
+    porque `unittest` y `sincronia-con-release` no declaran permisos. En la
+    raíz cubre también los trabajos nuevos. El bloque que ya tiene `i18n` se
+    queda: hay un test que lo comprueba. Enviado a quien escribe F a las 06:30.
+11. **C, primera parte, adelantada** por la dirección (corpus y medición de
+    S0, `encargos/C1.md`): no depende de D y el mantenedor pidió no esperar
+    con los paquetes que no son B, E ni G.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
