@@ -57,6 +57,16 @@ tests de los arneses y A, con estos cambios:
     4.7 no es autor ni se va a examinar con el banco. Si también se niega,
     GLM 5.3; no más alternativas. Claude Opus 5.5 sigue como autor.
 
+## 29-12-2026, 07:06 (hora de España)
+
+13. **El mantenedor ha desactivado la skill `user:email-triage` en su cuenta**
+    mientras dure B, a propuesta de la dirección: los subagentes aislados
+    veían las skills de la cuenta y un anotador de A cargó el plugin por su
+    cuenta. Sin comprobar desde aquí: la dirección no ve la lista de skills
+    de un subagente. En B se mantiene la prohibición en el mensaje y la
+    declaración de cada evaluador. **Hay que avisarle para que la reactive al
+    terminar B.**
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
