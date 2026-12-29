@@ -8,7 +8,7 @@ encargo por lote de correos INVENTADOS; un subagente lo responde en JSON;
 en el formato de `simular_scoring.py`. Sin red, sin claves y sin tocar
 ~/.email-triage. Desde la raíz del repositorio:
 
-    python3 scripts/medir_delegado.py exportar DIR [--banco lector] [--ids 1-40] [--lote 10] [--semilla 1]
+    python3 scripts/medir_delegado.py exportar DIR [--banco lector|v2] [--ids 1-40] [--lote 10] [--semilla 1]
     python3 scripts/medir_delegado.py importar DIR MODELO --guardar RUTA.json
     python3 scripts/simular_scoring.py RUTA.json --pasada 0
 
@@ -31,10 +31,11 @@ sys.path[:0] = [os.path.join(SKILL, "scripts"), os.path.join(RAIZ, "scripts")]
 import yaml  # noqa: E402
 import correos_ficticios  # noqa: E402
 import correos_lector  # noqa: E402
+import correos_v2  # noqa: E402
 import evaluadores as ev  # noqa: E402
 import simular_scoring  # noqa: E402
 
-BANCOS = {"120": correos_ficticios, "lector": correos_lector}
+BANCOS = {"120": correos_ficticios, "lector": correos_lector, "v2": correos_v2}
 POR_INVOCACION = 40  # el núcleo admite 50 correos como mucho por llamada
 
 
