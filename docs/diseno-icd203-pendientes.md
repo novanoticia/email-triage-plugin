@@ -9,12 +9,12 @@ en v3.28.22 (`59456ad`). Cubre las cuatro filas sin cerrar de la tabla P2 de
 | Fila | Recomendación | Motivo en una línea |
 |---|---|---|
 | 1. Calidad y credibilidad de las fuentes | **Aplazar** | Cabe en el contrato P2, que aún no se ha validado con correo real |
-| 2. Coherencia entre razones y nivel | **Hacer**, solo la parte mecánica | Hoy un `ARCHIVE` con score 14 pasa por el informe sin aviso |
-| 3. Cambios respecto a sesiones anteriores | **Descartar** | Lo explicable ya se explica; el resto no está en los datos |
-| 4. Relevancia para el destinatario | **Descartar** como trabajo nuevo | Ya está en el scoring y en la tabla de revisión |
+| 2. Coherencia entre razones y nivel | **Hacer**, solo la parte mecánica y con el test primero | `informe` acepta un `ARCHIVE` con score 14 sin avisar de la discrepancia |
+| 3. Cambios respecto a sesiones anteriores | **Descartar** otro registro; **aplazar** la comparación | La telemetría existente puede bastar; falta probarlo con dos sesiones |
+| 4. Relevancia para el destinatario | **Descartar** código nuevo; explicación **pendiente de validar** | La puntuación la cubre; que la explicación diga las implicaciones, no se sabe |
 
-Si se acepta, el único código nuevo son unas 23 líneas de Python y su test. No se
-ha ejecutado ningún modelo: los tokens son estimaciones.
+Si se acepta, el código nuevo es un test y, después, un aviso de unas 22 líneas.
+No se ha ejecutado ningún modelo: los tokens son estimaciones.
 
 El texto de ICD 203 se ha leído en la
 [copia oficial de intelligence.gov](https://www.intelligence.gov/assets/documents/intelligence-community-directives/ICD_203.pdf)
@@ -32,7 +32,8 @@ tarifa del alojamiento»:
 
 Los veredictos están puestos a mano (los 13 core a juicio, los otros 17 en su
 opción de 0 puntos): muestran qué hace el script, no si un modelo acierta.
-Salida real de `scoring --brief` (anexo, orden 1):
+Salida real de `scoring --brief` (orden 1). Las órdenes numeradas están en el
+anexo; las sueltas, desde la carpeta de la skill:
 
 ```
 "score": 14, "tier": "REVIEW", "ejes": {"valor_decisional": 10, "calidad_epistemica": -1, "riesgo_manipulacion": -2, "coste_cognitivo": 0, "presion_accion": 7},
@@ -55,12 +56,11 @@ posible engaño, acceso, motivación o sesgo.
 - La motivación y el respaldo ya se puntúan: `evidencia_filtrada`,
   `argument_screens_off_authority`, `entangled_truths` y
   `absence_of_expected_evidence` son core; `agente_estrategico`, no
-  (`rg -A5 "evidencia_filtrada:" config.yaml`, y así cada uno, en la carpeta de
-  la skill).
+  (`rg -A5 "evidencia_filtrada:" config.yaml`, y así cada uno).
 - Con `scoring.contrato_p2: true`, la causa `afirmacion_no_verificable` sale
   en `confianza.causas` y no rebaja la confianza: declaré `alta` y
-  `efectiva` siguió en `alta`, con `topes_aplicados: []` (anexo, orden 4).
-- Falta distinguir **primera mano** de **reproducido**: no hay campo ni línea.
+  `efectiva` siguió en `alta`, con `topes_aplicados: []` (orden 4).
+- Nada distingue lo que **afirma el remitente** de lo que **reproduce**.
 - `ROADMAP.md` (P3, punto 4) aparca los criterios de proximidad a los hechos,
   trazabilidad e independencia de fuentes hasta ver el ensayo P3.
 
@@ -69,17 +69,16 @@ posible engaño, acceso, motivación o sesgo.
 **Propuesta.** Ampliar la línea «El correo dice» de `contrato-p2.md`, dentro
 del mismo ajuste opt-in. Sin criterio nuevo, sin puntos y sin campo.
 
-- **Antes:** la fila de arriba; con P2 activo, la plantilla pide `📄 El correo
-  dice: [hecho del correo, parafraseado del texto sanitizado]`.
-- **Después (propuesta):** `📄 El correo dice: la tarifa sube a 35 € (de primera mano: la fija quien escribe); un estudio da un 40 % menos de caídas (reproducido, sin enlace)`
-- **Dónde:** en el modelo. Saber quién es el origen de un dato exige leerlo.
+- **Antes:** la fila de arriba. Con P2 activo, la plantilla (doctrina, no
+  ejecutada) pide `📄 El correo dice: [hecho del correo, parafraseado…]`.
+- **Después (propuesta):** `📄 El correo dice: el remitente anuncia que la tarifa sube a 35 € (lo afirma él); atribuye el 40 % menos de caídas a un estudio (reproducido, sin enlace)`
+- **Dónde:** en el modelo. Saber a quién se atribuye un dato exige leerlo.
 - **Coste:** 0 líneas de Python; unas 4 en `references/contrato-p2.md`; ningún
   campo. Unos 30-60 tokens de salida por correo (estimación, sin medir).
-- **Riesgo:** «de primera mano» puede leerse como «cierto», y el `From` se
-  puede falsificar: el plugin no lee SPF ni DKIM
-  (`rg -i "spf|dkim" scripts references`: sin resultados). La línea no debe
-  decir nunca que el remitente está verificado. Sale del texto ya saneado, en
-  paráfrasis, y no va a capas externas.
+- **Riesgo:** «lo afirma él» no es «cierto», ni prueba quién escribe o si puede
+  fijar la tarifa: el `From` se falsifica y el plugin no lee SPF ni DKIM
+  (`rg -i "spf|dkim" scripts references`: sin resultados). Por eso no se usa
+  «de primera mano». Sale del texto saneado, en paráfrasis; no va a capas externas.
 - **Test:** uno de contrato que fije las dos etiquetas en la referencia. Que el
   modelo las use bien solo se ve con una simulación revisada por una persona.
 - **Recomendación: aplazar.** El contrato P2 sigue pendiente de validar con
@@ -90,108 +89,104 @@ del mismo ajuste opt-in. Sin criterio nuevo, sin puntos y sin campo.
 
 ICD 203 pide coherencia interna y reconocer la información a favor y en contra.
 Son dos cosas: que el **nivel** cuadre con el **score** (mecánico) y que las
-**razones** cuadren entre sí (juicio).
+**razones** cuadren entre sí y con el nivel (juicio).
 
 **Comprobado**
 - `informe` acepta un nivel que el script no dio. El correo salió `REVIEW` con
-  14; pasado como `ARCHIVE` con 14, responde `ok: true` y escribe, sin ningún
-  aviso, este **antes** (orden 2):
+  14; pasado como `ARCHIVE` con 14, responde `ok: true` y escribe este **antes**
+  sin avisar de la discrepancia (orden 2; el `sobrescrito.aviso` que sale ahí
+  solo dice que ya había un informe de esa sesión):
 
 ```
 ## ⚪ ARCHIVE (1)
 | 1 | Cambio de tarifa del alojamiento · marta@… · 2027-01-04 | 14 | ▲ cambia algo concreto · ▼ falta evidencia esperada | propuesto |
 ```
 
-- `registrar` también acepta ese movimiento a `Archive` (`ok: true`, orden 3).
-- `scoring` no produce esa combinación (leído en `cmd_scoring`): sus topes y
-  suelos nunca bajan a `ARCHIVE`, salvo con `tier_maximo: "ARCHIVE"` en el
-  payload, y `sanitizar` solo emite `REVIEW` o nada.
-- Las demás discrepancias pueden ser legítimas (`cap_aplicado`,
-  `suelo_aplicado`, `lectura_aplicada`), y el informe no recibe esos campos.
+- `registrar` acepta la anotación `pending` de ese cambio (orden 3); no mueve.
+- Con el config por defecto, `scoring` solo da `ARCHIVE` con 14 si el payload trae
+  `tier_maximo: "ARCHIVE"` (orden 6). `sanitizar` no lo emite: `REVIEW` o nada
+  (`rg -n '"tier_maximo": "REVIEW"' scripts/triage_helpers.py`).
+- El nivel depende del config: con score 0, `READING_LATER` si
+  `tiers.reading_later` es 0 y `ARCHIVE` si es 1 (orden 6).
 
 **Hipótesis.** Pasaría si el modelo copia mal una fila; no consta ningún caso real.
 
-**Propuesta.** Un aviso en `informe` cuando una unidad con scoring determinista
-sale `ARCHIVE` con un score igual o mayor que `tiers.reading_later` (del config
-de la persona; 0 si no se puede leer). No cambia el nivel ni bloquea.
+**Propuesta, en este orden.** (1) Un test: con el mismo config y los topes que
+emite `sanitizar`, `scoring` nunca da `ARCHIVE` con un score que llegue a
+`tiers.reading_later`. (2) Si pasa, un aviso en el Markdown de `informe` para las
+unidades deterministas que rompan esa regla. Sin umbral legible, no avisa.
 
 **Después (propuesta; salida de un prototipo desechable, fuera del repositorio):**
 
 ```
-> ⚠️ **ARCHIVE con un score que no es de ARCHIVE en 1 correos** (#1): el script no da ese tier con ese score. Si no lo corregiste tú, revísalos. Es solo un aviso.
+> ⚠️ **Posible discrepancia en 1 de ARCHIVE** (#1): su score llega al umbral de READING_LATER del config actual. Si no lo corregiste tú, revísalo. Es solo un aviso.
 ```
 
 - **Dónde:** en Python. Es comparar un número con un umbral que ya existe.
-- **Coste:** 23 líneas en `triage_helpers.py` (medido en el prototipo con
-  `git diff --stat`), más el test y una línea en `paso-5r-informe.md`. Sin
-  tokens por correo. **Para el mantenedor:** añade al contrato de `informe` el
-  campo `archivo_incoherente` (lista de `n`, solo si hay); no toca umbrales.
-- **Riesgo:** también salta si la persona corrige a `ARCHIVE`; por eso el texto
-  lo dice. No detecta otros cruces, como `REVIEW` por `READING_LATER`. Lleva
-  solo números `#N`: ni texto del correo ni datos de `no_enviar_a_externos`.
-- **Test:** `ARCHIVE` con 14 avisa; con −3, no; `REVIEW` con 14, no (vistos en
-  el prototipo, donde pasan los 41 tests actuales de `informe`). Por escribir:
-  umbral propio respetado, config ilegible que no lanza y, con entradas al
-  azar, que `scoring` nunca dé `ARCHIVE` con score de otro nivel.
-- **Recomendación: hacer**, solo esto: pequeño, y cierra un hueco reproducido.
+- **Coste:** 22 líneas en `triage_helpers.py` (`git diff --stat` del prototipo),
+  más los tests. Sin campos nuevos ni tokens por correo. **Para el mantenedor:**
+  callar sin umbral, y si algún día quiere el dato también en el JSON.
+- **Riesgo:** falso aviso si se puntuó con otro config o si la persona corrigió a
+  `ARCHIVE`. Llega al cierre: no impide movimientos ni juzga razones. Lleva solo
+  números `#N`: ni texto del correo ni datos de `no_enviar_a_externos`.
+- **Test:** visto en el prototipo, en 3.13 y 3.9: avisa `ARCHIVE` 14; callan
+  `ARCHIVE` −3, `REVIEW` 14, `ARCHIVE` 0 con umbral 1, sin config y con config
+  roto. Falta escribirlos, y el de la propiedad.
+- **Recomendación: hacer**, el test primero y el aviso después.
 
-Se descarta el resto de la fila. Comparar con el desglose del scoring podría dar
-avisos falsos: ninguna regla obliga a que su `id` sea el `#N` del informe.
-Buscar contradicciones entre razones exige otra pasada del modelo, y una razón
-en contra no contradice el nivel: ICD 203 pide precisamente mostrarla.
+Las contradicciones entre razones quedan fuera: pedir al modelo que las repase en
+la misma evaluación costaría una frase, pero hay que verlo antes simulando.
 
 ## 3. Cambios respecto a sesiones anteriores
 
-ICD 203 pide decir si el juicio cambia y por qué; en productos recurrentes, solo
-si cambia, y sin fórmulas hechas.
+ICD 203 pide decir si el juicio cambia y por qué, sin fórmulas hechas; los
+productos recurrentes no necesitan confirmar que todo sigue igual.
 
 **Comprobado**
-- El cambio que viene de las correcciones **ya se explica**. Con tres de
-  `ARCHIVE` a `REVIEW`, `ajustes` da +3 al remitente (orden 5), y
-  `ajustes-aprendidos.md` obliga a mostrarlo («Aprendido: +2…»).
-- `session_log.jsonl` guarda los movimientos autorizados
-  (`paso-4i-registro.md`), con retención de 30 días. Lo que se queda en
-  `READING_LATER` no se mueve ni se anota: el historial sale sesgado.
-- Desde v3.28.2, cada veredicto sale de leer ese correo en esa sesión, nunca de
-  otra (`tests/test_regla_veredictos.py`).
+- Los ajustes aprendidos explican **puntos**, no cambios de nivel: tres
+  correcciones dan +3 al remitente, +1 al dominio y +1 a «aviso» (orden 5).
+- Hay historial más allá de los movimientos: `scores.jsonl` prevé una línea por
+  correo procesado (remitente, fecha y nivel) y `explicaciones.jsonl`, sus
+  razones; ambos activos por defecto (`rg -A12 '^telemetria:' config.yaml`,
+  `paso-5b-telemetria.md`). Incluye lo no movido, no la simulación. No trae
+  identificador de hilo, y nada garantiza que cada sesión lo escriba.
 
-**Hipótesis, sin medir.** Un remitente puede cambiar de nivel solo porque escribe
-de otra cosa, y enseñar el nivel anterior podría anclar al modelo.
+**Hipótesis, sin medir.** Muchos cambios de un remitente serán asuntos distintos,
+y enseñar el nivel anterior antes de juzgar podría anclar al modelo.
 
 **Propuesta evaluada.** Un subcomando de solo lectura que, **después** del
-scoring, cruce remitente y nivel con el log y añada una línea.
+scoring, busque al remitente en `scores.jsonl` y añada una línea.
 
-- **Antes:** ninguna línea; con ajustes aprendidos, la de «Aprendido».
-- **Después (propuesta):** `↺ Antes: ARCHIVE (20/12). Ahora: REVIEW, porque
-  cambia el precio`.
+- **Antes:** ninguna línea compara sesiones.
+- **Después (propuesta):** `↺ Otro correo de este remitente: ARCHIVE (20/12). Este:
+  REVIEW, porque anuncia un cambio de precio`.
 - **Dónde:** el cruce, en Python; el porqué, en el modelo.
-- **Coste:** unas 60 líneas más tests, un campo nuevo y 20-40 tokens por correo
-  que cambie (estimaciones). Además habría que anotar lo que no se mueve: más
-  datos personales en disco.
-- **Riesgo:** el log guarda asuntos de otras sesiones; el script solo podría
-  devolver nivel y fecha, y nunca a una capa externa. Un remitente falsificado
-  heredaría el historial.
-- **Test:** sesiones con y sin cambio; salida sin asunto; log roto que no lanza.
-- **Recomendación: descartar.** Lo explicable con datos ya se dice; lo demás
-  exige guardar más y arriesga anclar el juicio. Se reabriría si una simulación
-  mostrara cambios de nivel que la persona no entiende.
+- **Coste:** unas 60 líneas más tests y 20-40 tokens por correo que cambie
+  (estimaciones). **Para el mantenedor:** un campo nuevo, `nivel_anterior`.
+- **Riesgo:** el historial guarda asuntos y razones de terceros: el script solo
+  devolvería fecha y nivel validados, nunca texto, y nada iría a capas externas.
+  Un remitente falsificado heredaría el historial.
+- **Test:** dos sesiones ficticias, con y sin cambio; salida sin asunto ni
+  razones; historial ausente o roto que no lanza.
+- **Recomendación: descartar** otro registro y **aplazar** la comparación. Antes,
+  dos sesiones ficticias que digan si lo guardado basta y si la línea ayuda.
 
 ## 4. Relevancia para el destinatario
 
-ICD 203 pide información relevante para quien la recibe y sus implicaciones. Es
-la pregunta central del plugin: «¿leer esto cambiaría algo?».
+ICD 203 pide información relevante para quien la recibe y sus implicaciones.
+`ROADMAP.md` la da por cubierta «en gran parte»; falta revisar la explicación.
 
 **Comprobado**
-- Ya se puntúa: `cambia_algo_concreto`, `cambio_predicciones` y `hug_the_query`
-  son core de `valor_decisional`. En el ejemplo suman 13 y el eje se queda en
-  su máximo, 10 (orden 4, `ejes_sin_clampar`).
-- Ya se enseña: 4.F lleva «decisional +N» y la tabla de revisión exige desde
-  v3.28.18 la columna «Qué es»: de qué trata y qué pide (`interfaz-revision.md`).
-- «¿Me toca a mí?» ya tiene criterio en el ensayo P3: `responsabilidad_personal`.
+- La **puntuación** la cubre: `cambia_algo_concreto`, `cambio_predicciones` y
+  `hug_the_query` son core de `valor_decisional`. En el ejemplo suman 13 y el
+  eje se queda en su máximo, 10 (orden 4, `ejes_sin_clampar`).
+- La **explicación**, no del todo: «Qué es» pide de qué trata el correo y qué
+  pide, no qué implica (`rg -n -A6 'Qué es \(v3' references/interfaz-revision.md`).
+- El informe de sesión no lleva esa columna (orden 2).
 - Nada obliga a que la razón diga **qué** cambia: «cambia algo concreto» cumple
-  el formato y no informa.
+  el formato y no informa. Esa razón la puse yo; no prueba qué diría un modelo.
 
-**Hipótesis.** Con «Qué es» delante, esa vaguedad molesta poco (sin probar).
+**Hipótesis.** «Qué es» puede bastar para decidir sin abrir el correo (sin probar).
 
 **Propuesta evaluada.** Una frase en `interfaz-revision.md`: la razón ▲ nombra
 la decisión o el plazo, no el criterio.
@@ -203,9 +198,10 @@ la decisión o el plazo, no el criterio.
 - **Coste:** una línea de doctrina, sin Python ni campos; 10-20 tokens (estimación).
 - **Riesgo:** arrastra más contenido del correo. Tendría que ser paráfrasis del
   texto saneado, sin enlaces ni datos bancarios. No crea envíos externos.
-- **Test:** que la frase está en la doctrina; si se cumple, lo juzga una persona.
-- **Recomendación: descartar** como trabajo nuevo y dar la fila por cubierta.
-  Si en una simulación las razones salen vagas, basta con esa frase.
+- **Test:** una simulación con correos inventados: ¿se entienden la decisión y el
+  plazo sin abrir el correo? Lo juzga una persona.
+- **Recomendación: descartar** código nuevo y dejar la explicación **pendiente de
+  validar**. Si la simulación falla, se añade esa frase.
 
 ## Anexo. Órdenes del «antes»
 
@@ -230,7 +226,7 @@ print(json.dumps({"emails": [{"id": 1, "verdicts": v, "confianza": "alta",
     "causas_incertidumbre": ["afirmacion_no_verificable"], "etiqueta_cuerpo": "[texto limpio]"}]}))
 PY
 h scoring --config $S/config.yaml --brief --desglose "$T/d.json" < "$T/s.json"
-# 2. Informe: primero REVIEW, después ARCHIVE con el mismo score
+# 2. Informe: REVIEW y después ARCHIVE con el mismo score (`echo`, solo con datos inventados)
 for t in REVIEW ARCHIVE; do
   echo '{"session_id":"ficticia","modo":"simulacion","modo_scoring":"determinista","unidades":[{"n":1,"tier":"'$t'","score":14,"asunto":"Cambio de tarifa del alojamiento","remitente":"marta@proveedor.example.invalid","fecha":"2027-01-04","razon_pos":"cambia algo concreto","razon_neg":"falta evidencia esperada"}]}' | h informe
   cat "$T/informes/ficticia.md"
@@ -245,6 +241,10 @@ for i in 1 2 3; do
   echo '{"ts":"'$(date -u +%Y-%m-%dT%H:%M:%S+00:00)'","subject":"Aviso","from":"marta@proveedor.example.invalid","tier_asignado":"ARCHIVE","tier_corregido":"REVIEW"}' | h registrar --ruta "$T/correcciones.jsonl"
 done
 h ajustes --correcciones "$T/correcciones.jsonl"
+# 6. ARCHIVE con 14 por `tier_maximo`; score 0 con umbral 0 y con umbral 1
+sed 's/"id": 1/"id": 1, "tier_maximo": "ARCHIVE"/' "$T/s.json" | h scoring --config $S/config.yaml --brief
+sed 's/^\(  reading_later:\).*/\1 1/' $S/config.yaml > "$T/u1.yaml"
+for c in $S/config.yaml "$T/u1.yaml"; do sed 's/"id": 1/"id": 1, "extra_points": -14/' "$T/s.json" | h scoring --config "$c" --brief; done
 ```
 
 Elaborado con asistencia de IA; requiere revisión humana.
