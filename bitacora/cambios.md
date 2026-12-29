@@ -114,6 +114,19 @@ tests de los arneses y A, con estos cambios:
 24. **Descripción del PR 246 actualizada:** macOS ya se ha ejecutado, con la
     suite en verde y 14 de 14 AppleScript compilados.
 
+## 29 de diciembre, 09:54 — dos decisiones del mantenedor
+
+25. **Reenvíos en el PR 244: «desde la primera marca explícita de reenvío,
+    S1 no toca nada».** Tras cuatro rondas en las que cada parche abría otro
+    hueco, se dejó de interpretar la cabecera del reenvío. El mantenedor
+    eligió esta regla frente a la de desactivar solo el corte por cabecera sin
+    marcas. Autoriza cambiar tres tests más
+    (`test_lo_citado_dentro_de_un_reenvio_si_se_corta`, `test_d11_…` y el
+    final de `test_reenvio_con_comentario_minimo`) y la decisión 2 del PR.
+    Coste aceptado: las citas antiguas de dentro de un reenvío entran.
+26. **S0 se queda como está.** No se abre el PR 7 y el PR 8 sale del PR 6. La
+    rama del filtro queda en local, sin publicar (ver `C.md`).
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |

@@ -67,10 +67,9 @@ Commits locales `2c8f632`, `1c370ef`, `f2d2c2b` y `7afaebe`, sin subir. Los patr
 
 **Conclusión de la dirección.** La rama cumple la condición dura al pie de la letra (corpus, reserva y tests) y la incumple en su sentido: S0 detecta menos. Eso está reservado al mantenedor. No se abre el PR 7 mientras él no lo decida; la rama queda en local. Un falso positivo deja el correo con la etiqueta de aviso y con `REVIEW` como nivel máximo: no se pierde, se revisa a mano. Un escape no tiene esa red.
 
-## Falta
+## Decisión del mantenedor (29-12, 09:54)
 
-- Decisión del mantenedor: dejar S0 como está (recomendado) o una versión mínima del filtro.
-- Si el PR 7 no se abre, el PR 8 sale del PR 6.
+S0 se queda como está. No se abre el PR 7; el PR 8 sale del PR 6. El paquete queda cerrado con la medición y sin cambio de código.
 
 ## Créditos
 
