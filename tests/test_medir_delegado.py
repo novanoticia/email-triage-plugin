@@ -391,6 +391,7 @@ class TestImportar(_Base):
             "clave de más repetida": ('{"a": 1, "a": 1, "evaluaciones": %s}', "json_clave_duplicada"),
             "la última lista, vacía": ('{"evaluaciones": %s, "evaluaciones": []}', "json_clave_duplicada"),
             "la última lista, nula": ('{"evaluaciones": %s, "evaluaciones": null}', "json_clave_duplicada"),
+            "la primera lista, nula": ('{"evaluaciones": null, "evaluaciones": %s}', "json_clave_duplicada"),
         }
         self.responder([f["3"]], nombre="lote-02.json")
         for nombre, (sobre, motivo) in casos.items():

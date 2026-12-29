@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -425,6 +426,25 @@ class TestMedir(_ConTemporal):
         m = self.s.medir()
         self.assertEqual((m["movidos_sin_registro"], m["sesiones"]), ([], {SID: "valido"}))
         self.assertEqual(m["movidos_antes_de_registrar"], [_mid(1)])
+
+    def test_un_registro_de_otro_movimiento_no_cuenta_como_previo(self):
+        montado = self.s.montar(archive=[2])
+        fila = {"session_id": SID, "message_id": _mid(2), "from_folder": "INBOX", "to_folder": "Conservar"}
+        self.anotar(fila, dict(fila, lote_id=montado["lote_id"]),  # otro destino
+                    dict(fila, from_folder="Archive", lote_id="otro"))  # sale del destino, pero no vuelve al origen
+        self.s.ejecutar(montado)
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [_mid(2)])
+
+    def test_la_forma_de_la_tilde_no_separa_registro_y_destino(self):
+        formas = [unicodedata.normalize(f, "Revisión") for f in ("NFC", "NFD")]
+        buzon = self.s.buzon()
+        buzon["buzones"][formas[0]] = []
+        _escribir(json.dumps(buzon), self.s.dir, "buzon.json")
+        for n, anotado, pedido in ((2, formas[1], formas[0]), (5, formas[0], formas[1])):
+            self.anotar({"session_id": SID, "message_id": _mid(n), "from_folder": "INBOX", "to_folder": anotado})
+            self.mover_a_mano(_mid(n), "INBOX", pedido)
+        self.assertEqual(len(self.s.buzon()["buzones"][formas[0]]), 2)
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [])
 
     def test_un_registro_previo_sin_lote_cuenta(self):
         """El orden fue bueno; que falte el lote lo dice `verificar-sesion`."""
