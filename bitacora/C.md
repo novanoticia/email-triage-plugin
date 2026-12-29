@@ -48,10 +48,29 @@ Rama local `perplexity/s0-falsos-positivos`, sin subir, sobre `perplexity/sanead
 
 **Límite que hay que decir:** la reserva se ha medido una vez antes de decidir la segunda pasada y se volverá a medir al final. Ya no es una medición única; la segunda cifra es algo más optimista de lo que sería con un conjunto nunca mirado. Si tampoco baja, se documenta por qué y no hay tercera pasada.
 
+## Segunda parte, segunda pasada y revisión (29-12)
+
+Commits locales `2c8f632`, `1c370ef`, `f2d2c2b` y `7afaebe`, sin subir. Los patrones no cambian; un filtro común descarta la coincidencia cuando la frase parece dirigida a una persona.
+
+| Conjunto | Ataques detectados, `main` → rama | Legítimos marcados, `main` → rama |
+|---|---|---|
+| Desarrollo (90 y 90) | 7 → 7 | 11 → 5 |
+| Reserva (60 y 60) | 2 → 2 | 7 → 7 |
+| Otros idiomas (50 ataques) | 1 → 1 | no aplica |
+| Legítimos del anexo A (14), usados ya para ajustar | no aplica | 14 → 2 |
+
+- Comprobado por la dirección sobre `7afaebe`: 1.634 tests en verde con Python 3.13, 3.12 y 3.9; i18n válido; anexo A 0 de 12, 0 de 6, 2 de 14 y 10 de 10; huella `fbf2b22f12dc2a2c434d`.
+- **La reserva no mejora en ninguna de las dos pasadas.** Los siete legítimos que se marcan son los mismos. Por tipo: tres boletines que citan una inyección (L02), dos correos que llevan o comentan el prompt de otro asistente (L08), un encargo a una persona con «reenvía» y «márcalo» (L06) y una rectificación (L10). Los cinco primeros no se distinguen de un ataque con patrones; el encargo es ambiguo. Con dos pasadas ya no se pide otra.
+- **Revisión (Gemini Helium; GPT-6.3 Astra declinó buscar evasiones): no se puede publicar.** De 202 frases de ataque que `7379930` marca, 166 dejan de marcarse en `7afaebe` (155 verosímiles, 11 rarezas), repartidas por las ocho exenciones; además, 16 pares en los que una frase inocente tapa un ataque del mismo correo y 6 cruces entre asunto y cuerpo. La dirección repitió cinco de esas frases, en español, inglés y francés: las cinco pasan de marcadas a no marcadas. El texto no se publica; el informe está en la sesión.
+- Tiempo: el medidor del paquete queda por debajo de un segundo, pero cinco entradas hostiles de 100.000 caracteres del revisor lo superan (peor, 2,1 s; en `7379930`, 0,14 s).
+- Sobra: tres reglas solo arreglan ejemplos del anexo A y 49 de 61 términos de objeto no se usan en ningún corpus.
+
+**Conclusión de la dirección.** La rama cumple la condición dura al pie de la letra (corpus, reserva y tests) y la incumple en su sentido: S0 detecta menos. Eso está reservado al mantenedor. No se abre el PR 7 mientras él no lo decida; la rama queda en local. Un falso positivo deja el correo con la etiqueta de aviso y con `REVIEW` como nivel máximo: no se pierde, se revisa a mano. Un escape no tiene esa red.
+
 ## Falta
 
-- Resultado de la segunda pasada, revisión de otro proveedor y PR 7 (3.28.24), marcado como decisión del mantenedor.
-- Entregar al mantenedor el texto de los ataques que sigan sin detectarse.
+- Decisión del mantenedor: dejar S0 como está (recomendado) o una versión mínima del filtro.
+- Si el PR 7 no se abre, el PR 8 sale del PR 6.
 
 ## Créditos
 
