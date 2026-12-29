@@ -4,6 +4,19 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.23
+
+- **El saneado reduce las pérdidas de texto.** Se cortaba en la primera marca de
+  cita, firma o aviso legal y se tiraba el resto. Ahora se conserva lo escrito debajo
+  o en medio de una cita con `>`, tras una firma del móvil o un aviso legal, y lo
+  reenviado, con sus citas antiguas (el de Outlook con comentario no: es igual que una respuesta).
+- **Deja pasar menos texto antiguo.** Reconoce las citas de Outlook y las
+  francesas, alemanas e italianas.
+- **Campo nuevo `cortes`**: qué se quitó y cuántos caracteres, sin texto del
+  correo. Si es mucho, el modelo baja la confianza.
+- **Los correos con miles de líneas en blanco** ya no tardan segundos. La
+  detección de inyecciones no cambia.
+
 ## Novedades en v3.28.22
 
 - **Con la evaluación por bloques, los cuerpos se leen bloque a bloque.**
