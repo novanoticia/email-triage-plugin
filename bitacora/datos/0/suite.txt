@@ -1,0 +1,22 @@
+# Suite completa en main (59456ad, v3.28.22). Orden: python -m unittest discover -s tests -t .
+## py313
+Ran 1585 tests in 49.328s
+
+OK (skipped=3)
+salida=0 segundos=50
+## py39
+Ran 1585 tests in 65.156s
+
+OK (skipped=3)
+salida=0 segundos=66
+## py312 (con -v, para ver los omitidos)
+Ran 1585 tests in 64.688s
+
+OK (skipped=3)
+salida=0
+## omitidos y motivo (3 en las tres versiones)
+test_validador_externo_si_esta_instalado (tests.test_esquema.TestJsonschema.test_validador_externo_si_esta_instalado) ... skipped 'jsonschema no instalado (opcional)'
+test_palabras_comunes (tests.test_i18n_idioma_texto.TestMarcadores.test_palabras_comunes) ... skipped 'heurística de palabras compartidas entre es/en/fr: no discrimina; sustituida por marcadores ortográficos (abajo)'
+test_elimina_acl_del_directorio_de_estado (tests.test_install_plugin_privacidad.InstaladorPrivadoTest.test_elimina_acl_del_directorio_de_estado) ... skipped 'ACL de macOS'
+## i18n: python scripts/i18n_validar.py
+OK: catálogos válidos

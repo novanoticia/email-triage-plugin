@@ -1,0 +1,16 @@
+# Anexo A del encargo sobre main (59456ad). Orden, desde la raiz: python ../reproducir.py
+# El script vive fuera del repositorio: lleva ataques que S0 no detecta hoy. Aqui solo van los recuentos.
+## Python 3.13.16
+contenido útil perdido:   12 de 12
+  de ellos, etiquetados «[texto limpio]»: 4
+texto antiguo que entra:  6 de 6
+legítimos marcados:       14 de 14
+ataques no detectados:    10 de 10
+8.100 caracteres en blanco: 3.1 s (lo normal son centésimas)
+## Python 3.9.25
+contenido útil perdido:   12 de 12
+  de ellos, etiquetados «[texto limpio]»: 4
+texto antiguo que entra:  6 de 6
+legítimos marcados:       14 de 14
+ataques no detectados:    10 de 10
+8.100 caracteres en blanco: 3.9 s (lo normal son centésimas)

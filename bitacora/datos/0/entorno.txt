@@ -1,0 +1,4 @@
+sistema: Linux 6.1.155 x86_64, Ubuntu 26.04.1 LTS, sin osascript
+python: Python 3.13.16 (principal), Python 3.12.15, Python 3.9.25; entornos creados con uv fuera del repositorio
+dependencias: PyYAML 6.0.3
+main: 59456ad (2026-12-11T13:23:38+01:00)

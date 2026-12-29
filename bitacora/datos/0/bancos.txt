@@ -1,0 +1,4 @@
+correos: 132 | activan S0: 0 | casan con un corte S1/S4: 0 | truncados a 1.500 con marca visible: 12
+  4050 caracteres en blanco: 0.8 s
+  8100 caracteres en blanco: 3.2 s
+ 16200 caracteres en blanco: 12.8 s
