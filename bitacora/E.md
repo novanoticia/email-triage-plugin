@@ -25,7 +25,7 @@ Sobre `main` `843a57e` (v3.28.23). Encargos: `encargos/E1.md`, `encargos/E2.md` 
 - Comprobado por la dirección en `da8504b`: 1.847 tests en verde con Python 3.13, 3.12 y 3.9; i18n válido. Los 83 tests pasan con la rama de correcciones (`29e2555`) fusionada encima en local.
 - **Lo que no demuestra:** los 61 equivalentes lo son por razonamiento (el revisor repasó 10); no se pasó la suite entera contra cada superviviente; nada probado en macOS.
 
-## Segunda parte, revisión — arreglos en curso
+## Segunda parte, revisión — hecha
 
 - Tres revisores por separado, con la misma lista: GPT-6.3 Astra (5 hallazgos), Gemini Helium (13) y Grok 4.7 (5). Astra no miró tres puntos por sus límites (sesión válida indebida, inyección en AppleScript, filtro de privacidad); los cubrieron los otros dos.
 - Un cuarto modelo (Claude Opus 5.6) intentó refutar cada uno, y también tres candidatos de la mutación y dos del revisor de los tests. **De 26 fallos distintos: 10 confirmados, 3 dudosos y 13 refutados.** Ninguno pierde ni borra correo. Tabla: `datos/E/revision/refutacion.md`; un test en rojo por confirmado en `datos/E/revision/tests-en-rojo/`.
@@ -44,7 +44,11 @@ Sobre `main` `843a57e` (v3.28.23). Encargos: `encargos/E1.md`, `encargos/E2.md` 
 | C10 | El correo del segundo exacto del límite entra en la lectura ordenada | Documentar |
 
 - Dudosos: forzar el volcado a disco en `registrar`; el buzón con tilde descompuesta al mover (hace falta un Mac); y la fila perdida si falla el bloqueo mientras `compactar` rota el diario (solo reproducido simulando el fallo).
-- Arreglos en la rama local `perplexity/correcciones` (PR 8, v3.28.24), junto con el caso del saneado que encontró el mantenedor (`cambios.md`, punto 29). Revisión de Gemini Helium en dos rondas; queda por cerrar el tiempo del filtro de privacidad con 100.000 caracteres.
+- **PR 8 en borrador:** https://github.com/novanoticia/email-triage-plugin/pull/249 (rama `perplexity/correcciones`, punta `6e22b67`, v3.28.24, dieciséis commits: un par test y arreglo por fallo, versión y línea base de i18n). Incluye el caso del saneado que encontró el mantenedor (`cambios.md`, punto 29).
+- Escribió Claude Opus 5.6; revisó Gemini Helium en tres rondas. La primera encontró que el filtro nuevo pasaba de un segundo con 100.000 caracteres (5,6 s) y retenía de más un 10 % de las referencias con año; la segunda, otra entrada por encima del segundo; se cambió de enfoque (tablas fijas en vez de la normalización Unicode completa) y la tercera dice «se puede publicar». Informe: `datos/E/correcciones-informe.md`; revisión: `datos/E/correcciones-revision.md`.
+- Comprobado por la dirección en `6e22b67`: 1.811 tests en verde con Python 3.13, 3.12 y 3.9; i18n válido; huella `fbf2b22f12dc2a2c434d`; anexo A en 0 de 12 y 0 de 6.
+- C5 y C6 van marcados como decisión del mantenedor, con la orden para quitarlos.
+- **Coste que se dice en el PR:** con el filtro de datos bancarios se retienen de más algunos números corrientes (por 10.000: 711 teléfonos internacionales 4.4.4.4, 495 pares de teléfonos 4.4, 342 pedidos 4.4.4.4); 143 líneas añadidas y 62 quitadas en `triage_helpers.py`, frente a unas 35 estimadas.
 
 ## Créditos
 
