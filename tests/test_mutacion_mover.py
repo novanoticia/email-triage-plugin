@@ -63,7 +63,9 @@ class TestMontarMover(unittest.TestCase):
 
     def test_listas_nulas_valen_como_vacias(self):
         r = th.cmd_montar_mover(_datos(mids_review=None, mids_archive=None,
+                                       destino_reply_needed="Responder",
                                        mids_reply_needed=None))
+        self.assertIs(r["reply_needed_movido"], True)
         self.assertEqual((r["ok"], r["n_review"], r["n_archive"], r["n_reply_needed"],
                           r["n_reply_omitidos"]), (True, 0, 0, 0, 0))
         r = th.cmd_montar_mover(_datos(mids_reply_needed=5))

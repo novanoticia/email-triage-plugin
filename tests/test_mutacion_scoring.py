@@ -127,6 +127,8 @@ class TestCobertura(unittest.TestCase):
     def test_secciones_nulas_valen_como_vacias(self):
         r = _puntua(_cfg(hard_rules=None), verdicts=None)
         self.assertEqual((r["modo"], r["ignorados"]), ("determinista", []))
+        r = _puntua(_cfg(hard_rules=None), hard_rules=["otra"])
+        self.assertEqual([i["hard_rule"] for i in r["ignorados"]], ["otra"])
         r = _puntua(_cfg(criterios_epistemicos=None))
         self.assertEqual([i["criterio"] for i in r["ignorados"]], ["a", "b"])
 
