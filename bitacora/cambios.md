@@ -1,0 +1,57 @@
+# Cambios sobre el encargo
+
+Decisiones del mantenedor posteriores al encargo. **Mandan sobre el encargo y
+sobre el plan de `0.md`.** Cada una lleva su fecha.
+
+## 29-12-2026, 06:19 (hora de España)
+
+El mantenedor confirma que el gasto sale del bono y ordena lanzar D, F, los
+tests de los arneses y A, con estos cambios:
+
+1. **Modelos medidos en B y G:** Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.3
+   Astra y Gemini 4 Neon, todos con esfuerzo alto. Opus sustituye a Claude
+   Fable 5.2 porque es el modelo que el mantenedor usa en el triaje.
+2. **Autores y anotadores de A:** Claude Opus 5.5 en lugar de Claude Opus 5.6,
+   para que ningún modelo se examine con sus propios correos. Quedan: Claude
+   Opus 5.5, GPT-6.2 Sol, Gemini Helium y Kimi K3.
+3. **Los niveles esperados del banco nuevo no se suben a GitHub hasta que
+   termine B.** Ni en la bitácora ni en el PR 4: el repositorio es público y
+   los evaluadores tienen red. `correos_v2.py` y el cuadernillo se entregan
+   al mantenedor como ficheros en el chat. Consecuencia: la rama
+   `perplexity/banco-v2` se queda en local y el PR 4 se abre después de B.
+4. **B se hace como el piloto:** ficheros adjuntos y sandbox aislado. Los lotes
+   no viajan dentro del mensaje, porque las respuestas volverían por el hilo
+   de la dirección. Hay que comprobar que ningún fichero entregado nombra el
+   repositorio, pedir a cada evaluador la lista de órdenes que ha ejecutado y
+   explicar ese límite en el documento de B.
+5. **B va en una sesión nueva.** Empieza con un lote por modelo y para: el
+   mantenedor lee el gasto de ese hilo y con esa cifra se decide cuántas
+   pasadas caben.
+6. **B, E y G no empiezan sin una lectura de gasto del mantenedor**, porque el
+   contador de la dirección marca 0. Los demás paquetes no esperan.
+7. **Velocidad Normal** en la dirección (con esfuerzo Alto) y en todos los
+   subagentes: no se usan las variantes rápidas de los modelos.
+8. **Autoría de los commits:** se queda como está (identidad `noreply` de
+   GitHub del mantenedor como autor y Perplexity como coautor).
+9. **Presupuesto:** los topes de los paquetes se mantienen; la reserva baja de
+   7.000 a 4.798 (ver `creditos.md`).
+
+## Cómo queda el reparto de modelos
+
+| Papel | Modelo |
+|---|---|
+| Dirección, diseño y decisiones dudosas | Claude Fable 5.2 (velocidad Normal, esfuerzo Alto) |
+| Quien escribe código | Claude Opus 5.6 |
+| Quien lo revisa | GPT-6.3 Astra |
+| Tareas mecánicas | GLM 5.3 |
+| Medidos en B y G | Claude Opus 5.6, Claude Sonnet 5.6, GPT-6.3 Astra y Gemini 4 Neon, con esfuerzo alto |
+| Autores y anotadores de A | Claude Opus 5.5, GPT-6.2 Sol, Gemini Helium y Kimi K3 |
+
+Límite que conviene tener a la vista: Claude Opus 5.6 escribe código de la
+campaña y además es uno de los modelos medidos. Cada evaluador de B y de G
+arranca con contexto nuevo y en un sandbox aislado, sin nada de lo escrito
+por las otras instancias.
+
+---
+
+> Elaborado con asistencia de IA; requiere revisión humana.

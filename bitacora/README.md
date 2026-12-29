@@ -9,6 +9,8 @@ los datos en bruto.
 | Fichero | Qué contiene |
 |---|---|
 | `0.md` | Fase 0: línea base, piloto de coste y plan ajustado |
+| `cambios.md` | Decisiones del mantenedor posteriores al encargo; mandan sobre él |
+| `creditos.md` | Lecturas de gasto que da el mantenedor, por tramo |
 | `A.md` … `H.md` | Un fichero por paquete (se crean al empezar cada uno) |
 | `encargos/` | El texto que recibe cada subagente, tal cual |
 | `datos/<paquete>/` | Datos en bruto y los scripts que los reproducen |
