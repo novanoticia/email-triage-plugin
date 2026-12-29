@@ -219,7 +219,13 @@ rompes la conformidad (gate #7) y el skill deja de cargar fuera de Claude.
   de envío (`clasificadores.procesar` y `evaluadores.procesar`), antes de la
   credencial, con la fila en `privacidad_no_enviado`. Los CLI unen el filtro del
   `config.yaml` de la base (`privacidad_de_base`): una copia en `--config` solo
-  lo endurece. Una forma inválida detiene el lote sin enviar nada, y también un
+  lo endurece. Desde v3.28.24 una base que existe y no se puede leer (enlace roto, también
+  el de su carpeta; sin permiso) también detiene el lote: «no hay config» solo vale si de verdad no
+  está. El texto se compara además sin invisibles y con los huecos como espacio;
+  son lecturas que se **suman** a la literal, para retener más y nunca menos. Una
+  tarjeta con separadores que no sean espacio o guion sueltos solo cuenta con la
+  agrupación impresa de su red (`_TARJETA`): Luhn solo acepta uno de cada diez números.
+  Una forma inválida detiene el lote sin enviar nada, y también un
   `perfil_minimo` con un término o un dato bancario (`privacidad_perfil`): viaja
   en cada petición. La salida da recuentos, nunca el término. Prueba real 2026-11-29: el modelo filtró con un
   script propio.
@@ -239,6 +245,10 @@ rompes la conformidad (gate #7) y el skill deja de cargar fuera de Claude.
   Desde v3.21.15 `registrar` sella cada línea con `ts_registro` (UTC, la
   hora real del append) y pisa el que traiga: es la única hora del log que
   no escribe el modelo. Úsala para cualquier corte temporal futuro.
+  Desde v3.28.24 el append es entero o no es: si la escritura se queda corta,
+  `registrar` recorta el JSONL a su tamaño previo, solo con el `flock` tomado y si
+  nadie más ha escrito; y si la última línea no acaba en salto, la separa antes de
+  escribir. No es una excepción más: nunca toca una línea completa.
   Desde v3.21.21 `registrar` añade `aviso_ruta` si la ruta (resuelta, con
   symlinks) queda fuera de `base_estado()`: escribe igual (aditivo), pero
   esa línea no la leerán `verificar-sesion` ni `estado-log` (prueba real 1).

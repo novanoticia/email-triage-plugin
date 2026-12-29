@@ -4,6 +4,30 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.24
+
+- **El filtro de datos privados retiene más.** Reconoce un IBAN o una tarjeta
+  con puntos, guiones largos, saltos de línea o varios separadores seguidos, y un
+  término tuyo aunque lleve dentro caracteres que no se ven. Lo que ya
+  retenía lo sigue reteniendo. Con esos separadores, una tarjeta cuenta solo si
+  va agrupada como la imprime su red: una referencia como `2026.123456.1234` no
+  se retiene.
+- **Si el `config.yaml` de tu carpeta de estado existe y no se puede leer, no se
+  envía nada** a los proveedores externos. Un enlace roto (también el de la
+  carpeta) o sin permiso se tomaba por «no hay config» y el filtro no se aplicaba.
+- **Un registro a medias no estropea el siguiente.** Si la escritura falla, el
+  diario queda como estaba; si ya había una línea sin terminar, la nueva
+  empieza en su propia línea. Antes se podía dar por registrado un correo cuya
+  línea no se podía leer.
+- **Python 3.9 lee las fechas con `+0100` o con décimas de segundo**, como las
+  versiones nuevas. Las correcciones con esas fechas se ignoraban.
+- **Se conserva la respuesta escrita debajo de una cita** en más correos HTML
+  (los que traen el `>` como `&gt;`).
+- **`estado-log`: un reintento fallido ya no tapa el movimiento anterior.** Si el
+  correo se movió y el segundo intento falló, sigue saliendo como deshacible.
+- **`verificar-sesion`: un lote de Mail.app sin recibo ya no se da por válido**
+  porque el identificador de la sesión sea antiguo.
+
 ## Novedades en v3.28.23
 
 - **El saneado reduce las pérdidas de texto.** Se cortaba en la primera marca de
