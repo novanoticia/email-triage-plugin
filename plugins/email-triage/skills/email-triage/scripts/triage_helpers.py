@@ -4272,6 +4272,21 @@ STATUS_DESHACIBLES = ("pending", "moved")
 ULTIMAS_SESIONES = 3
 
 
+def _conservar_confirmado(s, mid):
+    """v3.28.24: un reintento `fallido` no movió nada, así que el correo sigue
+    donde lo dejó el intento confirmado anterior. Se vuelve a ese intento si no
+    se deshizo; uno intermedio sin recibo o sin verificar no permite saberlo."""
+    def resultado(c):
+        lote = c["reg"].get("lote_id")
+        return isinstance(lote, str) and s["recibos_mail"].get(lote, {}).get(
+            _identidad_movimiento_mail(c["reg"]))
+    c = None if mid in s["ambiguos"] else s["correos"].get(mid)
+    while c is not None and resultado(c) == "fallido":
+        c = c["previo"]
+    if c is not None and resultado(c) == "confirmado" and c["undo"] != "undone":
+        s["correos"][mid] = c
+
+
 def _estado_sesiones(registros):
     """Agrupa los registros (en orden de append) por session_id y deduce
     el último estado de cada message_id movido."""
@@ -4308,6 +4323,8 @@ def _estado_sesiones(registros):
                         _identidad_movimiento_mail(fila): fila["mail_id_destino"]
                         for fila in recibo["resultados"] if "mail_id_destino" in fila
                     }
+                    for fila in recibo["resultados"]:
+                        _conservar_confirmado(s, fila["message_id"])
             continue
         if ev == EVENTO_DESHACER:
             # v3.21.18: una línea de cerrar-deshacer equivale a un undone /
@@ -4350,7 +4367,7 @@ def _estado_sesiones(registros):
             if (_identidad_movimiento_mail(reg) != _identidad_movimiento_mail(previo)
                     or reg.get("mail_account_id") != previo.get("mail_account_id")):
                 s["ambiguos"].add(mid)
-        s["correos"][mid] = {"reg": reg, "undo": None}
+        s["correos"][mid] = {"reg": reg, "undo": None, "previo": anterior}
     return sesiones
 
 
