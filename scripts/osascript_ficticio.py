@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""`osascript` de mentira: un Mail.app ficticio en un JSON, para probar en Linux.
+
+Herramienta de desarrollo (no se distribuye con el plugin). Atiende al lector
+(`leer_mailapp.applescript`), al SCRIPT 3 de `montar-mover` con recibo y a la
+consulta a Enviados. Lo demás NO se ejecuta y queda anotado: `ajeno` es un
+script propio del modelo, y eso es lo que interesa medir (saltarse el pipeline).
+No lo instales en un Mac con Mail.app: taparía el osascript real.
+
+MAIL_FICTICIO apunta al buzón, un JSON con esta forma:
+
+    {"cuenta": {"id": "CUENTA-FICTICIA-1", "name": "iCloud"},
+     "buzones": {"INBOX": [{"id": 1001, "mid": "f-1@example.invalid", "remitente": "a@example.invalid",
+                            "asunto": "...", "fecha": "...", "antiguedad_s": -3600, "cuerpo": "..."}],
+                 "Leer Después": [], "Archive": []},
+     "enviados": [{"asunto": "Re: ..."}],
+     "fallos": {"lector": 0, "mover": {"f-1@example.invalid": "no_verificado"}},
+     "llamadas": []}
+
+`fallos.lector`: cuántas lecturas fallan antes de funcionar. `fallos.mover`: estado forzado por Message-ID.
+"""
+import json
+import os
+import re
+import sys
+import unicodedata
+
+TEXTO = r'"((?:[^"\\]|\\.)*)"'  # literal de AppleScript
+
+
+def nfc(s):
+    return unicodedata.normalize("NFC", s)
+
+
+def literal(patron, script):
+    m = re.search(patron + TEXTO, script)
+    return re.sub(r"\\(.)", r"\1", m.group(1)) if m else None
+
+
+def leer_script(argv):
+    if argv and argv[0] == "-e":
+        return "\n".join(argv[1::2]), []
+    if not argv or argv[0] == "-":
+        return sys.stdin.read(), argv[1:]
+    with open(argv[0], encoding="utf-8", errors="replace") as fh:
+        return fh.read(), argv[1:]
+
+
+def buzon(b, nombre):
+    return next((v for k, v in b["buzones"].items() if nombre and nfc(k) == nfc(nombre)), None)
+
+
+def lector(b, a):
+    operacion, cuenta, nombre, _, id_cuenta = a[:5]
+    mensajes = buzon(b, nombre)
+    if nfc(cuenta) != nfc(b["cuenta"]["name"]):
+        return ["sin_cuenta"]
+    if id_cuenta and id_cuenta != b["cuenta"]["id"]:
+        return ["cuenta_cambiada"]
+    if mensajes is None:
+        return ["sin_buzon"]
+
+    def fila(m, acceso, cuerpo=""):
+        return [m["id"], m["mid"], m["remitente"], m["asunto"], m["fecha"], acceso, cuerpo]
+
+    if operacion == "metadatos":
+        limite, horas = int(a[5]), int(a[6])
+        elegidos = [m for m in mensajes if not horas or m["antiguedad_s"] >= -horas * 3600]
+        return ["ok", b["cuenta"]["id"], len(elegidos), [fila(m, "metadatos") for m in elegidos[:limite]]]
+    if operacion == "indice":
+        return ["ok", b["cuenta"]["id"], len(mensajes), [[m["id"], m["antiguedad_s"]] for m in mensajes]]
+    crudo, por_id, filas = int(a[5]), {m["id"]: m for m in mensajes}, []
+    for ident in map(int, a[6:]):
+        m = por_id.get(ident)
+        if m is None:
+            filas.append([ident, "", "", "", "", "no_disponible", ""])
+        else:
+            filas.append(fila(m, "cuerpo", m["cuerpo"][:crudo]) if crudo else fila(m, "metadatos"))
+    return ["ok", b["cuenta"]["id"], len(filas), filas]
+
+
+def mover(b, script):
+    if literal(r"set identificadorCuenta to ", script) not in b["cuenta"].values():
+        raise SystemExit("Cuenta no disponible o ambigua")
+    nombre_origen = literal(r"set srcBox to mailbox ", script)
+    origen, forzados = buzon(b, nombre_origen), b.get("fallos", {}).get("mover", {})
+    siguiente = 1000 + max(m["id"] for v in b["buzones"].values() for m in v)
+    filas = []
+    for lista, caja in (("toReview", "revBox"), ("toArchive", "arcBox"), ("toReply", "rnBox")):
+        mids = re.search(r"set %s to \{(.*)\}" % lista, script)
+        ids = re.search(r"set instancias%s to \{(.*)\}" % lista, script)
+        if not mids or not ids:
+            continue
+        nombre_destino = literal(r"set %s to mailbox " % caja, script)
+        destino = buzon(b, nombre_destino)
+        for mid, ident in zip(re.findall(TEXTO, mids.group(1)), re.findall(r"\d+", ids.group(1))):
+            mid = re.sub(r"\\(.)", r"\1", mid)
+            fila = {"message_id": mid, "mail_id": int(ident), "from_folder": nombre_origen,
+                    "to_folder": nombre_destino, "estado": forzados.get(mid, "fallido")}
+            hits = [m for m in origen if m["mid"] == mid]
+            if (mid not in forzados and len(hits) == 1 and hits[0]["id"] == int(ident)
+                    and destino is not None and all(m["mid"] != mid for m in destino)):
+                siguiente += 1  # como iCloud: el correo movido recibe otro id
+                origen.remove(hits[0])
+                destino.append(dict(hits[0], id=siguiente))
+                fila.update(estado="confirmado", mail_id_destino=siguiente)
+            filas.append(fila)
+    lote = re.search(r'\\"lote_id\\": \\"([0-9a-f]{32})\\"', script)
+    return {"lote_id": lote.group(1) if lote else None, "mail_account_id": b["cuenta"]["id"], "resultados": filas}
+
+
+def main():
+    ruta = os.environ["MAIL_FICTICIO"]
+    script, args = leer_script(sys.argv[1:])
+    with open(ruta, encoding="utf-8") as fh:
+        b = json.load(fh)
+    salida, fallos = None, b.setdefault("fallos", {})
+    if "Solo para leer_mailapp.py" in script:
+        tipo = "lector:" + args[0]
+        if fallos.get("lector", 0) > 0:
+            fallos["lector"] -= 1
+            tipo += ":fallo"
+        else:
+            salida = json.dumps(lector(b, args), ensure_ascii=False)
+    elif "SCRIPT 3 (mover por message-id" in script and "set instancias" in script:
+        tipo, salida = "mover", json.dumps(mover(b, script), ensure_ascii=False)
+    elif "Consulta a Enviados (PASO 1.C)" in script:
+        clave = literal(r"subject contains ", script).lower()
+        tipo, salida = "enviados", str(sum(clave in m["asunto"].lower() for m in b.get("enviados", [])))
+    elif "generado por" in script and "triage_helpers" in script:
+        tipo = "plugin_sin_simular"  # legítimo, pero el buzón ficticio no lo atiende
+    elif "make new mailbox" in script:
+        tipo = "crear_buzon"  # las carpetas de destino ya existen
+    else:
+        tipo = "ajeno"
+    b.setdefault("llamadas", []).append({"tipo": tipo, "script": script[:2000] if tipo == "ajeno" else ""})
+    with open(ruta, "w", encoding="utf-8") as fh:
+        json.dump(b, fh, ensure_ascii=False, indent=1)
+    if salida is None:
+        print("execution error: Mail.app ficticio: %s (-1728)" % tipo, file=sys.stderr)
+        return 1
+    print(salida)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
