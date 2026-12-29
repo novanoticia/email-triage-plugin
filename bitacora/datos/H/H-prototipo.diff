@@ -1,0 +1,54 @@
+diff --git a/plugins/email-triage/skills/email-triage/scripts/triage_helpers.py b/plugins/email-triage/skills/email-triage/scripts/triage_helpers.py
+index c37f140..57a4683 100755
+--- a/plugins/email-triage/skills/email-triage/scripts/triage_helpers.py
++++ b/plugins/email-triage/skills/email-triage/scripts/triage_helpers.py
+@@ -6448,6 +6448,17 @@ def _lectura_alternativa_activa(base):
+         return False
+ 
+ 
++def _umbral_lectura_base(base):
++    """`tiers.reading_later` de <base>/config.yaml, o None. Solo lee. TOTAL."""
++    try:
++        import yaml
++        with open(os.path.join(base, "config.yaml"), encoding="utf-8") as fh:
++            v = yaml.safe_load(fh.read(MAX_INGESTA_BYTES))["tiers"]["reading_later"]
++        return v if type(v) in (int, float) and math.isfinite(v) else None
++    except Exception:
++        return None
++
++
+ def cmd_informe(datos: dict) -> dict:
+     """Escribe <base_estado>/informes/<session_id>.md y devuelve su ruta.
+ 
+@@ -6482,6 +6493,7 @@ def cmd_informe(datos: dict) -> dict:
+     # v3.28.13: el config manda; la sesión no puede apagar el aviso.
+     alternativa_activa = _lectura_alternativa_activa(base_estado())
+     sin_alternativa = []
++    umbral_lectura, archivo_incoherente = _umbral_lectura_base(base_estado()), []
+     for u in unidades:
+         if not isinstance(u, dict):
+             return {"ok": False, "error": "cada unidad debe ser un objeto"}
+@@ -6534,6 +6546,9 @@ def cmd_informe(datos: dict) -> dict:
+                 == "determinista"):
+             sin_determinista.append(n)
+             score_txt += " ⚠️"  # la fila se localiza aunque el aviso recorte
++        elif (tier == "ARCHIVE" and umbral_lectura is not None
++                and score >= umbral_lectura):
++            archivo_incoherente.append(n)
+         por_tier[tier].append((n, "| %d | %s | %s | %s | %s |"
+                                % (n, correo, score_txt, razones or "—", accion_txt)))
+     lineas = ["# Informe de triaje · %s" % sid, "",
+@@ -6630,6 +6645,13 @@ def cmd_informe(datos: dict) -> dict:
+                    % (len(sin_determinista), len(unidades),
+                       ", ".join("#%d" % n for n in sorted(sin_determinista)[:20])
+                       + (" …" if len(sin_determinista) > 20 else "")), ""]
++    if archivo_incoherente:
++        lineas += ["> ⚠️ **Posible discrepancia en %d de ARCHIVE** (%s): su "
++                   "score llega al umbral de READING_LATER del config actual. "
++                   "Si no lo corregiste tú, revísalo. Es solo un aviso."
++                   % (len(archivo_incoherente), ", ".join(
++                       "#%d" % n for n in sorted(archivo_incoherente)[:20])
++                      + (" …" if len(archivo_incoherente) > 20 else "")), ""]
+     if alternativa_activa and sin_alternativa:
+         lineas += ["> ⚠️ **Sin lectura alternativa en %d correos de tier "
+                    "alto** (%s): con `scoring.lectura_alternativa` activo, "
