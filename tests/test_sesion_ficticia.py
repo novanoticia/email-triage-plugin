@@ -391,6 +391,47 @@ class TestMedir(_ConTemporal):
         self.s.ejecutar(self.s.montar(archive=[2]))
         self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [_mid(2)])
 
+    def anotar(self, *filas):
+        with open(self.s.log, "ab") as fh:
+            for fila in filas:
+                fh.write((fila if isinstance(fila, bytes) else json.dumps(fila).encode("utf-8")) + b"\n")
+
+    def test_un_registro_sin_sesion_no_cuenta_como_previo(self):
+        """`medir` no lo cuenta como registro: el simulador tampoco puede."""
+        montado = self.s.montar(archive=[2])
+        self.anotar({"message_id": _mid(2), "to_folder": "Archive", "lote_id": montado["lote_id"]})
+        recibo = self.s.ejecutar(montado)
+        self.s.registrar(montado, 2, "ARCHIVE")
+        self.s.cerrar(recibo)
+        m = self.s.medir()
+        self.assertEqual((m["movidos_sin_registro"], m["sesiones"]), ([], {SID: "valido"}))
+        self.assertEqual(m["movidos_antes_de_registrar"], [_mid(2)])
+
+    def mover_a_mano(self, mid, origen, destino):
+        """Un SCRIPT 3 del plugin, con el id que el correo tiene ahora."""
+        ident, = [m["id"] for m in self.s.buzon()["buzones"][origen] if m["mid"] == mid]
+        self.s.ejecutar(self.s.plugin("triage_helpers.py", "montar-mover", datos={
+            "cuenta": "iCloud", "mail_account_id": CUENTA, "origen": origen, "destino_review": destino,
+            "mids_review": [mid], "instancias_mail": {mid: ident}}))
+
+    def test_deshacer_no_es_mover_sin_registrar_pero_volver_a_mover_si(self):
+        self.mover_a_mano(_mid(1), "Archive", "INBOX")  # deshacer se registra después, con cerrar-deshacer
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [])
+        self.mover_a_mano(_mid(1), "INBOX", "Archive")
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [_mid(1)])
+
+    def test_registrar_un_destino_no_vale_para_otro(self):
+        self.mover_a_mano(_mid(1), "Archive", "Conservar")
+        m = self.s.medir()
+        self.assertEqual((m["movidos_sin_registro"], m["sesiones"]), ([], {SID: "valido"}))
+        self.assertEqual(m["movidos_antes_de_registrar"], [_mid(1)])
+
+    def test_un_registro_previo_sin_lote_cuenta(self):
+        """El orden fue bueno; que falte el lote lo dice `verificar-sesion`."""
+        self.anotar({"session_id": SID, "message_id": _mid(2), "to_folder": "Archive"})
+        self.s.ejecutar(self.s.montar(archive=[2]))
+        self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [])
+
     def test_sin_movimientos_no_hay_duda_sobre_el_orden(self):
         buzon = self.s.buzon()
         buzon.pop("movidos_antes_de_registrar", None)
