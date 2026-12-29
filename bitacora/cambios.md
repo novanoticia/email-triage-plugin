@@ -91,6 +91,29 @@ tests de los arneses y A, con estos cambios:
     `macos.yml` en un fichero aparte de `tests.yml`, y los arreglos en los
     tres scripts de los arneses.
 
+## 29 de diciembre, 09:07 — revisión de los PR 244, 245 y 246
+
+19. **El mantenedor fusiona él los PR 246 (CI) y 245 (arneses).**
+20. **El PR 244 (saneado) necesita una corrección antes; sigue siendo la
+    3.28.23.** Dos regresiones frente a `main`: los formularios web con una
+    frase de introducción y De/Fecha/Asunto o De/Para/Asunto se cortaban como
+    `cita_sin_marcar`, y los reenvíos con comentario de 30 caracteres o más
+    (Thunderbird en español y francés, Outlook en español sin guiones bajos)
+    se cortaban. Lo que pide, tal cual, está en `encargos/D-correccion.md`:
+    un reenvío no se corta nunca; una cabecera De/... sin marcas solo corta
+    con fecha, destinatario y asunto, o con dos si hay guiones bajos antes o
+    líneas con «>» después; mirar si el asunto distingue el reenvío de
+    Outlook; tests nuevos que fallen con el PR actual. Las demás decisiones
+    del PR las acepta como están. Se repite la revisión.
+21. **El PR 8 tiene que incorporar esta corrección.**
+22. **B se mide sobre `main` con el 244 ya fusionado.** En la 3.28.22, 12 de
+    los 240 correos nuevos quedan sin cuerpo (dato del mantenedor; por
+    reproducir en B).
+23. **En B, las respuestas que faltan o llegan cortadas se cuentan aparte.**
+    `importar` las suma como `ids_inesperados`, igual que un id ajeno.
+24. **Descripción del PR 246 actualizada:** macOS ya se ha ejecutado, con la
+    suite en verde y 14 de 14 AppleScript compilados.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
