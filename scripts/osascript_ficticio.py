@@ -40,7 +40,7 @@ def literal(patron, script):
 
 def leer_script(argv):
     if argv and argv[0] == "-e":
-        return "\n".join(argv[1::2]).encode("utf-8", "replace").decode("utf-8"), []
+        return "\n".join(argv[1::2]).encode("utf-8", "replace").decode("utf-8"), ["sin_argumentos"]
     try:
         if not argv or argv[0] == "-":
             return sys.stdin.read(), argv[1:] or ["sin_argumentos"]

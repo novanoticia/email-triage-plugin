@@ -398,6 +398,11 @@ class TestSiempreAnotado(_Base):
         self.osascript("-e", "propio \udcff fin")  # así llega a sys.argv un byte suelto
         self.assertEqual(self.buzon()["llamadas"], [{"tipo": "ajeno", "script": "propio ? fin"}])
 
+    def test_el_lector_con_e_y_sin_argumentos(self):
+        with open(str(lm._SCRIPT), encoding="utf-8") as fh:
+            self.assertEqual(self.osascript("-e", fh.read())[:2], (1, ""))
+        self.assertEqual(self.tipos(), ["lector:sin_argumentos:fallo"])
+
     def test_consulta_a_enviados_sin_asunto_que_buscar(self):
         self.osascript("-e", "-- Consulta a Enviados (PASO 1.C) generada por\n-- triage_helpers.py")
         self.assertEqual(len(self.tipos()), 1)
