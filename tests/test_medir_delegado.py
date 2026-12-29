@@ -400,6 +400,18 @@ class TestImportar(_Base):
                 self.assertEqual([x["id"] for x in datos["pasadas"][0]], ["3"])
                 self.assertEqual(self.contados(salida), {motivo: 2})
 
+    def test_una_fila_sin_id_no_arrastra_a_las_demas(self):
+        """Da igual dónde esté: se avisa de ella y las otras se evalúan."""
+        self.exportar("--ids", "1-2")
+        f = self.filas()
+        for mala, error in (({}, "KeyError"), (None, "TypeError"), ("texto", "TypeError"), ([], "TypeError")):
+            for orden in ([f["1"], f["2"], mala], [f["1"], mala, f["2"]], [mala, f["1"], f["2"]]):
+                with self.subTest(mala=mala, puesto=orden.index(mala)):
+                    ruta = self.responder(orden)
+                    salida, datos = self.importar()
+                    self.assertEqual([x["id"] for x in datos["pasadas"][0]], ["1", "2"])
+                    self.assertEqual(salida.count("respuesta ilegible: %s (%s)" % (ruta, error)), 1)
+
     def test_un_correo_sin_respuesta_queda_contado(self):
         self.exportar("--ids", "1-3")
         self.responder([self.filas()["1"]])

@@ -110,7 +110,11 @@ def leer_pasada(carpeta):
                 raise TypeError(type(ultima))
             resto = [p for p in sobre.pares if p is not listas[0]]
             for fila in (f for _, lista in listas for f in lista):
-                ident = str(fila["id"])
+                try:
+                    ident = str(fila["id"])
+                except (KeyError, TypeError) as exc:
+                    print("respuesta ilegible: %s (%s)" % (ruta, type(exc).__name__))
+                    continue
                 filas[ident].append(fila)
                 if resto:
                     de_mas[ident] = resto
