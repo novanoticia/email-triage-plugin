@@ -153,12 +153,17 @@ class TestDiscutidosYSinDecidir(unittest.TestCase):
         self.assertLessEqual(set(cv.DISCUTIDOS), ids)
         self.assertLessEqual(set(cv.SIN_DECIDIR), ids)
         self.assertFalse(set(cv.DISCUTIDOS) & set(cv.SIN_DECIDIR))
+        self.assertLessEqual(set(cv.CUADERNILLO), ids)
+        self.assertFalse(set(cv.CUADERNILLO) & set(cv.SIN_DECIDIR))
+
+    def test_el_cuadernillo_tiene_como_mucho_24(self):
+        self.assertLessEqual(len(cv.CUADERNILLO), 24)
 
     def test_ids_firmes_los_deja_fuera(self):
         firmes = cv.ids_firmes()
-        self.assertEqual(sorted(set(firmes) | set(cv.DISCUTIDOS) | set(cv.SIN_DECIDIR)),
-                         list(range(1, TOTAL + 1)))
-        self.assertEqual(len(firmes), TOTAL - len(cv.DISCUTIDOS) - len(cv.SIN_DECIDIR))
+        fuera = set(cv.DISCUTIDOS) | set(cv.SIN_DECIDIR) | set(cv.CUADERNILLO)
+        self.assertEqual(sorted(set(firmes) | fuera), list(range(1, TOTAL + 1)))
+        self.assertFalse(set(firmes) & fuera)
 
     def test_ids_firmes_separa_reserva_y_desarrollo(self):
         reserva, desarrollo = cv.ids_firmes(reserva=True), cv.ids_firmes(reserva=False)
