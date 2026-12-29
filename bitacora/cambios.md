@@ -48,6 +48,15 @@ tests de los arneses y A, con estos cambios:
     S0, `encargos/C1.md`): no depende de D y el mantenedor pidió no esperar
     con los paquetes que no son B, E ni G.
 
+## 29-12-2026, 06:56 — decisión de la dirección, pendiente de que el mantenedor la vea
+
+12. **Anotadores de A: Grok 4.7 sustituye a Claude Opus 5.5 en los lotes que
+    este no entregue.** Cinco de sus seis lotes de anotación fallaron al
+    minuto con «Response blocked by safety filter». Es una salvaguarda del
+    modelo: no se reintenta ni se cambia el contenido para esquivarla. Grok
+    4.7 no es autor ni se va a examinar con el banco. Si también se niega,
+    GLM 5.3; no más alternativas. Claude Opus 5.5 sigue como autor.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
