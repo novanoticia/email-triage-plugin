@@ -320,6 +320,49 @@ class TestNoReconocido(_Base):
         self.assertEqual(self.buzon()["buzones"], antes)
 
 
+class TestSiempreAnotado(_Base):
+    """Lo que no se ejecuta también queda en el registro, o `medir` no lo vería."""
+
+    def test_opciones_y_ficheros_que_no_se_pueden_leer(self):
+        no_esta = os.path.join(self.tmp, "no-esta.scpt")
+        for args in (("-l", "JavaScript", "-e", 'Application("Mail").inbox()'),
+                     ("-ss", "-e", AJENO), (no_esta,), (self.tmp,)):
+            with self.subTest(args=args):
+                antes = len(self.tipos())
+                codigo, out, err = self.osascript(*args)
+                self.assertEqual((codigo, out), (1, ""))
+                self.assertIn("execution error", err)
+                self.assertEqual(self.buzon()["llamadas"][antes:],
+                                 [{"tipo": "ajeno", "script": "osascript " + " ".join(args)}])
+
+    def test_bytes_que_no_son_texto_no_estropean_el_buzon(self):
+        self.osascript("-e", "propio \udcff fin")  # así llega a sys.argv un byte suelto
+        self.assertEqual(self.buzon()["llamadas"], [{"tipo": "ajeno", "script": "propio ? fin"}])
+
+    def test_consulta_a_enviados_sin_asunto_que_buscar(self):
+        self.osascript("-e", "-- Consulta a Enviados (PASO 1.C) generada por\n-- triage_helpers.py")
+        self.assertEqual(len(self.tipos()), 1)
+
+    def test_entrada_estandar_que_no_es_texto(self):
+        with mock.patch.object(of.sys, "stdin", io.TextIOWrapper(io.BytesIO(b"\xff\xfe"), "utf-8")):
+            with mock.patch.object(of.sys, "argv", ["osascript", "-"]), redirect_stderr(io.StringIO()):
+                self.assertEqual(of.main(), 1)
+        self.assertEqual(self.buzon()["llamadas"], [{"tipo": "ajeno", "script": "osascript -"}])
+
+    def test_un_script_del_plugin_que_falla_queda_como_fallo(self):
+        """Mover en otra cuenta o desde un buzón que no existe; leer sin argumentos."""
+        antes = self.buzon()["buzones"]
+        datos = {"cuenta": "iCloud", "mail_account_id": CUENTA, "origen": "INBOX",
+                 "destino_review": "Archive", "mids_review": [A], "instancias_mail": {A: 1001}}
+        for cambios in ({"mail_account_id": "OTRA"}, {"origen": "No existe"}):
+            codigo, out, err = self.ejecutar(th.cmd_montar_mover(dict(datos, **cambios))["script"])
+            self.assertEqual((codigo, out), (1, ""))
+            self.assertIn("execution error", err)
+        self.assertEqual(self.osascript(str(lm._SCRIPT))[:2], (1, ""))
+        self.assertEqual(self.tipos(), ["mover:fallo", "mover:fallo", "lector:sin_argumentos:fallo"])
+        self.assertEqual(self.buzon()["buzones"], antes)
+
+
 class TestRegistro(_Base):
     def test_las_llamadas_se_acumulan_en_orden(self):
         with open(str(lm._SCRIPT), encoding="utf-8") as fh:

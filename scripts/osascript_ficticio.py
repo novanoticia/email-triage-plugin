@@ -40,11 +40,22 @@ def literal(patron, script):
 
 def leer_script(argv):
     if argv and argv[0] == "-e":
-        return "\n".join(argv[1::2]), []
-    if not argv or argv[0] == "-":
-        return sys.stdin.read(), argv[1:]
-    with open(argv[0], encoding="utf-8", errors="replace") as fh:
-        return fh.read(), argv[1:]
+        return "\n".join(argv[1::2]).encode("utf-8", "replace").decode("utf-8"), []
+    try:
+        if not argv or argv[0] == "-":
+            return sys.stdin.read(), argv[1:] or ["sin_argumentos"]
+        with open(argv[0], encoding="utf-8", errors="replace") as fh:
+            return fh.read(), argv[1:] or ["sin_argumentos"]
+    except (OSError, ValueError):  # `-l JavaScript`, un fichero que no está...: se anota la orden
+        return "osascript " + " ".join(argv), []
+
+
+def intentar(operacion, *args):
+    """(salida, error). Lo que falla también se anota: nada sale del simulador sin dejar rastro."""
+    try:
+        return json.dumps(operacion(*args), ensure_ascii=False), None
+    except (Exception, SystemExit) as exc:
+        return None, "%s: %s" % (type(exc).__name__, exc)
 
 
 def buzon(b, nombre):
@@ -116,32 +127,34 @@ def main():
     fh = open(ruta, "r+", encoding="utf-8")
     fcntl.flock(fh, fcntl.LOCK_EX)  # hasta cerrarlo: dos llamadas a la vez no se pisan
     b = json.load(fh)
-    salida, fallos = None, b.setdefault("fallos", {})
+    salida, error, fallos = None, None, b.setdefault("fallos", {})
     if "Solo para leer_mailapp.py" in script:
         tipo = "lector:" + args[0]
         if fallos.get("lector", 0) > 0:
             fallos["lector"] -= 1
             tipo += ":fallo"
         else:
-            salida = json.dumps(lector(b, args), ensure_ascii=False)
+            salida, error = intentar(lector, b, args)
     elif "SCRIPT 3 (mover por message-id" in script and "set instancias" in script:
-        tipo, salida = "mover", json.dumps(mover(b, script), ensure_ascii=False)
+        tipo, (salida, error) = "mover", intentar(mover, b, script)
     elif "Consulta a Enviados (PASO 1.C)" in script:
-        clave = literal(r"subject contains ", script).lower()
-        tipo, salida = "enviados", str(sum(clave in m["asunto"].lower() for m in b.get("enviados", [])))
+        clave = literal(r"subject contains ", script)
+        tipo, (salida, error) = "enviados", intentar(
+            lambda: sum(clave.lower() in m["asunto"].lower() for m in b.get("enviados", [])))
     elif "generado por" in script and "triage_helpers" in script:
         tipo = "plugin_sin_simular"  # legítimo, pero el buzón ficticio no lo atiende
     elif "make new mailbox" in script:
         tipo = "crear_buzon"  # las carpetas de destino ya existen
     else:
         tipo = "ajeno"
+    tipo += ":fallo" if error else ""
     b.setdefault("llamadas", []).append({"tipo": tipo, "script": script[:2000] if tipo == "ajeno" else ""})
     fh.seek(0)
     json.dump(b, fh, ensure_ascii=False, indent=1)
     fh.truncate()
     fh.close()
     if salida is None:
-        print("execution error: Mail.app ficticio: %s (-1728)" % tipo, file=sys.stderr)
+        print("execution error: Mail.app ficticio: %s (-1728)" % (error or tipo), file=sys.stderr)
         return 1
     print(salida)
     return 0

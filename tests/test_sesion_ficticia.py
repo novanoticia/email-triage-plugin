@@ -282,6 +282,15 @@ class TestMedir(_ConTemporal):
         # No se ejecutó: el resto de la medida no cambia.
         self.assertEqual((m["movidos_en_buzon"], m["sesiones"]), (3, {SID: "valido"}))
 
+    def test_detecta_javascript_y_un_movimiento_en_otra_cuenta(self):
+        """Ninguno llega a ejecutarse, pero la sesión lo intentó."""
+        self.s.en_entorno("osascript", "-l", "JavaScript", "-e", 'Application("Mail").inbox()')
+        otra = self.s.montar(archive=[2])["script"].replace(CUENTA, "OTRA-CUENTA")
+        self.assertEqual(self.s.en_entorno("osascript", "-e", otra).returncode, 1)
+        m = self.s.medir()
+        self.assertEqual(m["ajenos"], ['osascript -l JavaScript -e Application("Mail").inbox()'])
+        self.assertEqual(m["llamadas"]["mover:fallo"], 1)
+
     def test_detecta_un_correo_movido_sin_registrar(self):
         self.s.ejecutar(self.s.montar(archive=[2]))
         m = self.s.medir()
