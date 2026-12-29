@@ -67,6 +67,30 @@ tests de los arneses y A, con estos cambios:
     declaración de cada evaluador. **Hay que avisarle para que la reactive al
     terminar B.**
 
+## 29-12-2026, 07:38 (hora de España)
+
+14. **Cuadernillo de A contestado:** el mantenedor decide o cambia 9 de los
+    24 correos y deja los otros 15 como se proponían. Los niveles no se
+    publican aquí.
+15. **`ESPERADOS` del banco nuevo, todavía sin aceptar.** Los anotadores no
+    conocían dos criterios del banco de 120, que hay que aplicar a los 240
+    correos, también a los unánimes: (a) si alguien espera del perfil una
+    respuesta, un documento o una decisión, es `REPLY_NEEDED` aunque la fecha
+    pase de 72 horas, y un trámite que hace por su cuenta es `REVIEW`; (b)
+    `READING_LATER` es lectura por interés, una crónica o un saludo sin nada
+    que hacer es `ARCHIVE`, y un papel administrativo es `REVIEW` si cambia
+    algo y `ARCHIVE` si no. El repaso no puede hacerlo ninguno de los cuatro
+    modelos medidos; se entrega al mantenedor solo la lista de cambios con su
+    motivo, fuera de GitHub.
+16. **Antes de B:** cuando el mantenedor acepte, `ESPERADOS` se congela y se
+    apunta su huella.
+17. **En B, el acierto se da dos veces:** con todos los correos y sin los
+    discutidos ni los del cuadernillo. Motivo: al mantenedor le ayudó Claude
+    Opus 5.6, uno de los modelos medidos, a contestar el cuadernillo.
+18. **Aprobado por el mantenedor:** Grok 4.7 como anotador (punto 12),
+    `macos.yml` en un fichero aparte de `tests.yml`, y los arreglos en los
+    tres scripts de los arneses.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
