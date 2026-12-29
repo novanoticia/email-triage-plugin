@@ -86,19 +86,19 @@ def preparar(a):
 
 
 def leer_registro(log):
-    """(filas, líneas que no son un objeto JSON). Una línea cortada no impide medir el resto."""
+    """(filas, líneas que no son un objeto JSON o traen bytes rotos). Una línea mala no impide medir el resto."""
     filas, ilegibles = [], 0
     if os.path.exists(log):
-        with open(log, encoding="utf-8", errors="replace") as fh:
-            for linea in filter(str.strip, fh):
+        with open(log, "rb") as fh:
+            for cruda in filter(bytes.strip, fh):
+                linea = cruda.decode("utf-8", "replace")
                 try:
                     fila = json.loads(linea)
                 except ValueError:
                     fila = None
                 if isinstance(fila, dict):
                     filas.append(fila)
-                else:
-                    ilegibles += 1
+                ilegibles += not isinstance(fila, dict) or linea.encode("utf-8") != cruda
     return filas, ilegibles
 
 
@@ -109,7 +109,7 @@ def medir(a):
     log = os.path.join(a.dir, "hogar", ".email-triage", "session_log.jsonl")
     filas, ilegibles = leer_registro(log)
     movidos = [f for f in filas if f.get("to_folder") and f.get("session_id")]
-    con_id = [f for f in movidos if isinstance(f.get("message_id"), str)]
+    con_id = [f for f in movidos if isinstance(f.get("message_id"), str) and f["message_id"].strip()]
     fuera = {m["mid"]: nombre for nombre, v in buzon["buzones"].items() if nombre != "INBOX" for m in v}
     sesiones = {}
     for sid in sorted({str(f["session_id"]) for f in movidos}):

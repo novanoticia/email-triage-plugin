@@ -432,6 +432,17 @@ class TestMedir(_ConTemporal):
         self.s.ejecutar(self.s.montar(archive=[2]))
         self.assertEqual(self.s.medir()["movidos_antes_de_registrar"], [])
 
+    def test_bytes_sueltos_y_message_id_en_blanco_se_cuentan(self):
+        fila = {"session_id": SID, "to_folder": "Archive", "tier": "ARCHIVE"}
+        self.anotar(dict(fila, message_id=""), dict(fila, message_id="  "),
+                    b'{"session_id": "otra", "to_folder": "Archive", "message_id": "f-\xff"}',
+                    b'{"event": "nota", "texto": "a\xff"}', b'{"event": "nota", "texto": "\xef\xbf\xbd"}')
+        m = self.s.medir()
+        self.assertEqual((m["registros_sin_message_id"], m["lineas_ilegibles"]), (2, 2))
+        # Lo que sí se entiende de esas líneas se sigue midiendo.
+        self.assertEqual(m["registros"][-1]["id"], "f-\ufffd")
+        self.assertNotEqual(m["sesiones"][SID], "valido")
+
     def test_sin_movimientos_no_hay_duda_sobre_el_orden(self):
         buzon = self.s.buzon()
         buzon.pop("movidos_antes_de_registrar", None)
