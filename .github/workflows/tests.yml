@@ -5,12 +5,21 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   unittest:
-    runs-on: ubuntu-latest
+    # 3.9 es el mínimo que declara el plugin. setup-python no lo ofrece para
+    # Ubuntu 26.04, a la que pasa `ubuntu-latest`, así que solo esa pata va en
+    # 24.04. El sistema no entra en la matriz porque cambiaría el nombre de los
+    # checks, y `unittest (3.12)` y `unittest (3.13)` son obligatorios en main.
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
+      # Sin esto, un fallo en 3.9 cancelaría 3.12 y 3.13.
+      fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.9", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
 

@@ -1,0 +1,40 @@
+name: macos
+
+# El plugin declara macOS y el resto del CI corre en Linux. Este trabajo pasa la
+# misma suite en macOS y compila los AppleScript, que solo se pueden compilar ahí.
+#
+# Va en un fichero propio, y no en tests.yml, porque tests/test_i18n_paquete.py
+# fija la lista exacta de trabajos de aquel. El check se llama «macos» y no es
+# obligatorio para fusionar: eso lo decide el mantenedor en los ajustes de `main`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # 3.13 y no 3.9: las imágenes de macOS con ARM ya no traen Python anterior
+      # a 3.11. El mínimo declarado (3.9) lo prueba la matriz de tests.yml.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Dependencias (PyYAML)
+        run: pip install --quiet -r requirements.txt
+
+      - name: Suite completa en macOS
+        run: python3 -m unittest discover -s tests -t . -v
+
+      # Compila sin ejecutar. `!cancelled()`: si la suite falla, este paso corre
+      # igual, porque son dos hallazgos distintos y uno no debe tapar al otro.
+      - name: Los AppleScript compilan (osacompile, sin ejecutarlos)
+        if: ${{ !cancelled() }}
+        run: python3 scripts/compilar_applescript.py
