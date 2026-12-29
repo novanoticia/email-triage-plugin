@@ -86,13 +86,28 @@ def exportar(a, cfg):
     print("%d correos en %d encargos" % (len(filas), len(partes)))
 
 
+class _Objeto(dict):
+    """Conserva las claves repetidas al volver a escribirse: así las ve el freno del plugin."""
+
+    def __init__(self, pares):
+        super().__init__(pares)
+        self.pares = pares
+
+    def items(self):
+        return self.pares
+
+
 def leer_pasada(carpeta):
-    filas = {}
+    filas = collections.defaultdict(list)
     for ruta in sorted(glob.glob(os.path.join(carpeta, "*.json"))):
         try:
             with open(ruta, encoding="utf-8") as fh:
-                for fila in json.load(fh)["evaluaciones"]:
-                    filas[str(fila["id"])] = fila
+                sobre = json.load(fh, object_pairs_hook=_Objeto)
+                for fila in sobre["evaluaciones"]:
+                    ident = str(fila["id"])
+                    if len(sobre.pares) > len(sobre):  # clave repetida fuera: no vale ninguna fila
+                        fila = _Objeto(fila.pares * 2)
+                    filas[ident].append(fila)
         except (ValueError, KeyError, TypeError) as exc:
             print("respuesta ilegible: %s (%s)" % (ruta, type(exc).__name__))
     return filas
@@ -111,12 +126,14 @@ def importar(a, cfg):
 
         def transporte(body, key, timeout, filas=filas):
             ident = re.search(r'"id": "(\d+)"', body["messages"][1]["content"]).group(1)
-            texto = json.dumps({"evaluaciones": [filas[ident]] if ident in filas else []}, ensure_ascii=False)
+            texto = json.dumps({"evaluaciones": filas.get(ident, [])}, ensure_ascii=False)
             return {"model": "pcc", "usage": {"prompt_tokens": 1, "completion_tokens": 1},
                     "choices": [{"finish_reason": "stop", "message": {"content": texto}}]}
 
         salidas = [ev.evaluar(copy.deepcopy(lote), cfg, capa, transporte) for lote in lotes]
         motivos.update(f["motivo"] for s in salidas for f in s["resultados"])
+        for ident in set(filas) - {e["id"] for lote in lotes for e in lote["emails"]}:
+            motivos.update(["ids_inesperados"] * len(filas[ident]))  # nadie preguntó por ellos
         pasadas.append(salidas)
     n = simular_scoring.guardar(a.guardar, a.modelo, pasadas, banco.ESPERADOS, banco=meta["banco"])
     print("pasadas: %d | veredictos aceptados: %d | motivos: %s" % (len(pasadas), n, dict(motivos)))

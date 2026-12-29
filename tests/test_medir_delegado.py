@@ -5,6 +5,7 @@ inventados de los bancos. Fijan lo que promete el script: que quien evalúa no
 puede ver los tiers esperados ni de dónde sale el encargo, y que una respuesta
 que no pasa los frenos se descarta con su motivo, sin arreglarla.
 """
+import ast
 import copy
 import io
 import json
@@ -338,6 +339,41 @@ class TestImportar(_Base):
                 self.assertIn("'%s': 1" % motivo, salida)
                 self.assertEqual([f["id"] for f in datos["pasadas"][0]], ["1"])
                 self.assertEqual(_leer(ruta), antes)
+
+    def test_clave_repetida_id_repetido_e_id_ajeno(self):
+        """`json.load` se queda con la última clave y un dict con la última
+        fila: el rechazo tiene que ser el mismo que para un evaluador externo."""
+        self.exportar("--ids", "1-3")
+        f = self.filas()
+        texto = json.dumps({"evaluaciones": list(f.values())}, ensure_ascii=False)
+        corte = texto.index('"id": "2"')
+        otra = dict(self.fila(self.encargos()["lote-01.md"][0], variante=9), id="2", eco=f["2"]["eco"])
+        lista = json.dumps([f["1"], f["2"], f["3"]], ensure_ascii=False)
+        casos = {
+            "clave de la fila": ([texto[:corte] + texto[corte:].replace(
+                '"dudas": []', '"dudas": ["No lo sé."], "dudas": []', 1)],
+                {"json_clave_duplicada": 1}, ["1", "3"]),
+            "clave de un criterio": ([texto[:corte] + texto[corte:].replace(
+                '"evidencia": ', '"evidencia": "", "evidencia": ', 1)],
+                {"json_clave_duplicada": 1}, ["1", "3"]),
+            "clave del sobre": (['{"evaluaciones": [], "evaluaciones": %s}' % lista],
+                                {"json_clave_duplicada": 3}, []),
+            "id repetido en el fichero": ([[f["1"], f["2"], f["3"], otra]],
+                                          {"ids_inesperados": 1}, ["1", "3"]),
+            "id repetido en otro fichero": ([f.values(), [otra]], {"ids_inesperados": 1}, ["1", "3"]),
+            "id ajeno": ([list(f.values()) + [dict(f["1"], id="99")]],
+                         {"ids_inesperados": 1}, ["1", "2", "3"]),
+        }
+        for nombre, (ficheros, motivos, aceptados) in casos.items():
+            with self.subTest(caso=nombre):
+                for n in (1, 2):
+                    self.responder(ficheros[n - 1] if n <= len(ficheros) else [],
+                                   nombre="lote-%02d.json" % n)
+                salida, datos = self.importar()
+                self.assertEqual([x["id"] for x in datos["pasadas"][0]], aceptados)
+                contados = ast.literal_eval(salida.split("motivos: ")[1])
+                self.assertEqual({k: v for k, v in contados.items() if k not in
+                                  ("propuesta_validada", "reevaluar_tier_o_umbral")}, motivos)
 
     def test_un_correo_sin_respuesta_queda_contado(self):
         self.exportar("--ids", "1-3")
