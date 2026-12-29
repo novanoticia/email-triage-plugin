@@ -278,6 +278,16 @@ class TestMover(_Base):
         self.assertIn("Cuenta no disponible", err)
         self.assertEqual(self.buzon()["buzones"], antes)
 
+    def test_el_nombre_de_la_cuenta_no_vale_donde_se_pide_su_id(self):
+        """El script busca `accounts whose id is …`: con el nombre, Mail.app no encuentra ninguna."""
+        antes = self.buzon()["buzones"]
+        script = self.montar(mail_account_id="iCloud")["script"]
+        self.assertIn("accounts whose id is", script)
+        codigo, out, err = self.ejecutar(script)
+        self.assertEqual((codigo, out, self.tipos()), (1, "", ["mover:fallo"]))
+        self.assertIn("Cuenta no disponible", err)
+        self.assertEqual(self.buzon()["buzones"], antes)
+
 
 class TestEnviados(_Base):
     def test_cuenta_las_respuestas_por_asunto(self):
