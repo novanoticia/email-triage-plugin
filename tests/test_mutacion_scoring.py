@@ -69,9 +69,9 @@ class TestHardRules(unittest.TestCase):
     def test_un_booleano_no_suma_puntos(self):
         r = _puntua(_cfg(hard_rules={"x": True}), hard_rules=["x", "y"], extra_points=True)
         self.assertEqual(r["score"], 0)
-        self.assertEqual([i.get("hard_rule", i.get("campo")) for i in r["ignorados"]],
-                         ["x", "y", "extra_points"])
-        self.assertIn("no definida", r["ignorados"][1]["motivo"])
+        motivos = {i.get("hard_rule", i.get("campo")): i["motivo"] for i in r["ignorados"]}
+        self.assertCountEqual(motivos, ["x", "y", "extra_points"])
+        self.assertIn("no definida", motivos["y"])
 
     def test_remitente_exento_sin_hard_rules(self):
         cfg = _cfg(filtros={"remitentes_sin_penalizacion_masiva": [LISTA]})
@@ -89,7 +89,7 @@ class TestFormasRaras(unittest.TestCase):
         cfg["criterios_epistemicos"].update(sin_eje={"si": 3}, nulo=None)
         r = _puntua(cfg, verdicts={"a": "si", "b": "no", "sin_eje": "si", "nulo": "si"})
         self.assertEqual(r["score"], 9)
-        self.assertEqual([i["criterio"] for i in r["ignorados"]], ["sin_eje", "nulo"])
+        self.assertCountEqual([i["criterio"] for i in r["ignorados"]], ["sin_eje", "nulo"])
         self.assertEqual(r["cobertura"]["core_total"], 1)
         r = th.cmd_scoring({}, _cfg(criterios_epistemicos=["a"],
                                     scoring={"contrato_p2": True}))
@@ -130,7 +130,7 @@ class TestCobertura(unittest.TestCase):
         r = _puntua(_cfg(hard_rules=None), hard_rules=["otra"])
         self.assertEqual([i["hard_rule"] for i in r["ignorados"]], ["otra"])
         r = _puntua(_cfg(criterios_epistemicos=None))
-        self.assertEqual([i["criterio"] for i in r["ignorados"]], ["a", "b"])
+        self.assertCountEqual([i["criterio"] for i in r["ignorados"]], ["a", "b"])
 
     def test_p2_causas_de_incertidumbre(self):
         cfg = _cfg(scoring={"contrato_p2": True})

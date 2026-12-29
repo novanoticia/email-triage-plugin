@@ -6,8 +6,8 @@ tmp/. Correos inventados, tempfiles y sin red.
 """
 import os
 import tempfile
-import time
 import unittest
+from datetime import datetime, timezone
 from unittest import mock
 
 from tests import DIR_SCRIPTS  # noqa: F401  (pone scripts/ en sys.path)
@@ -24,8 +24,10 @@ class TestFirmaTrasGuiones(unittest.TestCase):
     def _es_firma(self, *lineas):
         r = th.cmd_sanitizar("\n".join((CUERPO, "--") + lineas))
         cortada = "firma" in r["cortes"]["tipos"]
-        # Lo que no es firma se conserva entero.
-        self.assertEqual(lineas[-1] not in r["texto"], cortada, r)
+        # O se va la firma entera, o no se pierde ni una línea.
+        self.assertEqual(r["texto"], CUERPO if cortada else
+                         "\n".join((CUERPO, "--") + lineas))
+        self.assertEqual(r["cortes"]["caracteres"] > 0, cortada)
         return cortada
 
     def test_como_mucho_diez_lineas(self):
@@ -90,6 +92,16 @@ class TestCitas(unittest.TestCase):
 
     def _corta(self, *lineas):
         self.assertEqual(th.cmd_sanitizar("\n".join((CUERPO,) + lineas))["texto"], CUERPO)
+
+    def test_una_frase_partida_que_acaba_en_escribio_es_texto_propio(self):
+        self._conserva("El 3 de mayo cierra el plazo", "y el director escribió:",
+                       "No hay prórroga")
+
+    def test_un_correo_que_solo_es_cita_no_se_vacia(self):
+        texto = "-----Mensaje original-----\n    > Falta el informe firmado"
+        r = th.cmd_sanitizar(texto)
+        self.assertEqual(r["texto"].split(), texto.split())
+        self.assertEqual(r["cortes"]["caracteres"], 0)
 
     def test_una_raya_sin_de_debajo_no_corta_lo_propio(self):
         self._conserva("______", "Asunto: presupuesto", "Fecha: 3 may 2026")
@@ -181,19 +193,24 @@ class TestLimpiarTmp(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.tmp = os.path.join(d.name, "tmp")
         os.mkdir(self.tmp, 0o700)
-        p = mock.patch.dict(os.environ, {th.ENV_BASE_ESTADO: d.name})
-        p.start()
-        self.addCleanup(p.stop)
+        # Reloj parado: el resultado no depende de lo que tarde el test.
+        self.ahora = datetime(2026, 11, 22, 10, 15, tzinfo=timezone.utc)
+        reloj = mock.Mock(wraps=datetime)
+        reloj.now.return_value = self.ahora
+        for p in (mock.patch.dict(os.environ, {th.ENV_BASE_ESTADO: d.name}),
+                  mock.patch.object(th, "datetime", reloj)):
+            p.start()
+            self.addCleanup(p.stop)
 
     def _entrada(self, nombre, edad, carpeta=False):
         ruta = os.path.join(self.tmp, nombre)
         os.mkdir(ruta) if carpeta else open(ruta, "w").close()
-        os.utime(ruta, (time.time() - edad,) * 2)
+        os.utime(ruta, (self.ahora.timestamp() - edad,) * 2)
         return ruta
 
     def test_el_margen_se_mide_en_horas_exactas(self):
-        viejo = self._entrada("viejo", 1000 * 3600 + 300)
-        nuevo = self._entrada("nuevo", 1000 * 3600 - 300)
+        viejo = self._entrada("viejo", 1000 * 3600 + 1)
+        nuevo = self._entrada("nuevo", 1000 * 3600 - 1)
         r = th.cmd_limpiar_tmp(1000)
         self.assertEqual((r["borrados"], r["recientes"]), (1, 1))
         self.assertFalse(os.path.exists(viejo))

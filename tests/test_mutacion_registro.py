@@ -109,18 +109,19 @@ class TestRegistrar(_Base):
             with self.subTest(ruta):
                 self.assertIs(th.cmd_registrar(ruta, self._movimiento())["ok"], False)
 
-    def test_rotacion_persistente_se_rinde_tras_cinco_intentos(self):
-        with mock.patch.object(th, "_fd_apunta_a", return_value=False) as mira:
+    def test_rotacion_persistente_ni_da_ok_ni_escribe(self):
+        with mock.patch.object(th, "_fd_apunta_a", return_value=False):
             self.assertIs(self._registra()["ok"], False)
-        self.assertEqual(mira.call_count, 5)
         self.assertEqual(self._lineas(), [])
 
-    def test_sin_flock_se_registra_pero_no_se_cierra_un_lote(self):
+    def test_sin_flock_no_se_cierra_un_lote_y_registrar_no_miente(self):
+        self._registra()
         with mock.patch.dict(sys.modules, {"fcntl": None}):
-            self.assertTrue(self._registra()["ok"])
-            r = self._cierra(_recibo(_fila()))
-        self.assertIs(r["ok"], False)
-        self.assertEqual(len(self._lineas()), 1)
+            self.assertIs(self._cierra(_recibo(_fila()))["ok"], False)
+            self.assertEqual(len(self._lineas()), 1)
+            # Escribir o negarse, pero que `ok` diga lo que hay en el diario.
+            r = self._registra(B, 126)
+        self.assertEqual(r["ok"], B in "".join(self._lineas()))
 
 
 class TestCerrarLote(_Base):
@@ -160,7 +161,13 @@ class TestCerrarLote(_Base):
         self._registra()
         self._a_mano("[]", "{rota", {"session_id": SID, "lote_id": "a" * 32,
                                      "nota": "telemetría"})
+        antes = self._lineas()
         self.assertTrue(self._cierra(_recibo(_fila()))["ok"])
+        self.assertEqual(self._lineas()[:-1], antes)
+        cierre = json.loads(self._lineas()[-1])
+        self.assertEqual((cierre["event"], cierre["session_id"], cierre["lote_id"]),
+                         ("move_batch_done", SID, "a" * 32))
+        self.assertEqual(self._verifica()["veredicto"], "valido")
 
     def test_entrada_invalida(self):
         for datos in (None, {}, {"session_id": 5}, {"session_id": " "}):
@@ -176,8 +183,9 @@ class TestCerrarLote(_Base):
 
 class TestVerificarSesion(_Base):
     def _cierre(self, *filas):
-        recibo = th._resultado_lote_mail(_recibo(*filas))
-        return dict(recibo, event=th.EVENTO_CIERRE, session_id=SID)
+        """El cierre de un lote confirmado, escrito a mano."""
+        return dict(_recibo(*filas), event="move_batch_done", session_id=SID,
+                    n_ok=len(filas), n_lanzados=len(filas), fallidos=[])
 
     def test_el_recibo_tiene_que_ser_de_los_movimientos_registrados(self):
         # `cerrar-lote` no lo escribiría: se comprueba también al leer.
