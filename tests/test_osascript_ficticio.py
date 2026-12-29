@@ -11,7 +11,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 import unicodedata
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -29,6 +28,17 @@ import triage_helpers as th  # noqa: E402
 CUENTA = "CUENTA-FICTICIA-1"
 A, B, C = ("f-%d@example.invalid" % n for n in (1, 2, 3))
 AJENO = 'tell application "Mail" to move (messages of inbox) to mailbox "Archive"'
+# Ejecuta un script y avisa por la salida justo antes de cada bloqueo: así no hay que esperar a ojo.
+AVISA_AL_BLOQUEAR = """
+import fcntl, runpy, sys
+bloquear = fcntl.flock
+def flock(fh, modo):
+    print("bloqueo", int(modo), flush=True)
+    bloquear(fh, modo)
+fcntl.flock = flock
+del sys.argv[0]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
 
 
 def _cuerpo(n):
@@ -461,18 +471,19 @@ class TestRegistro(_Base):
         self.assertEqual(self.tipos(), ["lector:metadatos", "ajeno", "lector:indice"])
 
     def test_llamadas_simultaneas_no_se_pisan(self):
-        """Doce procesos con el buzón retenido hasta que todos han arrancado."""
+        """Doce procesos parados a la vez en el bloqueo: cada uno avisa al llegar."""
         with open(self.ruta, "r+", encoding="utf-8") as fh:
             fcntl.flock(fh, fcntl.LOCK_EX)
             procesos = [subprocess.Popen(
-                [sys.executable, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py"),
+                [sys.executable, "-c", AVISA_AL_BLOQUEAR, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py"),
                  "-e", "propio %d" % n], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 for n in range(12)]
-            time.sleep(0.5)
+            avisos = [p.stdout.readline() for p in procesos]
             # Nadie ha escrito mientras otro tenía el buzón.
             self.assertEqual(self.tipos(), [])
         for p in procesos:
             self.assertIn(b"ajeno", p.communicate(timeout=60)[1])
+        self.assertEqual(avisos, [b"bloqueo %d\n" % fcntl.LOCK_EX] * 12)
         self.assertEqual(sorted(x["script"] for x in self.buzon()["llamadas"]),
                          sorted("propio %d" % n for n in range(12)))
 

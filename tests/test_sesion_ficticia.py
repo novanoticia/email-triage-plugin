@@ -5,6 +5,7 @@ modelo: los tiers y los scores son sintéticos. Primero bien (sale `valido`) y
 luego estropeada de las dos formas que justifican el script: un AppleScript
 ajeno al plugin y un correo movido sin registrar. Sin red ni correo real.
 """
+import fcntl
 import io
 import json
 import os
@@ -21,6 +22,7 @@ if os.path.join(_RAIZ, "scripts") not in sys.path:
     sys.path.insert(0, os.path.join(_RAIZ, "scripts"))
 
 from tests import DIR_SCRIPTS  # noqa: E402  (pone la skill en sys.path)
+from tests.test_osascript_ficticio import AVISA_AL_BLOQUEAR  # noqa: E402
 import correos_ficticios as banco  # noqa: E402
 import sesion_ficticia as sf  # noqa: E402
 import triage_helpers as th  # noqa: E402
@@ -400,6 +402,21 @@ class TestMedir(_ConTemporal):
         with open(self.s.log, "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"session_id": SID, "to_folder": "Archive"}) + "\n")
         self.assertEqual(self.s.medir()["sesiones"], {SID: "incompleto"})
+
+    def test_no_lee_un_buzon_a_medio_guardar(self):
+        """El simulador lo reescribe en su sitio: a mitad, el JSON está cortado."""
+        ruta = os.path.join(self.s.dir, "buzon.json")
+        with open(ruta, "r+", encoding="utf-8") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            fh.truncate(100)
+            p = subprocess.Popen([sys.executable, "-c", AVISA_AL_BLOQUEAR,
+                                  os.path.join(_RAIZ, "scripts", "sesion_ficticia.py"), "medir", self.s.dir],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            aviso = p.stdout.readline()
+            fh.write(self.limpio[ruta])
+        out, err = p.communicate(timeout=60)
+        self.assertEqual((aviso, p.returncode), (b"bloqueo %d\n" % fcntl.LOCK_SH, 0), err)
+        self.assertEqual(json.loads(out.decode("utf-8")), self.s.medir())
 
     def test_medir_no_escribe(self):
         self.s.medir()

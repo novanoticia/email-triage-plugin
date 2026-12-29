@@ -15,6 +15,7 @@ Mail.app, scripts ajenos, correos movidos sin registrar y veredicto de
 """
 import argparse
 import collections
+import fcntl
 import json
 import os
 import shutil
@@ -102,7 +103,9 @@ def leer_registro(log):
 
 
 def medir(a):
-    buzon = json.loads(leer(os.path.join(a.dir, "buzon.json")))
+    with open(os.path.join(a.dir, "buzon.json"), encoding="utf-8") as fh:
+        fcntl.flock(fh, fcntl.LOCK_SH)  # si el simulador lo está guardando, espera a que acabe
+        buzon = json.load(fh)
     log = os.path.join(a.dir, "hogar", ".email-triage", "session_log.jsonl")
     filas, ilegibles = leer_registro(log)
     movidos = [f for f in filas if f.get("to_folder") and f.get("session_id")]
