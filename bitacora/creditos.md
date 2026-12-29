@@ -10,7 +10,16 @@ mantenedor. Nada de aquí es una estimación.
 | Antes de empezar | 5.518 de 105.000 | — | — | 99.482 |
 | Cierre de la fase 0 (29-12, 06:19) | 10.202 de 105.000 | 4.684 | 3.000 | 94.798 |
 | 29-12, 07:38 (A cerrado; primera parte de C cerrada; D, F y arneses en revisión) | 23.374 de 105.000 | 13.172 | ver nota | 81.626 |
+| 29-12, 10:33 (C, F y H cerrados; PR 244, 245 y 246 fusionados) | 31.250 de 105.000 | 7.876 | ver nota | 73.750 |
 
+- **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
+  segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
+  revisado, y la corrección del PR 244 pedida por el mantenedor, que llevó
+  siete rondas. El contador no separa por paquete: el reparto no se puede
+  medir. A las 10:33 va gastado el 29,8 % del bono.
+- **Lo que queda por repartir (73.750):** B 26.000, E 16.000, G 18.000 e
+  informe final 3.000 suman 63.000. Quedan 10.750 para el PR 8, el PR
+  pequeño de los arneses, el cierre de A y la reserva.
 - La fase 0 pasó su tope en 1.684 créditos.
 - **Tramo de 06:19 a 07:38: 13.172 créditos** para A entero, la primera
   parte de C, D y F con una vuelta de revisión cada uno, los tests y arreglos

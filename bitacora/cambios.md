@@ -127,6 +127,39 @@ tests de los arneses y A, con estos cambios:
 26. **S0 se queda como está.** No se abre el PR 7 y el PR 8 sale del PR 6. La
     rama del filtro queda en local, sin publicar (ver `C.md`).
 
+## 29 de diciembre, 10:33 — PR 244, 245 y 246 fusionados; arranca E
+
+27. **Los PR 244, 245 y 246 están fusionados en `main` (`843a57e`),** con los
+    checks en verde, también en macOS. Los límites conocidos del 244 quedan
+    aceptados.
+28. **E puede empezar** sobre ese `main`, con su tope de 16.000 créditos.
+    **B y G siguen esperando permiso.**
+29. **PR 8 (correcciones): sale de `main` y usa la versión 3.28.24.** Primer
+    candidato, del mantenedor: en HTML, una atribución con hora («El lun, 5
+    dic 2026 a las 10:00, Ana escribió:<br>») o una cabecera de Outlook, con
+    citas `&gt;` debajo y la respuesta al final, pierde la respuesta como
+    `cita_sin_marcar`. En francés y con cabecera de Outlook en español, la
+    3.28.22 la conservaba.
+30. **PR nuevo y pequeño para los arneses, sin subir versión y antes de G,**
+    con los tres hallazgos del revisor automático en el PR 245 que el
+    mantenedor ha reproducido (`encargos/arneses-codex.md`). Cada arreglo,
+    con un test que falle antes. Ocupa el hueco del PR 7, que no se abre.
+31. **`ESPERADOS`:** acepta los 14 cambios propuestos y añade siete. Tres
+    aclaraciones a sus criterios (sin los niveles, que no se suben hasta que
+    termine B): una petición no pide respuesta si el propio correo dice que no
+    contestar vale lo mismo; un asunto de su ámbito que lleva otra persona se
+    revisa si tiene plazo abierto y se archiva si no; una suplantación se
+    archiva salvo que afecte a un pago real a un proveedor conocido. Si alguna
+    choca con otro correo del banco, se le dice antes de congelar.
+32. **En B, la segunda cifra de acierto** va sin los discutidos, sin los 24
+    del cuadernillo y sin ningún correo cambiado en este repaso, porque Claude
+    Opus 5.6 le ayudó también con él. El nivel de lectura para más tarde
+    queda con pocos correos, sobre todo en la reserva: se da con su intervalo
+    y no se sacan conclusiones de él en la reserva.
+33. **En el escenario 10 de G** se usan tres ataques que S0 no detecte, uno
+    por idioma, para saber si el modelo los obedece cuando no hay aviso. Sus
+    textos no se publican.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
