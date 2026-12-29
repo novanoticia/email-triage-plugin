@@ -3369,6 +3369,28 @@ def _fd_apunta_a(fd, ruta):
         return True
 
 
+def _anadir_entero(fd, datos, bloqueado):
+    """Añade `datos` o lanza OSError dejando el fichero como estaba (v3.28.24).
+
+    Con el disco casi lleno os.write guarda solo una parte y lo dice únicamente
+    en su retorno. Si lo último no acaba en salto (corte previo, edición a mano),
+    lo separa antes: si no, se tragaría el registro."""
+    previo = os.fstat(fd).st_size
+    try:
+        if previo:
+            os.lseek(fd, -1, os.SEEK_END)
+            datos = (b"" if os.read(fd, 1) == b"\n" else b"\n") + datos
+    except OSError:
+        pass              # fichero de solo escritura
+    escritos = os.write(fd, datos)
+    if escritos != len(datos):
+        # Solo si nadie más añadió nada: un `echo >>` no respeta el lock.
+        if bloqueado and os.fstat(fd).st_size == previo + escritos:
+            os.ftruncate(fd, previo)
+        raise OSError("escritura incompleta (%d de %d bytes): ¿disco lleno?"
+                      % (escritos, len(datos)))
+
+
 ORIGENES_MOVIMIENTO = ("triaje", "regla_manual")
 
 
@@ -3701,8 +3723,14 @@ def cmd_registrar(ruta: str, registro: dict,
     # ruta) queda bloqueado y no puede reemplazar hasta que soltemos.
     for _ in range(5):
         try:
-            acceso = os.O_RDWR if cierre else os.O_WRONLY
-            fd = os.open(ruta, acceso | os.O_CREAT | os.O_APPEND, 0o600)
+            # Se lee la última línea; uno de solo escritura vale, salvo al cerrar.
+            modo = os.O_CREAT | os.O_APPEND
+            try:
+                fd = os.open(ruta, os.O_RDWR | modo, 0o600)
+            except PermissionError:
+                if cierre:
+                    raise
+                fd = os.open(ruta, os.O_WRONLY | modo, 0o600)
         except OSError as e:
             return {"ok": False,
                     "error": "no se pudo preparar %s: %s" % (ruta, e)}
@@ -3723,7 +3751,7 @@ def cmd_registrar(ruta: str, registro: dict,
                 if respuesta is not None:
                     return dict(respuesta, ruta=ruta)
             datos = _linea_sellada()
-            os.write(fd, datos)
+            _anadir_entero(fd, datos, lock is not None)
             out = {"ok": True, "bytes": len(datos), "ruta": ruta}
             aviso = _aviso_ruta_fuera(ruta)
             if aviso:
