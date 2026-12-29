@@ -123,7 +123,8 @@ def lector(b, a):
 
 
 def mover(b, script):
-    if literal(r"set identificadorCuenta to ", script) not in b["cuenta"].values():
+    campo = re.search(r"set cuentas to \(accounts whose (id|name) is identificadorCuenta\)", script).group(1)
+    if literal(r"set identificadorCuenta to ", script) != b["cuenta"][campo]:
         raise SystemExit("Cuenta no disponible o ambigua")
     nombre_origen = literal(r"set srcBox to mailbox ", script)
     origen, forzados = buzon(b, nombre_origen), b.get("fallos", {}).get("mover", {})
