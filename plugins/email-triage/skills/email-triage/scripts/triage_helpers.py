@@ -4959,20 +4959,46 @@ _IBAN_LARGO = {
     "UA": 29, "VA": 22, "VG": 24, "XK": 20, "YE": 30,
 }
 _IBAN_INICIO = re.compile(r"(?<![A-Z0-9])([A-Z]{2})([0-9]{2})")
-# Tramo de dígitos con separadores sueltos (lineal: sin cuantificadores
-# anidados ambiguos). La tarjeta se busca dentro, por grupos: una caducidad o
-# una referencia pegadas no la ocultan (revisión Codex, PR #241).
-_TRAMO_DIGITOS = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9])*(?![0-9])")
+_SEP_BANCARIO = "[ .\u00b7\u2010-\u2015\u2212-]{1,3}"   # espacio, punto, guion, rayas, « - »
+# Desde cada grupo de cifras, el tramo más largo que puede ser una tarjeta: con
+# espacios o guiones sueltos, 13 a 19 dígitos en cualquier grupo; con otro
+# separador (v3.28.24), siempre el mismo y solo la agrupación impresa de cada red
+# (baymard.com/checkout-usability/credit-card-patterns). Una referencia
+# «2026.123456.1234» también cumple Luhn una de cada diez veces.
+_TARJETA = re.compile(r"""(?<![0-9])(?=(
+    (?: [2-6](?:[ -]?[0-9]){12,18}
+      | (?=[0-9]{4,6}(%s)[0-9]) (?:
+            (?=[46]|5[0-8]|35|2[2-6]|27[0-2]) [0-9]{4}(?:\2[0-9]{4}){3}(?:\2[0-9]{3}(?![0-9]))?
+          | (?=6|5[06-8]) [0-9]{4}\2[0-9]{4}\2[0-9]{5}
+          | (?=6|5[06-8]|3[47]) [0-9]{4}\2[0-9]{6}\2[0-9]{5}
+          | (?=30[0-59]|3[689]) [0-9]{4}\2[0-9]{6}\2[0-9]{4}
+          | 62[0-9]{4}\2[0-9]{13} )
+    )(?![0-9])))""" % _SEP_BANCARIO, re.VERBOSE)
+# Tablas de un carácter a uno como mucho: NFKC haría de U+FDFA dieciocho y tardaba segundos.
+# Ignorables que no son Cf; los cinco últimos se ven como un hueco.
+_SIN_INVISIBLES = dict.fromkeys(
+    [0x34f, 0x17b4, 0x17b5, *range(0x180b, 0x1810), *range(0xfe00, 0xfe10), 0xfffc,
+     *range(0xe0100, 0xe01f0), 0x115f, 0x1160, 0x2800, 0x3164, 0xffa0])
+_HUECO_ESPACIO = {**_SIN_INVISIBLES, **dict.fromkeys(list(_SIN_INVISIBLES)[-5:], " ")}
+_BANCARIO = {**_HUECO_ESPACIO, **{c + 0xfee0: c for c in range(0x21, 0x7f)}}   # ancho completo
 
 
 def normalizar_privacidad(texto):
     """Sin tildes, sin mayúsculas, sin invisibles (Cf) y con los espacios
     reducidos a uno. El asunto saneado conserva los Cf: «Lu\\u200bcía» no
     coincidía con «Lucía» (revisión de seguridad, PR #241)."""
-    t = unicodedata.normalize("NFKD", texto)
-    t = "".join(ch for ch in t if not unicodedata.combining(ch)
-                and unicodedata.category(ch) != "Cf").casefold()
+    t = texto.translate({ord(c): "".join(
+        x for x in unicodedata.normalize("NFKD", c) if not unicodedata.combining(x)
+        and unicodedata.category(x) != "Cf").casefold() for c in set(texto)})
     return " ".join(unicodedata.normalize("NFKC", t).split())
+
+
+def _lecturas_privacidad(texto):
+    """Normaliza el texto tal cual, sin lo que no se ve y con los huecos como
+    espacio. Se suman: quitarlos sin más pegaría dos palabras y soltaría un
+    correo que ya se retenía («Ana\\u2800García» con el término «Ana»)."""
+    return set(map(normalizar_privacidad, {
+        texto, texto.translate(_SIN_INVISIBLES), texto.translate(_HUECO_ESPACIO)}))
 
 
 def privacidad_externos(data):
@@ -5020,62 +5046,50 @@ def _hay_iban(texto):
     t = texto.upper()
     for m in _IBAN_INICIO.finditer(t):
         largo = _IBAN_LARGO.get(m.group(1))
-        if largo is None:
-            continue
-        resto, i = [], m.end()
-        while len(resto) < largo - 4 and i < len(t):
-            ch = t[i]
-            if ch.isascii() and ch.isalnum():
-                resto.append(ch)
-            elif not (ch in " -" and i + 1 < len(t) and t[i + 1].isascii()
-                      and t[i + 1].isalnum()):
-                break
-            i += 1
-        if len(resto) != largo - 4 or (i < len(t) and t[i].isascii() and t[i].isalnum()):
-            continue
-        if _mod97(m.group(1) + m.group(2) + "".join(resto)):
+        m = largo and re.compile(r"[A-Z0-9]{4}(?:(?:%s)?[A-Z0-9]){%d}(?![A-Z0-9])" % (
+            _SEP_BANCARIO, largo - 4)).match(t, m.start())
+        if m and _mod97(re.sub("[^A-Z0-9]", "", m.group())):
             return True
     return False
 
 
-def _luhn(digitos):
-    total = 0
-    for i, ch in enumerate(reversed(digitos)):
-        n = int(ch) * (2 if i % 2 else 1)
-        total += n - 9 if n > 9 else n
-    return total % 10 == 0
+def _luhn(tramo):
+    """True si cumple Luhn al acabar algún grupo con 13 dígitos o más. De una
+    pasada: `suma` cuenta el último dígito tal cual y `otra`, doblado."""
+    n = suma = otra = 0
+    for ch, sigue in zip(tramo, tramo[1:] + " "):
+        if ch.isdigit():
+            d = int(ch)
+            n, suma, otra = n + 1, otra + d, suma + d * 2 - 9 * (d > 4)
+            if n >= 13 and suma % 10 == 0 and not sigue.isdigit():
+                return True
+    return False
 
 
 def _hay_tarjeta(texto):
-    """Prueba cada ventana de grupos consecutivos del tramo con 13 a 19 dígitos
-    que empiece por 2-6. Sin separadores, el tramo es un solo grupo."""
-    for m in _TRAMO_DIGITOS.finditer(texto):
-        grupos = re.split(r"[ -]", m.group(0))
-        for i in range(len(grupos)):
-            digitos = ""
-            for g in grupos[i:]:
-                digitos += g
-                if len(digitos) > 19:
-                    break
-                if len(digitos) >= 13 and digitos[0] in "23456" and _luhn(digitos):
-                    return True
-    return False
+    return any(map(_luhn, {m.group(1) for m in _TARJETA.finditer(texto)}))
 
 
 def contiene_dato_privado(textos, terminos, bancarios):
     """True si algún texto contiene un término (palabra completa) o, con
     `bancarios`, un IBAN o una tarjeta válidos. `terminos` ya normalizados."""
+    terminos = {x for t in terminos for x in _lecturas_privacidad(t) if len(x) >= _PRIV_LARGO[0]}
     for texto in textos:
-        # Saltos de línea, tabuladores y espacios duros pasan a un espacio, y
-        # los invisibles (Cf) se quitan: un número partido entre líneas o con
-        # un U+200B entre grupos no se escapa (revisiones del PR #241).
-        plano = " ".join("".join(ch for ch in texto
-                                 if unicodedata.category(ch) != "Cf").split())
-        if bancarios and (_hay_iban(plano) or _hay_tarjeta(plano)):
-            return True
-        n = normalizar_privacidad(texto)
-        if any(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", n) for t in terminos):
-            return True
+        if bancarios:
+            # Saltos de línea, tabuladores y espacios duros pasan a un espacio, y
+            # los invisibles (Cf) se quitan: un número partido entre líneas o con
+            # un U+200B entre grupos no se escapa (revisiones del PR #241).
+            plano = " ".join("".join(ch for ch in texto
+                                     if unicodedata.category(ch) != "Cf").split())
+            # La lectura traducida se suma: sola, pegaría «４» al número que sigue.
+            t = "\n".join({plano, " ".join(plano.translate(_BANCARIO).split())})
+            if _hay_iban(t) or _hay_tarjeta(t):
+                return True
+        for n in _lecturas_privacidad(texto) if terminos else ():
+            # Palabra completa; con el término delante, `re` lo busca de una pasada.
+            if any(t in n and re.search(r"%s(?!\w)(?<!\w%s)" % ((re.escape(t),) * 2), n)
+                   for t in terminos):
+                return True
     return False
 
 
