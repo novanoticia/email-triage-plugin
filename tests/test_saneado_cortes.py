@@ -510,6 +510,37 @@ class TestFormulariosYReenvios(unittest.TestCase):
                            + fin + "<blockquote>" + VIEJO.strip() + "</blockquote></div>")
                 self.assertEqual((r["texto"], list(r["cortes"]["tipos"])), (PROPIO, ["cita_sin_marcar"]))
 
+    def test_respuesta_debajo_de_una_cita_marcada_en_html(self):
+        """Con `&gt;` y `<br>` la cita parecía sin marcar y se perdía la respuesta
+        de debajo (mantenedor, 3.28.24)."""
+        marcas = {
+            "es": ("El lun, 5 dic 2026 a las 10:00, Ana escribió:", "El 5 de diciembre Ana escribió:",
+                   "De: Ana\nEnviado el: lunes\nPara: Eva\nAsunto: Sala"),
+            "en": ("On Mon, Dec 5, 2026 at 10:00 AM Ana wrote:", "On December 5, Ana wrote:",
+                   "From: Ana <ana@example.invalid>\nSent: Monday\nTo: Eva\nSubject: Room"),
+            "fr": ("Le lun. 5 déc. 2026 à 10:00, Ana a écrit :", "Le 5 décembre, Ana a écrit :",
+                   "De : Ana\nEnvoyé : lundi\nÀ : Eva\nObjet : Salle"),
+            "de": ("Am Mo., 5. Dez. 2026 um 10:00 schrieb Ana:", "Am 5. Dezember schrieb Ana:",
+                   "Von: Ana\nGesendet: Montag\nAn: Eva\nBetreff: Raum"),
+            "it": ("Il giorno lun 5 dic 2026 alle ore 10:00 Ana ha scritto:", "Il 5 dicembre Ana ha scritto:",
+                   "Da: Ana\nInviato: lunedì\nA: Eva\nOggetto: Sala"),
+        }
+        for idioma, (hora, sin_hora, cabecera) in marcas.items():
+            for marca in (hora, sin_hora, cabecera, "________________\n" + cabecera, "-----Original Message-----\n" + cabecera):
+                for hueco in ("", "<br>\n", "<br>\n" * 5, "<blockquote>", "<blockquote\ntype='cite'>"):
+                    with self.subTest(idioma=idioma, marca=marca, hueco=hueco):
+                        cita = html.escape(marca).replace("\n", "<br>\n") + "<br>\n" + hueco + "&gt; Plazo ANTIGUO<br>\n"
+                        r = sanear("<div>" + PROPIO + "<br>\n" + cita + self.CONTENIDO + "</div>")
+                        self.assertIn(PROPIO, r["texto"])
+                        self.assertIn(self.CONTENIDO, r["texto"])
+                        self.assertNotIn("ANTIGUO", r["texto"])
+                        self.assertEqual(list(r["cortes"]["tipos"]), ["cita_marcada"])
+                        self.assertEqual(sanear(r["texto"], 2000)["texto"], r["texto"])
+                        # Lo que venga después sin marcar se sigue cortando.
+                        r = sanear("<div>" + PROPIO + "<br>\n" + cita + self.CONTENIDO + "<br>\n" + hora + "<br>\n" + VIEJO + "</div>")
+                        self.assertIn(self.CONTENIDO, r["texto"])
+                        self.assertNotIn("caducó", r["texto"])
+
     def test_marcas_de_reenvio_tapadas_o_en_medio_de_la_linea(self):
         """Gmail manda la marca y la cabecera en una sola línea de HTML; otras veces la
         tapan una etiqueta, una entidad o un carácter invisible."""
