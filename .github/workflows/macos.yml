@@ -21,8 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # 3.13 y no 3.9: las imágenes de macOS con ARM ya no traen Python anterior
-      # a 3.11. El mínimo declarado (3.9) lo prueba la matriz de tests.yml.
+      # Una sola versión, la más nueva de la matriz de tests.yml: aquí se prueba el
+      # sistema. El mínimo declarado (3.9) solo se prueba en Linux.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

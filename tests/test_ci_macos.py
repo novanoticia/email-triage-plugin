@@ -6,7 +6,6 @@ los valores de la matriz: un `name:` propio o una clave de matriz de más los
 cambiaría, y `main` se quedaría esperando un check que ya no llega.
 """
 import os
-import re
 import unittest
 
 import yaml
@@ -34,6 +33,21 @@ def nombres_de_checks(workflow):
     return nombres
 
 
+def permisos(workflow):
+    """Permisos efectivos de cada trabajo: los suyos o, si no declara, los de la raíz."""
+    return {ident: trabajo.get("permissions", workflow.get("permissions"))
+            for ident, trabajo in workflow["jobs"].items()}
+
+
+def pasos(trabajo):
+    """Los pasos enteros, sin el nombre: un `if`, `env` o `shell` de más también cuenta."""
+    return [{k: v for k, v in p.items() if k != "name"} for p in trabajo["steps"]]
+
+
+SUITE = {"run": "python3 -m unittest discover -s tests -t . -v"}
+LECTURA = {"contents": "read"}
+
+
 class TestMatrizDePython(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -48,10 +62,16 @@ class TestMatrizDePython(unittest.TestCase):
     def test_sin_permisos_propios_un_trabajo_solo_puede_leer(self):
         # CodeQL, actions/missing-workflow-permissions: sin bloque en la raíz, los
         # trabajos que no declaran permisos heredan los del repositorio.
-        self.assertEqual(self.wf.get("permissions"), {"contents": "read"})
-        for ident, trabajo in self.wf["jobs"].items():
-            self.assertEqual(trabajo.get("permissions", {"contents": "read"}),
-                             {"contents": "read"}, ident)
+        self.assertEqual(self.wf.get("permissions"), LECTURA)
+        self.assertEqual(permisos(self.wf), {ident: LECTURA for ident in self.wf["jobs"]})
+
+    def test_cada_pata_usa_su_python_y_pasa_la_suite(self):
+        self.assertEqual(set(self.job), {"runs-on", "strategy", "steps"})
+        todos = pasos(self.job)
+        self.assertEqual([p for p in todos if "setup-python" in p.get("uses", "")],
+                         [{"uses": "actions/setup-python@v5",
+                           "with": {"python-version": "${{ matrix.python-version }}"}}])
+        self.assertIn(SUITE, todos)
 
     def test_un_fallo_en_39_no_cancela_los_checks_obligatorios(self):
         # Con fail-fast (el valor por defecto) un fallo en 3.9 cancelaría 3.12 y
@@ -68,38 +88,34 @@ class TestMatrizDePython(unittest.TestCase):
 class TestTrabajoDeMacos(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.texto = _leer("macos.yml")
-        cls.wf = yaml.safe_load(cls.texto)
+        cls.wf = yaml.safe_load(_leer("macos.yml"))
         cls.job = cls.wf["jobs"]["macos"]
-        cls.pasos = cls.job["steps"]
-
-    def _paso(self, trozo):
-        return next(p for p in self.pasos if trozo in p.get("run", ""))
 
     def test_es_un_check_nuevo_que_no_pisa_a_los_existentes(self):
         self.assertEqual(nombres_de_checks(self.wf), ["macos"])
 
     def test_corre_en_macos_con_permisos_de_lectura_y_un_tope_de_tiempo(self):
         self.assertTrue(self.job["runs-on"].startswith("macos-"))
-        self.assertEqual(self.wf.get("permissions"), {"contents": "read"})
+        self.assertEqual(permisos(self.wf), {"macos": LECTURA})
         self.assertLessEqual(self.job["timeout-minutes"], 30)
 
     def test_salta_con_los_mismos_eventos_que_la_suite_de_linux(self):
         # yaml 1.1 lee la clave `on` como True.
         self.assertEqual(self.wf[True], yaml.safe_load(_leer("tests.yml"))[True])
 
-    def test_pasa_la_suite_y_compila_los_applescript(self):
-        self._paso("python3 -m unittest discover -s tests -t .")
-        self._paso("python3 scripts/compilar_applescript.py")
-
-    def test_compila_aunque_la_suite_falle(self):
-        # Son dos hallazgos distintos: uno no debe tapar al otro.
-        self.assertIn("!cancelled()", self._paso("compilar_applescript.py")["if"])
-
-    def test_ningun_fallo_se_esconde_ni_se_ejecuta_un_applescript(self):
-        self.assertNotIn("continue-on-error", self.texto)
-        ordenes = "\n".join(p.get("run", "") for p in self.pasos)
-        self.assertIsNone(re.search(r"\bosascript\b|\|\|\s*true", ordenes))
+    def test_pasa_la_suite_y_compila_sin_esconder_ningun_fallo(self):
+        # Se compara entero: `--listar`, `|| true`, `continue-on-error` o un `if`
+        # dejarían el check en verde sin compilar nada.
+        self.assertEqual(set(self.job) - {"permissions"},
+                         {"runs-on", "timeout-minutes", "steps"})
+        self.assertEqual(pasos(self.job), [
+            {"uses": "actions/checkout@v4"},
+            {"uses": "actions/setup-python@v5", "with": {"python-version": "3.13"}},
+            {"run": "pip install --quiet -r requirements.txt"},
+            SUITE,
+            # Compila aunque la suite falle: son dos hallazgos distintos.
+            {"if": "${{ !cancelled() }}", "run": "python3 scripts/compilar_applescript.py"},
+        ])
 
 
 if __name__ == "__main__":
