@@ -76,7 +76,7 @@ def del_plugin(script):
     carpeta = next(filter(os.path.isdir, sitios), None)  # sesión preparada o repositorio
     if carpeta is None:
         return False
-    sys.path.insert(0, carpeta)
+    sys.path[:0] = [carpeta] * (carpeta not in sys.path)
     import triage_helpers as th
     base = {"cuenta": "a", "origen": "a", "destino_review": "a", "clave_hilo": "a", "fecha_corte": "a"}
     hechos = [th.cmd_montar_consulta_enviados(base), th.cmd_montar_leer_cuerpos(base),

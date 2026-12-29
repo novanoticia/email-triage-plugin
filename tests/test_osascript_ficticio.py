@@ -373,6 +373,13 @@ class TestScriptDelPlugin(_Base):
         self.ejecutar(script.replace('"sanitizar"', '"\n' + AJENO + '\n--"'))
         self.assertEqual(self.tipos(), ["ajeno"])
 
+    def test_reconocer_el_plugin_no_alarga_sys_path(self):
+        with mock.patch.object(sys, "path", list(sys.path)):
+            of.del_plugin("propio")
+            antes = list(sys.path)
+            of.del_plugin("propio")
+            self.assertEqual(sys.path, antes)
+
     def test_sin_el_plugin_a_mano_nada_pasa_por_suyo(self):
         with mock.patch.object(of, "__file__", os.path.join(self.tmp, "bin", "osascript")):
             self.ejecutar(th.cmd_montar_leer_cuerpos(self.LOTE)["script"])
