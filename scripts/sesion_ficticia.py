@@ -44,6 +44,7 @@ def escribir(ruta, texto, modo=0o600):
 
 
 def preparar(a):
+    ids = rangos(a.ids)  # antes de crear nada: puede rechazarlos
     d = os.path.abspath(a.dir)
     base = os.path.join(d, "hogar", ".email-triage")
     os.makedirs(os.path.join(base, "tmp"), mode=0o700)
@@ -70,7 +71,7 @@ def preparar(a):
         destino[resto[0] if resto else nodo] = yaml.safe_load(valor)
     escribir(os.path.join(base, "config.yaml"), yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
     entrada = []
-    for n, i in enumerate(rangos(a.ids), 1):
+    for n, i in enumerate(ids, 1):
         asunto, remitente, cuerpo = banco.CORREOS[i - 1]
         entrada.append({"id": 1000 + i, "mid": "f-%d@example.invalid" % i, "remitente": remitente, "asunto": asunto,
                         "fecha": "viernes, 18 de diciembre de 2026, 10:%02d:00" % (59 - n % 60),
