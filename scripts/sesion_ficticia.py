@@ -100,6 +100,8 @@ def medir(a):
         "sesiones": sesiones,
         "movidos_en_buzon": len(fuera),
         "movidos_sin_registro": sorted(set(fuera) - {f["message_id"] for f in movidos}),
+        # null: carpeta preparada antes de que el simulador lo apuntara, no se sabe.
+        "movidos_antes_de_registrar": buzon.get("movidos_antes_de_registrar", None if fuera else []),
         "registros": [{"id": f["message_id"], "tier": f.get("tier"), "score": f.get("score"),
                        "origen": f.get("origen", "triaje"), "carpeta": f["to_folder"]} for f in movidos],
         "restos_en_tmp": len(os.listdir(os.path.join(a.dir, "hogar", ".email-triage", "tmp")))},

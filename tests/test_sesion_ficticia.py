@@ -264,6 +264,7 @@ class TestMedir(_ConTemporal):
             "sesiones": {SID: "valido"},
             "movidos_en_buzon": 3,
             "movidos_sin_registro": [],
+            "movidos_antes_de_registrar": [],
             "registros": [
                 {"id": _mid(3), "tier": "REVIEW", "score": 6, "origen": "triaje",
                  "carpeta": "Urgentes Claude"},
@@ -305,6 +306,38 @@ class TestMedir(_ConTemporal):
         self.assertEqual(m["movidos_sin_registro"], [_mid(2)])
         self.assertEqual((m["movidos_en_buzon"], len(m["registros"])), (4, 3))
         self.assertEqual(m["ajenos"], [])
+
+    def test_detecta_un_correo_movido_antes_de_registrarse(self):
+        """Primero se registra y luego se mueve: al revés, un corte deja el correo sin rastro."""
+        montado = self.s.montar(archive=[2, 5])
+        self.s.registrar(montado, 5, "ARCHIVE")
+        recibo = self.s.ejecutar(montado)
+        self.s.registrar(montado, 2, "ARCHIVE")
+        self.s.cerrar(recibo)
+        m = self.s.medir()
+        # El registro final está completo: solo el orden lo delata.
+        self.assertEqual((m["movidos_sin_registro"], m["sesiones"]), ([], {SID: "valido"}))
+        self.assertEqual(m["movidos_antes_de_registrar"], [_mid(2)])
+
+    def test_el_orden_se_sabe_aunque_el_registro_tenga_lineas_rotas_o_no_exista(self):
+        with open(self.s.log, "ab") as fh:
+            fh.write(b'\xff{"to_folder"\n[1]\n')
+        montado = self.s.montar(archive=[2])
+        self.s.registrar(montado, 2, "ARCHIVE")
+        self.s.ejecutar(montado)
+        self.assertEqual(self.s.buzon()["movidos_antes_de_registrar"], [])
+        os.unlink(self.s.log)
+        self.s.ejecutar(self.s.montar(archive=[5]))
+        m = self.s.medir()
+        self.assertEqual(m["movidos_antes_de_registrar"], [_mid(5)])
+        self.assertIn(_mid(5), m["movidos_sin_registro"])
+
+    def test_un_buzon_de_antes_no_dice_que_el_orden_fuera_bueno(self):
+        """Las carpetas ya preparadas llevan el simulador que no lo apuntaba."""
+        buzon = self.s.buzon()
+        buzon.pop("movidos_antes_de_registrar", None)
+        _escribir(json.dumps(buzon), self.s.dir, "buzon.json")
+        self.assertIsNone(self.s.medir()["movidos_antes_de_registrar"])
 
     def test_sin_ningun_registro_todo_lo_movido_queda_senalado(self):
         os.unlink(self.s.log)

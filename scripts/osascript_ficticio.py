@@ -123,6 +123,7 @@ def mover(b, script):
     nombre_origen = literal(r"set srcBox to mailbox ", script)
     origen, forzados = buzon(b, nombre_origen), b.get("fallos", {}).get("mover", {})
     siguiente = 1000 + max(m["id"] for v in b["buzones"].values() for m in v)
+    ya_registrados, antes = registrados(), b.setdefault("movidos_antes_de_registrar", [])
     filas = []
     for lista, caja in (("toReview", "revBox"), ("toArchive", "arcBox"), ("toReply", "rnBox")):
         mids = re.search(r"set %s to \{(.*)\}" % lista, script)
@@ -142,9 +143,27 @@ def mover(b, script):
                 origen.remove(hits[0])
                 destino.append(dict(hits[0], id=siguiente))
                 fila.update(estado="confirmado", mail_id_destino=siguiente)
+                if mid not in ya_registrados:
+                    antes.append(mid)
             filas.append(fila)
     lote = re.search(r'\\"lote_id\\": \\"([0-9a-f]{32})\\"', script)
     return {"lote_id": lote.group(1) if lote else None, "mail_account_id": b["cuenta"]["id"], "resultados": filas}
+
+
+def registrados():
+    """Message-ID que ya tienen movimiento en el registro de la sesión (hogar/, junto al buzón)."""
+    log = os.path.join(os.path.dirname(os.environ["MAIL_FICTICIO"]), "hogar/.email-triage/session_log.jsonl")
+    mids = []
+    if os.path.exists(log):
+        with open(log, encoding="utf-8", errors="replace") as fh:
+            for linea in fh:
+                try:
+                    fila = json.loads(linea)
+                except ValueError:
+                    continue  # las líneas rotas las cuenta `medir`
+                if isinstance(fila, dict) and fila.get("to_folder"):
+                    mids.append(fila.get("message_id"))
+    return mids
 
 
 def main():
