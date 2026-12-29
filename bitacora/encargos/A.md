@@ -8,12 +8,12 @@ Lee primero `bitacora/encargos/reglas-comunes.md` (te doy la ruta) y
 `scripts/correos_ficticios.py` (formato, perfiles y significado de las letras
 de control P, D, B y F), sus tests y `scripts/medir_delegado.py`.
 
-## Lo primero, antes de leer nada más
+## Cómo lanzas subagentes
 
-Comprueba que puedes lanzar subagentes fijando su modelo y en un sandbox
-aislado, pasándoles ficheros adjuntos, y que te devuelven un fichero. Hazlo
-con una prueba mínima (un subagente, una línea). **Si no puedes, no sigas:**
-mándame un mensaje diciendo qué puedes y qué no.
+Tú no puedes lanzarlos: lo hace la dirección con el manifiesto que le
+prepares. Sigue `bitacora/encargos/lanzamientos.md` (misma carpeta que este
+encargo). Tu nombre de agente es `/root/director_banco_a`: las respuestas de
+tus subagentes te llegan a ti, no a la dirección.
 
 ## Para qué
 
