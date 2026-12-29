@@ -1,0 +1,25 @@
+# Piloto de coste, fase 0. Rama perplexity/arneses (445c71a), base main 59456ad (v3.28.22).
+# Orden (desde la raíz del repositorio):
+#   python scripts/medir_delegado.py importar bitacora/datos/0/piloto claude-fable-5.2 --guardar RUTA.json
+#   python scripts/simular_scoring.py RUTA.json --pasada 0
+
+pasadas: 1 | veredictos aceptados: 8 | motivos: {'reevaluar_tier_o_umbral': 6, 'propuesta_validada': 2, 'evaluador_con_dudas': 2}
+
+veredictos de claude-fable-5.2 (v3.28.22, banco 120), pasada 1 de 1
+filas: 8 | sin F: 7
+
+== config actual: 6 de 7 sin F
+   por tier esperado: REVIEW 3 de 3, READING_LATER 0 de 1, ARCHIVE 3 de 3
+   fallos: READING_LATER -> ARCHIVE 1
+
+== opción 2a: relevancia_longitudinal a calidad_epistemica: 6 de 7 sin F
+   por tier esperado: REVIEW 3 de 3, READING_LATER 0 de 1, ARCHIVE 3 de 3
+   fallos: READING_LATER -> ARCHIVE 1
+   cambian de score: 3; de tier: 0
+
+== opción 2b: relevancia_longitudinal y abre_opciones a calidad_epistemica: 6 de 7 sin F
+   por tier esperado: REVIEW 3 de 3, READING_LATER 0 de 1, ARCHIVE 3 de 3
+   fallos: READING_LATER -> ARCHIVE 1
+   cambian de score: 3; de tier: 0
+
+# veredictos regenerados: idénticos a veredictos-claude-fable-5.2.json
