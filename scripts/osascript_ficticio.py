@@ -27,6 +27,8 @@ import sys
 import unicodedata
 
 TEXTO = r'"((?:[^"\\\n\r]|\\.)*)"'  # literal de AppleScript
+LITERAL = r'"(?:[^"\\\n\r]|\\.)*"'  # lo mismo, sin capturar
+EN_JSON = r'(?:[^"\\\n\r]|\\\\(?:\\["\\]|[a-z]))*'  # un dato dentro del JSON de un recibo
 
 
 def nfc(s):
@@ -63,10 +65,20 @@ def intentar(operacion, *args):
         return None, "%s: %s" % (type(exc).__name__, exc)
 
 
-def molde(script):
-    """El script sin los datos que rellena el plugin (textos, números, listas); `do shell script`, entero."""
-    hueco = re.sub(TEXTO + r"|\b\d+\b", "_", script.strip())
-    return re.sub(r"\{_(, _)*\}", "{}", hueco), re.findall("do shell script " + TEXTO, script)
+def patron(montado):
+    """Expresión que reconoce ese script del plugin con otros datos. Los datos van marcados (ver `del_plugin`);
+    lo demás (aplicación, límites, textos, comentarios) tiene que ser idéntico."""
+    script = montado["script"].strip().replace(montado.get("lote_id", "zzlote"), "zzlote")
+    trozos = re.split(r"(\{?%s\}?|\{?\b\d+\b\}?)" % LITERAL, script)
+    for i, trozo in enumerate(trozos):
+        fijo = re.escape(trozo.strip("{}"))
+        dato = LITERAL if re.fullmatch('"zzdatoz+"', fijo) else fijo
+        for marca, valor in (("zzdatoz+", EN_JSON), ("zzprefijo", r"[A-Za-z0-9_]{1,32}"),
+                             ("zzlote", r"[0-9a-f]{32}"), (r"77700\d", r"[1-9]\d*")):
+            dato = re.sub(marca, lambda _: valor, dato)
+        lista = dato != fijo and trozo[0] == "{"  # de cualquier largo, también vacía
+        trozos[i] = r"\{(?:%s(?:, %s)*)?\}" % (dato, dato) if lista else dato if dato != fijo else re.escape(trozo)
+    return "".join(trozos)
 
 
 def del_plugin(script):
@@ -78,15 +90,22 @@ def del_plugin(script):
         return False
     sys.path[:0] = [carpeta] * (carpeta not in sys.path)
     import triage_helpers as th
-    base = {"cuenta": "a", "origen": "a", "destino_review": "a", "clave_hilo": "a", "fecha_corte": "a"}
+    # Datos marcados para `patron`; distintos entre sí donde el plugin no admite repetidos.
+    a, b, c = "zzdatoz", "zzdatozz", "zzdatozzz"
+    base = {"cuenta": a, "origen": a, "destino_review": a, "clave_hilo": a, "fecha_corte": a,
+            "mids": [a], "prefijo": "zzprefijo", "limite": 777001}
     hechos = [th.cmd_montar_consulta_enviados(base), th.cmd_montar_leer_cuerpos(base),
-              th.cmd_montar_leer_metadatos(base), th.cmd_montar_leer_metadatos(dict(base, ventana_horas=1))]
-    for archivo, responder in (("", ""), ("", "b"), ("b", ""), ("b", "b")):
-        lote = dict(base, destino_archive=archivo, destino_reply_needed=responder)
-        for cuenta in ({}, {"mail_account_id": "a"}, {"mail_account_id": "a", "instancias_mail": {}}):
+              th.cmd_montar_leer_metadatos(base), th.cmd_montar_leer_metadatos(dict(base, ventana_horas=777002))]
+    lote = dict(base, mids_review=[a], mids_archive=[b], mids_reply_needed=[c])
+    for archivo, responder in (("", ""), ("", b), (b, ""), (b, b)):
+        lote.update(destino_archive=archivo, destino_reply_needed=responder)
+        for cuenta in ({}, {"mail_account_id": a},
+                       {"mail_account_id": a, "instancias_mail": {a: 777001, b: 777002, c: 777003}}):
             hechos.append(th.cmd_montar_mover(dict(lote, **cuenta)))
     with open(os.path.join(carpeta, "leer_mailapp.applescript"), encoding="utf-8") as fh:
-        return molde(script) in [molde(fh.read())] + [molde(h["script"]) for h in hechos]
+        if script.strip() == fh.read().strip():  # el lector no lleva datos: los recibe como argumentos
+            return True
+    return any(re.fullmatch(patron(h), script.strip()) for h in hechos)
 
 
 def buzon(b, nombre):
