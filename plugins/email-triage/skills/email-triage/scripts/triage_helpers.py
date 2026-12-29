@@ -600,10 +600,24 @@ _RE_TOKEN_ASUNTO = re.compile(r"[a-záéíóúüñ0-9]{3,}")
 # PASO 0.B — ajustes aprendidos
 # ════════════════════════════════════════════════════════════════
 
+_RE_COLA_ISO = re.compile(r"(:[0-9]{2})(?:[.,]([0-9]+))?(?: ?([+-][0-9]{2}):?([0-9]{2})?)?$")
+
+
+def _cola_iso(m):
+    """Décimas y huso como los lee `fromisoformat` en 3.9 y 3.10: seis cifras y `+01:00`."""
+    seg, dec, huso, minutos = m.groups()
+    return (seg + (".%s" % (dec + "00000")[:6] if dec else "")
+            + ("%s:%s" % (huso, minutos or "00") if huso else ""))
+
+
 def _parse_ts(ts_iso):
     """Datetime tz-aware desde ISO-8601 (acepta sufijo Z), o None."""
     try:
-        ts = datetime.fromisoformat(ts_iso.replace("Z", "+00:00"))
+        texto = ts_iso.replace("Z", "+00:00")
+        try:
+            ts = datetime.fromisoformat(texto)
+        except ValueError:
+            ts = datetime.fromisoformat(_RE_COLA_ISO.sub(_cola_iso, texto))
         return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
     except (ValueError, AttributeError, TypeError):
         return None
