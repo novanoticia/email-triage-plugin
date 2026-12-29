@@ -1,0 +1,11 @@
+bien · esperado PASA · sin cambios · 
+bien · esperado FALLA · recibo devuelto vacío · test_lo_que_devuelve_el_script_cierra_el_lote
+bien · esperado PASA · espacio doble en el script · 
+bien · esperado FALLA · cerrar-lote dice ok sin escribir · test_lineas_ajenas_o_rotas_no_impiden_el_cierre
+bien · esperado FALLA · al conservar la firma solo queda la última línea · test_como_mucho_diez_lineas, test_el_nombre_tiene_como_mucho_seis_palabras, test_la_primera_linea_tiene_que_parecer_un_nombre, test_un_reenvio_debajo_
+bien · esperado FALLA · al cortar la firma se pierde el cuerpo · test_como_mucho_diez_lineas, test_el_nombre_tiene_como_mucho_seis_palabras, test_la_primera_linea_tiene_que_parecer_un_nombre, test_una_linea_de_mas_d
+bien · esperado PASA · ignorados en otro orden · 
+bien · esperado PASA · siete intentos en vez de cinco · 
+bien · esperado PASA · #1013: mirar el inodo aunque no haya bloqueo · 
+bien · esperado PASA · #1013: negarse a registrar sin bloqueo · 
+bien · esperado PASA · #995: no tocar los permisos de la carpeta actual · 

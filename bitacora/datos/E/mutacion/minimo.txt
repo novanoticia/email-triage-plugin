@@ -1,0 +1,37 @@
+_tras_blancos:920:19:limite:100 None
+_tras_blancos:920:19:limite:101 None
+_cabecera:929:19:limite:105 None
+_cabecera:929:19:limite:106 None
+_cabecera:932:11:eliminada:109 '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n    > cita\n---------- Mensaje reenviado ---------'
+   hoy: {'etiqueta': '[texto limpio]', 'texto': '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n > cita\n---------- Mensaje reenviado ---------', 'huella_extracto': 'cbb0a565ee7a708d', 'ancla_extracto': {'inicio': '-----mensaje original----- de: ana <ana@example.invalid> de:', 'fin': '> cita ---------- mensaje reenviado ---------'}, 'longitud_final': 133, 'cortes
+   mut: {'etiqueta': '[cuerpo corrupto]', 'texto': '', 'huella_extracto': 'e3b0c44298fc1c14', 'ancla_extracto': {'inicio': '', 'fin': ''}, 'longitud_final': 0, 'cortes': {'caracteres': 95, 'tipos': {'cita_marcada': 95}}}
+_cabecera:932:35:limite:118 '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n    > cita\n---------- Mensaje reenviado ---------'
+   hoy: {'etiqueta': '[texto limpio]', 'texto': '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n > cita\n---------- Mensaje reenviado ---------', 'huella_extracto': 'cbb0a565ee7a708d', 'ancla_extracto': {'inicio': '-----mensaje original----- de: ana <ana@example.invalid> de:', 'fin': '> cita ---------- mensaje reenviado ---------'}, 'longitud_final': 133, 'cortes
+   mut: {'etiqueta': '[cuerpo corrupto]', 'texto': '', 'huella_extracto': 'e3b0c44298fc1c14', 'ancla_extracto': {'inicio': '', 'fin': ''}, 'longitud_final': 0, 'cortes': {'caracteres': 95, 'tipos': {'cita_marcada': 95}}}
+_cabecera:932:41:limite:120 '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n    > cita\n---------- Mensaje reenviado ---------'
+   hoy: {'etiqueta': '[texto limpio]', 'texto': '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n > cita\n---------- Mensaje reenviado ---------', 'huella_extracto': 'cbb0a565ee7a708d', 'ancla_extracto': {'inicio': '-----mensaje original----- de: ana <ana@example.invalid> de:', 'fin': '> cita ---------- mensaje reenviado ---------'}, 'longitud_final': 133, 'cortes
+   mut: {'etiqueta': '[cuerpo corrupto]', 'texto': '', 'huella_extracto': 'e3b0c44298fc1c14', 'ancla_extracto': {'inicio': '', 'fin': ''}, 'longitud_final': 0, 'cortes': {'caracteres': 95, 'tipos': {'cita_marcada': 95}}}
+_cabecera:932:41:limite:121 '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n    > cita\n---------- Mensaje reenviado ---------'
+   hoy: {'etiqueta': '[texto limpio]', 'texto': '-----Mensaje original-----\nDe: Ana <ana@example.invalid>\nDe: Ana <ana@example.invalid>\n > cita\n---------- Mensaje reenviado ---------', 'huella_extracto': 'cbb0a565ee7a708d', 'ancla_extracto': {'inicio': '-----mensaje original----- de: ana <ana@example.invalid> de:', 'fin': '> cita ---------- mensaje reenviado ---------'}, 'longitud_final': 133, 'cortes
+   mut: {'etiqueta': '[cuerpo corrupto]', 'texto': '', 'huella_extracto': 'e3b0c44298fc1c14', 'ancla_extracto': {'inicio': '', 'fin': ''}, 'longitud_final': 0, 'cortes': {'caracteres': 95, 'tipos': {'cita_marcada': 95}}}
+_marcas:953:11:eliminada:131 None
+_marcas:951:22:limite:138 None
+_marcas:979:21:eliminada:155 None
+_marcas:957:52:eliminada:157 None
+_marcas:963:52:eliminada:173 'pago ok 3:15 reunión ok hola pago 3:15 3:15\n______\nAsunto: hola\nFecha: 3 may 2026'
+   hoy: {'texto': 'pago ok 3:15 reunión ok hola pago 3:15 3:15\n______\nAsunto: hola\nFecha: 3 may 2026', 'huella_extracto': '9d675804ee54b596', 'ancla_extracto': {'inicio': 'pago ok 3:15 reunión ok hola', 'fin': 'asunto: hola fecha: 3 may 2026'}, 'longitud_final': 81, 'cortes': {'caracteres': 0, 'tipos': {}}}
+   mut: {'texto': 'pago ok 3:15 reunión ok hola pago 3:15 3:15', 'huella_extracto': 'cdcf449a7a1dac82', 'ancla_extracto': {'inicio': 'pago ok 3:15 reunión ok hola', 'fin': 'reunión ok hola pago 3:15 3:15'}, 'longitud_final': 43, 'cortes': {'caracteres': 38, 'tipos': {'cita_sin_marcar': 38}}}
+_marcas:960:32:limite:186 'hola\n-----Mensaje original-----\n    > cita\nhola'
+   hoy: {'cortes': {'caracteres': 43, 'tipos': {'cita_marcada': 43}}}
+   mut: {'cortes': {'caracteres': 43, 'tipos': {'cita_sin_marcar': 43}}}
+_marcas:962:54:limite:206 None
+_marcas:970:36:eliminada:216 None
+_marcas:965:46:limite:222 'factura\n*De:* Ana_\nAsunto: hola\nPara: b@example.invalid\n--'
+   hoy: {'etiqueta': '[texto limpio]', 'texto': 'factura\n*De:* Ana_\nAsunto: hola\nPara: b@example.invalid\n--', 'huella_extracto': '7bdb1fd3cdeabec9', 'ancla_extracto': {'inicio': 'factura *de:* ana_ asunto: hola para:', 'fin': 'ana_ asunto: hola para: b@example.invalid --'}, 'longitud_final': 58, 'cortes': {'caracteres': 0, 'tipos': {}}}
+   mut: {'etiqueta': '[cuerpo no legible]', 'texto': '', 'huella_extracto': 'e3b0c44298fc1c14', 'ancla_extracto': {'inicio': '', 'fin': ''}, 'longitud_final': 0, 'cortes': {'caracteres': 51, 'tipos': {'cita_sin_marcar': 51}}}
+_marcas:960:79:limite:233 'hola\n-----Mensaje original-----\n    > cita\nhola'
+   hoy: {'cortes': {'caracteres': 43, 'tipos': {'cita_marcada': 43}}}
+   mut: {'cortes': {'caracteres': 43, 'tipos': {'cita_sin_marcar': 43}}}
+_s1:1000:29:eliminada:271 '-----Mensaje original-----\n    > cita'
+   hoy: {'etiqueta': '[texto limpio]', 'texto': '-----Mensaje original-----\n > cita', 'huella_extracto': '4e3e5cb450507da6', 'ancla_extracto': {'inicio': '-----mensaje original----- > cita', 'fin': '-----mensaje original----- > cita'}, 'longitud_final': 34, 'cortes': {'caracteres': 0, 'tipos': {}}}
+   mut: {'etiqueta': '[cuerpo no legible]', 'texto': '', 'huella_extracto': 'e3b0c44298fc1c14', 'ancla_extracto': {'inicio': '', 'fin': ''}, 'longitud_final': 0, 'cortes': {'caracteres': 27, 'tipos': {'cita_marcada': 27}}}

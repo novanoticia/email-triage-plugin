@@ -1,0 +1,12 @@
+Reconstruida al final con resultados.jsonl (columna «antes»): incluye la fase clase y los 14 repetidos a solas.
+función | mutantes | antes: muertos/superv./agotados (%) 
+cmd_sanitizar | 390 | 301/85/4 (78.2 %) 
+cmd_scoring | 408 | 336/72/0 (82.4 %) 
+cmd_montar_mover | 143 | 108/35/0 (75.5 %) 
+applescript_quote | 13 | 9/4/0 (69.2 %) 
+cmd_registrar | 176 | 133/43/0 (75.6 %) 
+cmd_cerrar_lote | 28 | 22/6/0 (78.6 %) 
+cmd_verificar_sesion | 122 | 85/37/0 (69.7 %) 
+cmd_cerrar_deshacer | 91 | 73/18/0 (80.2 %) 
+cmd_limpiar_tmp | 54 | 36/18/0 (66.7 %) 
+TOTAL | 1425 | 1103/318/4 (77.7 %) 

@@ -1,0 +1,306 @@
+cmd_limpiar_tmp:382:15:devuelve:9	{"ok": False, "error": str(error)}  =>  None
+cmd_limpiar_tmp:376:24:comparacion:19	horas <= 24 * 365  =>  horas < 24 * 365
+cmd_limpiar_tmp:386:45:limite:20	0  =>  (1)
+cmd_limpiar_tmp:386:45:limite:21	0  =>  (-1)
+cmd_limpiar_tmp:394:61:limite:22	3600  =>  (3601)
+cmd_limpiar_tmp:394:61:limite:23	3600  =>  (3599)
+cmd_limpiar_tmp:385:58:limite:26	0  =>  (1)
+cmd_limpiar_tmp:385:58:limite:27	0  =>  (-1)
+cmd_limpiar_tmp:376:33:limite:28	24  =>  (25)
+cmd_limpiar_tmp:376:33:limite:29	24  =>  (23)
+cmd_limpiar_tmp:376:38:limite:30	365  =>  (366)
+cmd_limpiar_tmp:376:38:limite:31	365  =>  (364)
+_limpiar_dir:409:15:devuelve:37	False  =>  True
+_limpiar_dir:446:11:comparacion:40	st.st_mtime > corte  =>  st.st_mtime >= corte
+_limpiar_dir:429:19:eliminada:42	os.fstat(fd).st_ino != st.st_ino  =>  (False and (os.fstat(fd).st_ino != st.st_ino))
+_limpiar_dir:438:15:eliminada:43	sub_vacia and st.st_mtime <= corte and not dry_run  =>  ((st.st_mtime <= corte) and (not dry_run))
+_limpiar_dir:438:15:eliminada:45	sub_vacia and st.st_mtime <= corte and not dry_run  =>  ((sub_vacia) and (st.st_mtime <= corte))
+_limpiar_dir:438:29:comparacion:52	st.st_mtime <= corte  =>  st.st_mtime < corte
+_remitente_en_filtro:525:7:eliminada:62	not addr and not dominio  =>  ((not dominio))
+_remitente_en_filtro:525:7:eliminada:63	not addr and not dominio  =>  ((not addr))
+_lectura_rompen_techo:562:11:eliminada:71	isinstance(h, dict) and h.get("regla") == "deadline_explicito_boost"  =>  ((h.get("regla") == "deadline_explicito_boost"))
+_sin_estilos:902:54:limite:84	1  =>  (2)
+_sin_estilos:902:54:limite:85	1  =>  (0)
+_cabecera:929:19:limite:106	9  =>  (8)
+_marcas:972:48:comparacion:182	len(entera) < 600  =>  len(entera) <= 600
+_marcas:975:22:eliminada:184	re.search(r"\d[:.h]\d\d|@" if pegado else r"\d", entera[:m.start(1)]) or not pegado and _cita_debajo(lineas, i  =>  ((re.search(r"\d[:.h]\d\d|@" if pegado else r"\d", entera[:m.start(1)])))
+_marcas:960:32:limite:187	1  =>  (0)
+_marcas:963:109:limite:191	0  =>  (1)
+_marcas:963:109:limite:192	0  =>  (-1)
+_marcas:972:62:limite:199	600  =>  (601)
+_marcas:972:62:limite:200	600  =>  (599)
+_marcas:976:25:eliminada:201	not pegado and _cita_debajo(lineas, i + 1)  =>  ((_cita_debajo(lineas, i + 1)))
+_marcas:976:25:eliminada:202	not pegado and _cita_debajo(lineas, i + 1)  =>  ((not pegado))
+_marcas:962:54:limite:205	0  =>  (1)
+_marcas:962:54:limite:206	0  =>  (-1)
+_marcas:968:40:limite:211	1  =>  (2)
+_marcas:970:36:eliminada:216	"@" in otra and linea[-1] not in ".:!?"  =>  ((linea[-1] not in ".:!?"))
+_marcas:976:25:negada:219	not pegado  =>  (bool(pegado))
+_marcas:965:46:limite:221	0  =>  (1)
+_marcas:965:46:limite:222	0  =>  (-1)
+_marcas:960:79:limite:233	1  =>  (2)
+_marcas:976:65:limite:235	1  =>  (2)
+_marcas:976:65:limite:236	1  =>  (0)
+_s1:1000:29:eliminada:271	citadas and atribuciones  =>  ((atribuciones))
+_es_firma:1019:7:eliminada:291	not lineas or len(lineas) > 10 or _marcas(lineas)  =>  ((not lineas) or (_marcas(lineas)))
+_es_firma:1019:7:eliminada:292	not lineas or len(lineas) > 10 or _marcas(lineas)  =>  ((not lineas) or (len(lineas) > 10))
+_es_firma:1022:7:eliminada:294	len(nombre) > 6 or re.search(r"[\d?!:]", lineas[0]) or not all( x[0].isupper() or not x[0].isalnum() or x in _  =>  ((re.search(r"[\d?!:]", lineas[0])) or (not all( x[0].isupper() or not x[0].isalnum() or x in _MINUSCULAS_NOMB
+_es_firma:1022:7:eliminada:295	len(nombre) > 6 or re.search(r"[\d?!:]", lineas[0]) or not all( x[0].isupper() or not x[0].isalnum() or x in _  =>  ((len(nombre) > 6) or (not all( x[0].isupper() or not x[0].isalnum() or x in _MINUSCULAS_NOMBRE for x in nombr
+_es_firma:1022:7:eliminada:296	len(nombre) > 6 or re.search(r"[\d?!:]", lineas[0]) or not all( x[0].isupper() or not x[0].isalnum() or x in _  =>  ((len(nombre) > 6) or (re.search(r"[\d?!:]", lineas[0])))
+_es_firma:1019:21:comparacion:301	len(lineas) > 10  =>  len(lineas) >= 10
+_es_firma:1022:7:comparacion:302	len(nombre) > 6  =>  len(nombre) >= 6
+_es_firma:1019:35:limite:304	10  =>  (11)
+_es_firma:1019:35:limite:305	10  =>  (9)
+_es_firma:1022:21:limite:306	6  =>  (7)
+_es_firma:1022:21:limite:307	6  =>  (5)
+_es_firma:1025:19:eliminada:312	"?" in x or len(x) > 120 or len(x.split()) > 2 and re.search(r"\w\w[.!…]$", x)  =>  ((len(x) > 120) or (len(x.split()) > 2 and re.search(r"\w\w[.!…]$", x)))
+_es_firma:1025:19:eliminada:313	"?" in x or len(x) > 120 or len(x.split()) > 2 and re.search(r"\w\w[.!…]$", x)  =>  (("?" in x) or (len(x.split()) > 2 and re.search(r"\w\w[.!…]$", x)))
+_es_firma:1023:12:eliminada:316	x[0].isupper() or not x[0].isalnum() or x in _MINUSCULAS_NOMBRE  =>  ((x[0].isupper()) or (x in _MINUSCULAS_NOMBRE))
+_es_firma:1025:31:comparacion:319	len(x) > 120  =>  len(x) >= 120
+_es_firma:1025:47:eliminada:320	len(x.split()) > 2 and re.search(r"\w\w[.!…]$", x)  =>  ((re.search(r"\w\w[.!…]$", x)))
+_es_firma:1023:30:negada:322	not x[0].isalnum()  =>  (bool(x[0].isalnum()))
+_es_firma:1025:40:limite:324	120  =>  (121)
+_es_firma:1025:40:limite:325	120  =>  (119)
+_es_firma:1025:47:comparacion:326	len(x.split()) > 2  =>  len(x.split()) >= 2
+_es_firma:1025:64:limite:327	2  =>  (3)
+_es_firma:1025:64:limite:328	2  =>  (1)
+_es_firma:1023:36:limite:332	0  =>  (-1)
+_s4:1035:54:eliminada:353	m.group(1) or ""  =>  ((""))
+_s4:1056:48:limite:356	0  =>  (-1)
+_s4:1034:49:limite:358	1  =>  (0)
+_s4:1055:70:limite:359	1  =>  (2)
+_s4:1057:31:limite:362	0  =>  (-1)
+_s4:1055:53:limite:366	0  =>  (-1)
+_subsecuencia:1203:12:limite:396	0  =>  (-1)
+ancla_extracto:1213:28:limite:409	6  =>  (7)
+ancla_extracto:1213:28:limite:410	6  =>  (5)
+eco_coincide:1260:11:eliminada:415	not (isinstance(a, str) and isinstance(e, str))  =>  (False and (not (isinstance(a, str) and isinstance(e, str))))
+eco_coincide:1276:11:eliminada:432	clave == "fin" and len(ta) >= 3 and len(te) >= 3 and te[-3:] == ta[-3:]  =>  ((len(ta) >= 3) and (len(te) >= 3) and (te[-3:] == ta[-3:]))
+eco_coincide:1276:11:eliminada:433	clave == "fin" and len(ta) >= 3 and len(te) >= 3 and te[-3:] == ta[-3:]  =>  ((clave == "fin") and (len(te) >= 3) and (te[-3:] == ta[-3:]))
+eco_coincide:1276:11:eliminada:434	clave == "fin" and len(ta) >= 3 and len(te) >= 3 and te[-3:] == ta[-3:]  =>  ((clave == "fin") and (len(ta) >= 3) and (te[-3:] == ta[-3:]))
+eco_coincide:1278:12:eliminada:436	clave == "fin" and len(ta) >= 2 and len(te) >= 2 and te[-2:] == ta[-2:] and _acaba_en_marca(a) and _acaba_en_m  =>  ((len(ta) >= 2) and (len(te) >= 2) and (te[-2:] == ta[-2:]) and (_acaba_en_marca(a)) and (_acaba_en_marca(e)))
+eco_coincide:1278:12:eliminada:437	clave == "fin" and len(ta) >= 2 and len(te) >= 2 and te[-2:] == ta[-2:] and _acaba_en_marca(a) and _acaba_en_m  =>  ((clave == "fin") and (len(te) >= 2) and (te[-2:] == ta[-2:]) and (_acaba_en_marca(a)) and (_acaba_en_marca(e)
+eco_coincide:1278:12:eliminada:438	clave == "fin" and len(ta) >= 2 and len(te) >= 2 and te[-2:] == ta[-2:] and _acaba_en_marca(a) and _acaba_en_m  =>  ((clave == "fin") and (len(ta) >= 2) and (te[-2:] == ta[-2:]) and (_acaba_en_marca(a)) and (_acaba_en_marca(e)
+eco_coincide:1260:16:eliminada:442	isinstance(a, str) and isinstance(e, str)  =>  ((isinstance(e, str)))
+eco_coincide:1260:16:eliminada:443	isinstance(a, str) and isinstance(e, str)  =>  ((isinstance(a, str)))
+eco_coincide:1272:27:limite:445	2  =>  (3)
+eco_coincide:1272:27:limite:446	2  =>  (1)
+eco_coincide:1276:30:comparacion:449	len(ta) >= 3  =>  len(ta) > 3
+eco_coincide:1278:31:comparacion:453	len(ta) >= 2  =>  len(ta) > 2
+eco_coincide:1276:41:limite:458	3  =>  (4)
+eco_coincide:1276:41:limite:459	3  =>  (2)
+eco_coincide:1276:58:limite:461	3  =>  (2)
+eco_coincide:1278:42:limite:462	2  =>  (3)
+eco_coincide:1278:42:limite:463	2  =>  (1)
+eco_coincide:1278:59:limite:465	2  =>  (1)
+eco_coincide:1276:68:limite:466	3  =>  (4)
+eco_coincide:1278:69:limite:470	2  =>  (3)
+cmd_sanitizar:1296:47:limite:493	1500  =>  (1501)
+cmd_sanitizar:1296:47:limite:494	1500  =>  (1499)
+cmd_sanitizar:1302:7:eliminada:495	isinstance(max_chars, bool) or not isinstance(max_chars, int) \ or max_chars <= 0  =>  ((not isinstance(max_chars, int)) or (max_chars <= 0))
+cmd_sanitizar:1302:7:eliminada:496	isinstance(max_chars, bool) or not isinstance(max_chars, int) \ or max_chars <= 0  =>  ((isinstance(max_chars, bool)) or (max_chars <= 0))
+cmd_sanitizar:1315:7:comparacion:498	len(texto) > MAX_ENTRADA_SANITIZAR  =>  len(texto) >= MAX_ENTRADA_SANITIZAR
+cmd_sanitizar:1357:11:eliminada:508	texto == limpio  =>  (False and (texto == limpio))
+cmd_sanitizar:1361:7:comparacion:509	len(texto) > max_chars  =>  len(texto) >= max_chars
+cmd_sanitizar:1372:7:eliminada:512	flags and not injection_cuerpo  =>  ((flags))
+cmd_sanitizar:1324:18:comparacion:519	len(asunto) > MAX_ENTRADA_SANITIZAR  =>  len(asunto) >= MAX_ENTRADA_SANITIZAR
+cmd_sanitizar:1326:21:comparacion:520	len(remitente) > MAX_ENTRADA_SANITIZAR  =>  len(remitente) >= MAX_ENTRADA_SANITIZAR
+cmd_sanitizar:1353:19:limite:521	5  =>  (6)
+cmd_sanitizar:1353:19:limite:522	5  =>  (4)
+cmd_sanitizar:1303:28:limite:530	0  =>  (1)
+cmd_sanitizar:1375:21:limite:533	1  =>  (0)
+cmd_sanitizar:1382:9:comparacion:534	utiles < 30  =>  utiles <= 30
+cmd_sanitizar:1382:18:limite:547	30  =>  (31)
+cmd_sanitizar:1382:18:limite:548	30  =>  (29)
+cmd_sanitizar:1386:9:comparacion:550	ratio > 0.40  =>  ratio >= 0.40
+_aplica_hard_rules:1487:11:eliminada:560	v is None  =>  (False and (v is None))
+_aplica_hard_rules:1525:11:negada:565	nota  =>  (not (nota))
+_aplica_hard_rules:1525:11:eliminada:566	nota  =>  (False and (nota))
+_aplica_hard_rules:1490:11:eliminada:571	isinstance(v, bool) or not isinstance(v, (int, float))  =>  ((not isinstance(v, (int, float))))
+_aplica_hard_rules:1502:21:eliminada:574	isinstance(conteo_historial, int) and not isinstance(conteo_historial, bool) and conteo_historial >= 1  =>  ((isinstance(conteo_historial, int)) and (conteo_historial >= 1))
+_aplica_hard_rules:1502:21:eliminada:575	isinstance(conteo_historial, int) and not isinstance(conteo_historial, bool) and conteo_historial >= 1  =>  ((isinstance(conteo_historial, int)) and (not isinstance(conteo_historial, bool)))
+_aplica_hard_rules:1506:11:eliminada:578	k == "sender_bulk_penalizacion" and aten_activa and v < 0  =>  ((aten_activa) and (v < 0))
+_aplica_hard_rules:1506:11:eliminada:580	k == "sender_bulk_penalizacion" and aten_activa and v < 0  =>  ((k == "sender_bulk_penalizacion") and (aten_activa))
+_aplica_hard_rules:1506:63:comparacion:587	v < 0  =>  v <= 0
+_aplica_hard_rules:1504:45:limite:591	1  =>  (0)
+_aplica_hard_rules:1506:67:limite:592	0  =>  (1)
+_aplica_hard_rules:1506:67:limite:593	0  =>  (-1)
+_aplica_hard_rules:1510:33:eliminada:595	isinstance(atenuado_a, (int, float)) \ and not isinstance(atenuado_a, bool)  =>  ((isinstance(atenuado_a, (int, float))))
+_lectura_verificada:1544:15:eliminada:612	isinstance(x, dict) and isinstance(x.get("inicio"), str) and isinstance(x.get("fin"), str)  =>  ((isinstance(x, dict)) and (isinstance(x.get("inicio"), str)))
+_criterios_sin_evaluar:1559:15:devuelve:617	[]  =>  None
+_criterios_sin_evaluar:1561:16:eliminada:619	isinstance(veloz, dict) and veloz.get("solo_criterios_core") is True  =>  ((isinstance(veloz, dict)))
+_criterios_sin_evaluar:1563:21:eliminada:622	isinstance(c, dict) and c.get("activo", True) and (not solo_core or c.get("core") is True) and k not in vistos  =>  ((c.get("activo", True)) and (not solo_core or c.get("core") is True) and (k not in vistos))
+cmd_scoring:1585:16:eliminada:677	cfg.get("criterios_epistemicos", {}) or {}  =>  ((cfg.get("criterios_epistemicos", {})))
+cmd_scoring:1586:11:eliminada:679	cfg.get("scoring", {}) or {}  =>  ((cfg.get("scoring", {})))
+cmd_scoring:1597:12:eliminada:682	cfg.get("tiers", {}) or {}  =>  ((cfg.get("tiers", {})))
+cmd_scoring:1598:15:eliminada:684	cfg.get("hard_rules", {}) or {}  =>  ((cfg.get("hard_rules", {})))
+cmd_scoring:1615:15:eliminada:688	payload.get("verdicts") or {}  =>  ((payload.get("verdicts")))
+cmd_scoring:1648:11:eliminada:697	eje not in ejes  =>  (False and (eje not in ejes))
+cmd_scoring:1698:7:eliminada:702	exento and isinstance(reglas, list)  =>  ((exento))
+cmd_scoring:1704:12:eliminada:704	payload.get("extra_points", 0) or 0  =>  ((payload.get("extra_points", 0)))
+cmd_scoring:1705:7:eliminada:705	isinstance(extra, bool) or not isinstance(extra, (int, float))  =>  ((not isinstance(extra, (int, float))))
+cmd_scoring:1770:7:eliminada:719	tmax in TIER_ORDEN and TIER_ORDEN[tier] > TIER_ORDEN[tmax]  =>  ((tmax in TIER_ORDEN))
+cmd_scoring:1804:7:eliminada:721	de_lectura and rompen_techo  =>  ((rompen_techo))
+cmd_scoring:1630:11:eliminada:730	not isinstance(verdict, (str, int, float, bool)) \ and verdict is not None  =>  ((not isinstance(verdict, (str, int, float, bool))))
+cmd_scoring:1638:12:eliminada:732	contrato_p2 and verdict in P2_ESTADOS_NO_EVALUADO and verdict not in valores  =>  ((contrato_p2) and (verdict not in valores))
+cmd_scoring:1638:12:eliminada:733	contrato_p2 and verdict in P2_ESTADOS_NO_EVALUADO and verdict not in valores  =>  ((contrato_p2) and (verdict in P2_ESTADOS_NO_EVALUADO))
+cmd_scoring:1667:12:eliminada:737	isinstance(rango, (list, tuple)) and len(rango) == 2 and all(isinstance(x, (int, float)) and not isinstance(x,  =>  ((isinstance(rango, (list, tuple))) and (all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in 
+cmd_scoring:1667:12:eliminada:738	isinstance(rango, (list, tuple)) and len(rango) == 2 and all(isinstance(x, (int, float)) and not isinstance(x,  =>  ((isinstance(rango, (list, tuple))) and (len(rango) == 2))
+cmd_scoring:1718:9:eliminada:747	cap_no_accion and tier == "REPLY_NEEDED"  =>  ((tier == "REPLY_NEEDED"))
+cmd_scoring:1750:16:comparacion:754	TIER_ORDEN[tier] < TIER_ORDEN[suelo]  =>  TIER_ORDEN[tier] <= TIER_ORDEN[suelo]
+cmd_scoring:1760:11:comparacion:755	TIER_ORDEN[tier] < TIER_ORDEN[TIER_LECTURA]  =>  TIER_ORDEN[tier] <= TIER_ORDEN[TIER_LECTURA]
+cmd_scoring:1770:30:comparacion:760	TIER_ORDEN[tier] > TIER_ORDEN[tmax]  =>  TIER_ORDEN[tier] >= TIER_ORDEN[tmax]
+cmd_scoring:1762:13:eliminada:776	TIER_ORDEN[tier] > TIER_ORDEN[TIER_LECTURA] and not rompen_techo  =>  ((not rompen_techo))
+cmd_scoring:1762:13:comparacion:782	TIER_ORDEN[tier] > TIER_ORDEN[TIER_LECTURA]  =>  TIER_ORDEN[tier] >= TIER_ORDEN[TIER_LECTURA]
+cmd_scoring:1668:24:eliminada:785	isinstance(x, (int, float)) and not isinstance(x, bool)  =>  ((not isinstance(x, bool)))
+cmd_scoring:1668:24:eliminada:786	isinstance(x, (int, float)) and not isinstance(x, bool)  =>  ((isinstance(x, (int, float))))
+_p2_motivo:1833:7:eliminada:794	not isinstance(m, str) or not m.strip()  =>  ((not isinstance(m, str)))
+_p2_cobertura:1842:7:eliminada:797	not isinstance(criterios, dict)  =>  (False and (not isinstance(criterios, dict)))
+_p2_cobertura:1845:21:eliminada:802	isinstance(c, dict) and c.get("core") is True and c.get("activo", True)  =>  ((c.get("core") is True) and (c.get("activo", True)))
+_p2_confianza:1870:7:eliminada:817	crudas is not None and not isinstance(crudas, list)  =>  (False and (crudas is not None and not isinstance(crudas, list)))
+_p2_confianza:1876:11:eliminada:840	isinstance(c, str) and c in P2_CAUSAS  =>  ((c in P2_CAUSAS))
+_p2_confianza:1886:15:eliminada:849	etiqueta.startswith(prefijo) and causa not in causas  =>  ((etiqueta.startswith(prefijo)))
+_valida_movimiento:3379:7:eliminada:853	"lote_id" in registro  =>  (False and ("lote_id" in registro))
+_valida_movimiento:3381:12:eliminada:860	not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or not cuenta.st  =>  (False and (not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or n
+_valida_movimiento:3381:12:eliminada:861	not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or not cuenta.st  =>  ((not _RE_LOTE_MAIL.fullmatch(lote)) or (not isinstance(cuenta, str)) or (not cuenta.strip()) or (_identidad_m
+_valida_movimiento:3381:12:eliminada:862	not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or not cuenta.st  =>  ((not isinstance(lote, str)) or (not isinstance(cuenta, str)) or (not cuenta.strip()) or (_identidad_movimient
+_valida_movimiento:3381:12:eliminada:863	not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or not cuenta.st  =>  ((not isinstance(lote, str)) or (not _RE_LOTE_MAIL.fullmatch(lote)) or (not cuenta.strip()) or (_identidad_mov
+_valida_movimiento:3381:12:eliminada:864	not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or not cuenta.st  =>  ((not isinstance(lote, str)) or (not _RE_LOTE_MAIL.fullmatch(lote)) or (not isinstance(cuenta, str)) or (_iden
+_valida_movimiento:3381:12:eliminada:865	not isinstance(lote, str) or not _RE_LOTE_MAIL.fullmatch(lote) or not isinstance(cuenta, str) or not cuenta.st  =>  ((not isinstance(lote, str)) or (not _RE_LOTE_MAIL.fullmatch(lote)) or (not isinstance(cuenta, str)) or (not c
+_valida_movimiento:3384:19:devuelve:866	{"ok": False, "bloquea_movimiento": True, "error": "el movimiento requiere lote, cuenta e identidad de Mail.ap  =>  None
+_negativa_movimiento:3394:7:eliminada:872	origen not in ORIGENES_MOVIMIENTO  =>  (False and (origen not in ORIGENES_MOVIMIENTO))
+_negativa_movimiento:3400:11:eliminada:899	not isinstance(regla, str) or not regla.strip()  =>  ((not isinstance(regla, str)))
+_reconciliar_cierre:3544:11:eliminada:913	cierre_previo is not None  =>  (False and (cierre_previo is not None))
+_reconciliar_cierre:3531:15:eliminada:920	not lote  =>  (False and (not lote))
+_reconciliar_cierre:3542:11:eliminada:922	cierre_previo is not None and resultado == cierre_previo  =>  ((resultado == cierre_previo))
+_reconciliar_cierre:3542:11:eliminada:923	cierre_previo is not None and resultado == cierre_previo  =>  ((cierre_previo is not None))
+_reconciliar_cierre:3545:19:devuelve:926	{"ok": False, "error": "el lote ya tiene un cierre distinto"}  =>  None
+_reconciliar_cierre:3523:15:eliminada:931	not registro or registro.get("session_id") != sid  =>  ((registro.get("session_id") != sid))
+_reconciliar_cierre:3529:15:eliminada:936	not registro.get("to_folder") or not registro.get("lote_id")  =>  ((not registro.get("lote_id")))
+_reconciliar_cierre:3532:23:devuelve:939	{"ok": False, "error": "el lote de Mail.app requiere " "el recibo JSON de montar-mover"}  =>  None
+_reconciliar_cierre:3536:20:eliminada:942	identidad is None or identidad in esperados or registro.get("mail_account_id") != evento["mail_account_id"]  =>  (False and (identidad is None or identidad in esperados or registro.get("mail_account_id") != evento["mail_acc
+_reconciliar_cierre:3526:19:eliminada:947	lote and registro.get("lote_id") == lote  =>  ((registro.get("lote_id") == lote))
+_reconciliar_cierre:3536:20:eliminada:951	identidad is None or identidad in esperados or registro.get("mail_account_id") != evento["mail_account_id"]  =>  ((identidad in esperados) or (registro.get("mail_account_id") != evento["mail_account_id"]))
+_reconciliar_cierre:3536:20:eliminada:952	identidad is None or identidad in esperados or registro.get("mail_account_id") != evento["mail_account_id"]  =>  ((identidad is None) or (registro.get("mail_account_id") != evento["mail_account_id"]))
+_reconciliar_cierre:3536:20:eliminada:953	identidad is None or identidad in esperados or registro.get("mail_account_id") != evento["mail_account_id"]  =>  ((identidad is None) or (identidad in esperados))
+_reconciliar_cierre:3538:27:devuelve:954	{"ok": False, "error": "el registro previo del lote no es inequívoco"}  =>  None
+_reconciliar_cierre:3543:59:limite:956	0  =>  (-1)
+cmd_registrar:3662:7:eliminada:974	cierre and "lote_id" in registro and ( not _desde_cerrar_lote or _resultado_lote_mail(registro) is None)  =>  (False and (cierre and "lote_id" in registro and ( not _desde_cerrar_lote or _resultado_lote_mail(registro) is
+cmd_registrar:3664:15:devuelve:987	{"ok": False, "error": "los recibos de Mail.app se guardan con cerrar-lote"}  =>  None
+cmd_registrar:3663:12:eliminada:990	not _desde_cerrar_lote or _resultado_lote_mail(registro) is None  =>  ((_resultado_lote_mail(registro) is None))
+cmd_registrar:3663:12:eliminada:991	not _desde_cerrar_lote or _resultado_lote_mail(registro) is None  =>  ((not _desde_cerrar_lote))
+cmd_registrar:3678:16:eliminada:993	linea.replace("\r", " ").replace("\n", " ")  =>  (linea.replace("\r", " "))
+cmd_registrar:3682:21:eliminada:995	os.path.dirname(ruta) or "."  =>  ((os.path.dirname(ruta)))
+cmd_registrar:3685:15:devuelve:996	{"ok": False, "error": "no se pudo preparar %s: %s" % (ruta, e)}  =>  None
+cmd_registrar:3694:19:limite:997	5  =>  (6)
+cmd_registrar:3694:19:limite:998	5  =>  (4)
+cmd_registrar:3727:15:eliminada:1006	lock is not None  =>  (False and (lock is not None))
+cmd_registrar:3699:19:devuelve:1012	{"ok": False, "error": "no se pudo preparar %s: %s" % (ruta, e)}  =>  None
+cmd_registrar:3709:15:eliminada:1013	lock is not None and not _fd_apunta_a(fd, ruta)  =>  ((not _fd_apunta_a(fd, ruta)))
+cmd_registrar:3712:19:eliminada:1015	lock is None  =>  (False and (lock is None))
+cmd_registrar:3725:19:devuelve:1017	{"ok": False, "error": "fallo al escribir %s: %s" % (ruta, e)}  =>  None
+cmd_registrar:3727:15:comparacion:1018	lock is not None  =>  lock is None
+cmd_registrar:3678:16:eliminada:1019	linea.replace("\r", " ")  =>  (linea)
+cmd_registrar:3697:66:limite:1020	0o600  =>  (385)
+cmd_registrar:3713:27:devuelve:1025	{"ok": False, "error": "no se pudo bloquear el diario para cerrar el lote"}  =>  None
+_parsear_salida_mover:3975:7:eliminada:1029	isinstance(texto, dict)  =>  (False and (isinstance(texto, dict)))
+_parsear_salida_mover:3976:15:devuelve:1035	_resultado_lote_mail(texto)  =>  None
+cmd_cerrar_lote:4009:7:eliminada:1042	not isinstance(sid, str) or not sid.strip()  =>  (False and (not isinstance(sid, str) or not sid.strip()))
+cmd_cerrar_lote:4006:15:devuelve:1048	{"ok": False, "error": "se esperaba un objeto JSON con " "session_id y salida"}  =>  None
+cmd_cerrar_lote:4009:7:eliminada:1050	not isinstance(sid, str) or not sid.strip()  =>  ((not isinstance(sid, str)))
+cmd_cerrar_lote:4010:15:devuelve:1051	{"ok": False, "error": "session_id ausente o no es una cadena"}  =>  None
+cmd_verificar_sesion:4077:7:eliminada:1063	not isinstance(ruta, str)  =>  (False and (not isinstance(ruta, str)))
+cmd_verificar_sesion:4187:7:negada:1066	recibos_mail  =>  (not (recibos_mail))
+cmd_verificar_sesion:4187:7:eliminada:1067	recibos_mail  =>  (False and (recibos_mail))
+cmd_verificar_sesion:4063:7:eliminada:1074	not isinstance(sid, str) or not sid.strip()  =>  ((not isinstance(sid, str)))
+cmd_verificar_sesion:4069:7:eliminada:1076	isinstance(esperados, bool) or not isinstance(esperados, int)  =>  ((not isinstance(esperados, int)))
+cmd_verificar_sesion:4073:7:comparacion:1079	esperados < 0  =>  esperados <= 0
+cmd_verificar_sesion:4076:11:eliminada:1081	datos.get("ruta") or RUTA_SESSION_LOG  =>  ((datos.get("ruta")))
+cmd_verificar_sesion:4162:21:eliminada:1087	intentos_mail.keys() == recibos_mail.keys() and all(len(filas) == len(set(filas)) and set(filas) == { _identid  =>  ((intentos_mail.keys() == recibos_mail.keys()))
+cmd_verificar_sesion:4068:39:limite:1095	0  =>  (1)
+cmd_verificar_sesion:4068:39:limite:1096	0  =>  (-1)
+cmd_verificar_sesion:4073:19:limite:1098	0  =>  (1)
+cmd_verificar_sesion:4073:19:limite:1099	0  =>  (-1)
+cmd_verificar_sesion:4094:16:limite:1108	0  =>  (1)
+cmd_verificar_sesion:4094:16:limite:1109	0  =>  (-1)
+cmd_verificar_sesion:4100:19:comparacion:1110	total > MAX_LINEAS_SESSION_LOG  =>  total >= MAX_LINEAS_SESSION_LOG
+cmd_verificar_sesion:4103:15:eliminada:1111	not linea  =>  (False and (not linea))
+cmd_verificar_sesion:4136:15:devuelve:1120	{"ok": False, "veredicto": "sin_registro", "session_id": sid, "registrados": 0, "esperados": esperados, "falta  =>  None
+cmd_verificar_sesion:4142:17:limite:1122	0  =>  (-1)
+cmd_verificar_sesion:4145:9:eliminada:1125	faltan or registrados != esperados  =>  ((registrados != esperados))
+cmd_verificar_sesion:4201:9:comparacion:1134	veredicto == "descuadre"  =>  veredicto != "descuadre"
+cmd_verificar_sesion:4206:9:eliminada:1135	veredicto != "valido"  =>  (False and (veredicto != "valido"))
+cmd_verificar_sesion:4060:60:limite:1136	0  =>  (1)
+cmd_verificar_sesion:4060:60:limite:1137	0  =>  (-1)
+cmd_verificar_sesion:4065:60:limite:1138	0  =>  (1)
+cmd_verificar_sesion:4065:60:limite:1139	0  =>  (-1)
+cmd_verificar_sesion:4072:60:limite:1140	0  =>  (1)
+cmd_verificar_sesion:4072:60:limite:1141	0  =>  (-1)
+cmd_verificar_sesion:4079:60:limite:1142	0  =>  (1)
+cmd_verificar_sesion:4079:60:limite:1143	0  =>  (-1)
+cmd_verificar_sesion:4172:9:eliminada:1157	not lotes_cuadran or n_ok_legados + len(fallidos_legados) != n_legados  =>  ((n_ok_legados + len(fallidos_legados) != n_legados))
+cmd_verificar_sesion:4206:9:comparacion:1159	veredicto != "valido"  =>  veredicto == "valido"
+cmd_verificar_sesion:4098:25:limite:1160	1  =>  (2)
+cmd_verificar_sesion:4137:31:limite:1168	0  =>  (1)
+cmd_verificar_sesion:4137:31:limite:1169	0  =>  (-1)
+cmd_verificar_sesion:4163:29:eliminada:1170	len(filas) == len(set(filas)) and set(filas) == { _identidad_movimiento_mail(f) for f in recibos_mail[lote]["r  =>  ((set(filas) == { _identidad_movimiento_mail(f) for f in recibos_mail[lote]["resultados"]}))
+cmd_verificar_sesion:4163:29:eliminada:1171	len(filas) == len(set(filas)) and set(filas) == { _identidad_movimiento_mail(f) for f in recibos_mail[lote]["r  =>  ((len(filas) == len(set(filas))))
+cmd_verificar_sesion:4190:48:comparacion:1174	fila["estado"] == "no_verificado"  =>  fila["estado"] != "no_verificado"
+cmd_cerrar_deshacer:4564:7:eliminada:1182	revertidos is None or fallidos is None  =>  (False and (revertidos is None or fallidos is None))
+cmd_cerrar_deshacer:4559:7:eliminada:1201	not isinstance(sid, str) or not sid.strip()  =>  ((not isinstance(sid, str)))
+cmd_cerrar_deshacer:4564:7:eliminada:1203	revertidos is None or fallidos is None  =>  ((fallidos is None))
+cmd_cerrar_deshacer:4564:7:eliminada:1204	revertidos is None or fallidos is None  =>  ((revertidos is None))
+cmd_cerrar_deshacer:4567:7:eliminada:1207	not revertidos and not fallidos  =>  ((not revertidos))
+cmd_cerrar_deshacer:4603:7:eliminada:1222	not revertidos and not fallidos  =>  ((not revertidos))
+cmd_cerrar_deshacer:4625:15:eliminada:1239	recibo is None  =>  (False and (recibo is None))
+cmd_cerrar_deshacer:4640:24:eliminada:1242	estado.get("ruta") or ruta  =>  ((ruta))
+cmd_cerrar_deshacer:4640:24:eliminada:1243	estado.get("ruta") or ruta  =>  ((estado.get("ruta")))
+cmd_cerrar_deshacer:4605:62:limite:1251	0  =>  (1)
+cmd_cerrar_deshacer:4605:62:limite:1252	0  =>  (-1)
+cmd_cerrar_deshacer:4606:30:limite:1253	0  =>  (1)
+cmd_cerrar_deshacer:4606:30:limite:1254	0  =>  (-1)
+cmd_cerrar_deshacer:4626:23:devuelve:1257	{"ok": False, "error": "recibo de deshacer de Mail.app inválido"}  =>  None
+cmd_cerrar_deshacer:4629:19:eliminada:1258	identidad in recibidos  =>  (False and (identidad in recibidos))
+cmd_cerrar_deshacer:4630:27:devuelve:1264	{"ok": False, "error": "instancia repetida en recibos de deshacer"}  =>  None
+cmd_cerrar_deshacer:4633:34:limite:1267	1  =>  (2)
+cmd_cerrar_deshacer:4633:34:limite:1268	1  =>  (0)
+applescript_quote:5445:8:eliminada:1271	s.replace("\r", " ").replace("\n", " ")  =>  (s.replace("\r", " "))
+applescript_quote:5445:8:eliminada:1274	s.replace("\r", " ")  =>  (s)
+applescript_quote:5452:22:eliminada:1278	c >= " " or c == "\t"  =>  ((c >= " "))
+applescript_quote:5452:22:comparacion:1280	c >= " "  =>  c > " "
+cmd_montar_mover:5685:7:eliminada:1288	cuenta_id is not None and ( not isinstance(cuenta_id, str) or not cuenta_id.strip())  =>  (False and (cuenta_id is not None and ( not isinstance(cuenta_id, str) or not cuenta_id.strip())))
+cmd_montar_mover:5778:7:eliminada:1298	cuenta_id is not None  =>  (False and (cuenta_id is not None))
+cmd_montar_mover:5823:7:eliminada:1305	lote_id  =>  (False and (lote_id))
+cmd_montar_mover:5687:15:devuelve:1326	{"ok": False, "error": "mail_account_id debe ser texto no vacío"}  =>  None
+cmd_montar_mover:5714:15:eliminada:1335	datos.get("mids_review", []) or []  =>  ((datos.get("mids_review", [])))
+cmd_montar_mover:5715:15:eliminada:1337	datos.get("mids_archive", []) or []  =>  ((datos.get("mids_archive", [])))
+cmd_montar_mover:5716:14:eliminada:1339	datos.get("mids_reply_needed", []) or []  =>  ((datos.get("mids_reply_needed", [])))
+cmd_montar_mover:5725:11:eliminada:1342	any(not isinstance(v, (str, int, float)) or isinstance(v, bool) for v in lst)  =>  (False and (any(not isinstance(v, (str, int, float)) or isinstance(v, bool) for v in lst)))
+cmd_montar_mover:5735:11:eliminada:1346	not isinstance(instancias, dict) or any( type(i) is not int or not 0 < i < 2**31 for i in instancias.values())  =>  (False and (not isinstance(instancias, dict) or any( type(i) is not int or not 0 < i < 2**31 for i in instanci
+cmd_montar_mover:5744:11:eliminada:1349	len({instancias[mid] for mid in mids}) != len(mids)  =>  (False and (len({instancias[mid] for mid in mids}) != len(mids)))
+cmd_montar_mover:5842:35:negada:1359	archivo_nativo  =>  (not (archivo_nativo))
+cmd_montar_mover:5850:11:eliminada:1361	lote_id  =>  (False and (lote_id))
+cmd_montar_mover:5686:12:eliminada:1363	not isinstance(cuenta_id, str) or not cuenta_id.strip()  =>  ((not cuenta_id.strip()))
+cmd_montar_mover:5686:12:eliminada:1364	not isinstance(cuenta_id, str) or not cuenta_id.strip()  =>  ((not isinstance(cuenta_id, str)))
+cmd_montar_mover:5735:11:eliminada:1372	not isinstance(instancias, dict) or any( type(i) is not int or not 0 < i < 2**31 for i in instancias.values())  =>  ((any( type(i) is not int or not 0 < i < 2**31 for i in instancias.values())))
+cmd_montar_mover:5735:11:eliminada:1373	not isinstance(instancias, dict) or any( type(i) is not int or not 0 < i < 2**31 for i in instancias.values())  =>  ((not isinstance(instancias, dict)))
+cmd_montar_mover:5738:19:devuelve:1374	{"ok": False, "error": "instancias_mail debe asociar cada " "Message-ID con un id interno positivo de Mail.app  =>  None
+cmd_montar_mover:5745:19:devuelve:1377	{"ok": False, "error": "hay instancias repetidas en el lote"}  =>  None
+cmd_montar_mover:5904:35:eliminada:1393	reply_needed_movido and isinstance(mids_rn, list)  =>  ((reply_needed_movido))
+cmd_montar_mover:5907:37:eliminada:1397	not reply_needed_movido and isinstance(mids_rn, list)  =>  ((not reply_needed_movido))
+cmd_montar_mover:5725:15:eliminada:1402	not isinstance(v, (str, int, float)) or isinstance(v, bool)  =>  ((isinstance(v, bool)))
+cmd_montar_mover:5725:15:eliminada:1403	not isinstance(v, (str, int, float)) or isinstance(v, bool)  =>  ((not isinstance(v, (str, int, float))))
+cmd_montar_mover:5736:16:eliminada:1407	type(i) is not int or not 0 < i < 2**31  =>  ((not 0 < i < 2**31))
+cmd_montar_mover:5736:16:eliminada:1408	type(i) is not int or not 0 < i < 2**31  =>  ((type(i) is not int))
+cmd_montar_mover:5736:42:comparacion:1411	0 < i  =>  0 <= i
+cmd_montar_mover:5736:46:comparacion:1412	i < 2**31  =>  i <= 2**31
+cmd_montar_mover:5736:42:limite:1413	0  =>  (1)
+cmd_montar_mover:5736:42:limite:1414	0  =>  (-1)
+cmd_montar_mover:5756:53:limite:1415	120  =>  (121)
+cmd_montar_mover:5756:53:limite:1416	120  =>  (119)
+cmd_montar_mover:5837:56:limite:1417	1  =>  (2)
+cmd_montar_mover:5837:56:limite:1418	1  =>  (0)
+cmd_montar_mover:5736:50:limite:1419	2  =>  (3)
+cmd_montar_mover:5736:53:limite:1421	31  =>  (32)
+cmd_montar_mover:5736:53:limite:1422	31  =>  (30)
+cmd_montar_mover:5896:59:limite:1423	1  =>  (2)

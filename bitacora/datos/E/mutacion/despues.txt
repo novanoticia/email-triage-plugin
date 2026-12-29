@@ -1,0 +1,11 @@
+función | mutantes | antes: muertos/superv./agotados (%) | después: muertos/superv./agotados (%) | equivalentes | sin cubrir
+cmd_sanitizar | 390 | 301/85/4 (78.2 %) | 363/23/4 (94.1 %) | 14 | 9
+cmd_scoring | 408 | 336/72/0 (82.4 %) | 381/27/0 (93.4 %) | 26 | 1
+cmd_montar_mover | 143 | 108/35/0 (75.5 %) | 142/1/0 (99.3 %) | 1 | 0
+applescript_quote | 13 | 9/4/0 (69.2 %) | 10/3/0 (76.9 %) | 3 | 0
+cmd_registrar | 176 | 133/43/0 (75.6 %) | 166/10/0 (94.3 %) | 6 | 4
+cmd_cerrar_lote | 28 | 22/6/0 (78.6 %) | 28/0/0 (100.0 %) | 0 | 0
+cmd_verificar_sesion | 122 | 85/37/0 (69.7 %) | 117/5/0 (95.9 %) | 5 | 0
+cmd_cerrar_deshacer | 91 | 73/18/0 (80.2 %) | 90/1/0 (98.9 %) | 1 | 0
+cmd_limpiar_tmp | 54 | 36/18/0 (66.7 %) | 46/8/0 (85.2 %) | 5 | 3
+TOTAL | 1425 | 1103/318/4 (77.7 %) | 1343/78/4 (94.5 %) | 61 | 17

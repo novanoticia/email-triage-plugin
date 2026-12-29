@@ -1,0 +1,14 @@
+_cabecera:929:19:limite:105
+_cabecera:932:11:eliminada:109
+_cabecera:932:35:limite:118
+_cabecera:932:41:limite:120
+_cabecera:932:41:limite:121
+_marcas:951:22:limite:138
+_marcas:953:11:eliminada:131
+_marcas:957:52:eliminada:157
+_marcas:960:32:limite:186
+_marcas:963:52:eliminada:173
+_marcas:979:21:eliminada:155
+_sin_estilos:902:11:comparacion:81
+_tras_blancos:920:19:limite:100
+_tras_blancos:920:19:limite:101

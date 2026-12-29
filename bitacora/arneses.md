@@ -43,3 +43,11 @@ sale rojo, se arregla en la rama y se agrupa en un solo push.
 ---
 
 > Elaborado con asistencia de IA; requiere revisión humana.
+
+## PR pequeño con los hallazgos del revisor automático (29-12)
+
+- PR en borrador: https://github.com/novanoticia/email-triage-plugin/pull/247 (rama `perplexity/arneses-codex`, punta `54175e6`, sobre `main` `843a57e`). Encargo: `encargos/arneses-codex.md`.
+- Tres arreglos, cada uno con su test en rojo antes: `--ids` al revés o vacío da error (también en `sesion_ficticia.py`); la cuenta se compara solo con el campo que pide el script; `del_plugin` solo admite que varíen los datos que rellena el generador.
+- Comprobado por la dirección: 1.770 tests en verde con Python 3.13, 3.12 y 3.9; i18n válido; los nueve checks del PR en verde, macOS incluido.
+- Revisó Gemini Helium, ejecutando: «se puede publicar». 58 fallos de los tests nuevos sobre `843a57e`; 1.826 scripts legítimos siguen saliendo del plugin y de 735 alterados no se cuela ninguno. Informe: `datos/arneses/codex-informe.md`; revisión: `datos/arneses/codex-revision.md`.
+- Para G: las carpetas de sesión se preparan con este simulador.

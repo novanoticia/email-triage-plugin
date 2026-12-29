@@ -1,0 +1,1 @@
+cmd_montar_mover: 19 mutantes juntos, 1598 tests ajenos -> {'mata': None, 'n': 1598}

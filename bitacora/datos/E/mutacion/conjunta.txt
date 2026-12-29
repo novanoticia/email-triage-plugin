@@ -1,0 +1,1 @@
+cmd_sanitizar: 39 mutantes juntos, 1150 tests ajenos -> {'mata': None, 'n': 1150}

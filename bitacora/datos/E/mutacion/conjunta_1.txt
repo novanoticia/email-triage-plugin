@@ -1,0 +1,9 @@
+cmd_montar_mover: 19 mutantes juntos, 1669 tests ajenos -> {'mata': ['tests.test_compilar_applescript.TestInventario.test_montar_mover_cubre_todas_las_ramas_de_la_cli', 'AssertionError'], 'n': 117}
+cmd_sanitizar: 33 mutantes juntos, 1204 tests ajenos -> {'mata': None, 'n': 1204}
+cmd_scoring: 41 mutantes juntos, 1316 tests ajenos -> {'mata': None, 'n': 1316}
+applescript_quote: 2 mutantes juntos, 1652 tests ajenos -> {'mata': None, 'n': 1652}
+cmd_registrar: 29 mutantes juntos, 1675 tests ajenos -> {'mata': None, 'n': 1675}
+cmd_cerrar_lote: 5 mutantes juntos, 1741 tests ajenos -> {'mata': None, 'n': 1741}
+cmd_verificar_sesion: 23 mutantes juntos, 1724 tests ajenos -> {'mata': None, 'n': 1724}
+cmd_cerrar_deshacer: 12 mutantes juntos, 1750 tests ajenos -> {'mata': None, 'n': 1750}
+cmd_limpiar_tmp: 9 mutantes juntos, 1747 tests ajenos -> {'mata': None, 'n': 1747}

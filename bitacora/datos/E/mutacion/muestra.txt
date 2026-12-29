@@ -1,0 +1,8 @@
+_aplica_hard_rules:1506:11:eliminada:578
+_s4:1057:31:limite:362
+_reconciliar_cierre:3531:15:eliminada:920
+_marcas:962:54:limite:206
+cmd_limpiar_tmp:376:33:limite:28
+_valida_movimiento:3381:12:eliminada:865
+cmd_cerrar_deshacer:4605:62:limite:1251
+eco_coincide:1272:27:limite:446
