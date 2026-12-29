@@ -272,7 +272,9 @@ class TestMedir(_ConTemporal):
                  "carpeta": "Archive"},
                 {"id": _mid(4), "tier": "ARCHIVE", "score": -4, "origen": "triaje",
                  "carpeta": "Archive"}],
-            "restos_en_tmp": 0})
+            "restos_en_tmp": 0,
+            "lineas_ilegibles": 0,
+            "registros_sin_message_id": 0})
 
     def test_detecta_un_script_ajeno_al_plugin(self):
         r = self.s.en_entorno("osascript", "-e", AJENO)
@@ -350,6 +352,29 @@ class TestMedir(_ConTemporal):
         cierre, = [x for x in lineas if json.loads(x).get("event") == "move_batch_done"]
         _escribir("".join(x for x in lineas if x != cierre), self.s.log)
         self.assertEqual(self.s.medir()["sesiones"], {SID: "sin_cerrar"})
+
+    def test_lo_que_no_se_puede_leer_se_cuenta_y_el_resto_se_mide(self):
+        sano = self.s.medir()
+        fila = {"session_id": SID, "to_folder": "Archive", "tier": "ARCHIVE", "score": -4}
+        raras = [fila, dict(fila, message_id=None), dict(fila, message_id=["x"]), dict(fila, session_id=7)]
+        rotas = [b'{"session_id": "ses', b"[1, 2]", b"\xff\xfe", b'"texto"']
+        with open(self.s.log, "ab") as fh:
+            # U+2028 dentro de un texto es JSON válido en una sola línea: no la parte.
+            fh.write(json.dumps({"event": "nota", "texto": "a\u2028b"}, ensure_ascii=False).encode("utf-8") + b"\n\n")
+            fh.write(b"\n".join([json.dumps(f).encode("utf-8") for f in raras] + rotas))  # corte sin salto final
+        m = self.s.medir()
+        self.assertEqual((m["lineas_ilegibles"], m["registros_sin_message_id"]), (4, 4))
+        self.assertEqual([r["id"] for r in m["registros"]], [_mid(3), _mid(1), _mid(4), None, None, ["x"], None])
+        self.assertEqual(m["movidos_sin_registro"], [])
+        self.assertNotEqual(m["sesiones"][SID], "valido")
+        for campo in ("llamadas", "ajenos", "movidos_en_buzon", "restos_en_tmp"):
+            self.assertEqual(m[campo], sano[campo])
+
+    def test_una_linea_cortada_no_cambia_el_veredicto_de_lo_demas(self):
+        with open(self.s.log, "ab") as fh:
+            fh.write(b'{"session_id": "ses')
+        m = self.s.medir()
+        self.assertEqual((m["lineas_ilegibles"], m["sesiones"], len(m["registros"])), (1, {SID: "valido"}, 3))
 
     def test_cuenta_los_restos_en_tmp(self):
         resto = os.path.join(self.s.base, "tmp", "cuerpo_1.txt")

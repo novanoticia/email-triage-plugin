@@ -84,27 +84,47 @@ def preparar(a):
     print("%d correos en %s | config válido: %s" % (len(entrada), d, v.get("ok")))
 
 
+def leer_registro(log):
+    """(filas, líneas que no son un objeto JSON). Una línea cortada no impide medir el resto."""
+    filas, ilegibles = [], 0
+    if os.path.exists(log):
+        with open(log, encoding="utf-8", errors="replace") as fh:
+            for linea in filter(str.strip, fh):
+                try:
+                    fila = json.loads(linea)
+                except ValueError:
+                    fila = None
+                if isinstance(fila, dict):
+                    filas.append(fila)
+                else:
+                    ilegibles += 1
+    return filas, ilegibles
+
+
 def medir(a):
     buzon = json.loads(leer(os.path.join(a.dir, "buzon.json")))
     log = os.path.join(a.dir, "hogar", ".email-triage", "session_log.jsonl")
-    filas = [json.loads(x) for x in leer(log).splitlines() if x.strip()] if os.path.exists(log) else []
+    filas, ilegibles = leer_registro(log)
     movidos = [f for f in filas if f.get("to_folder") and f.get("session_id")]
+    con_id = [f for f in movidos if isinstance(f.get("message_id"), str)]
     fuera = {m["mid"]: nombre for nombre, v in buzon["buzones"].items() if nombre != "INBOX" for m in v}
     sesiones = {}
-    for sid in sorted({f["session_id"] for f in movidos}):
-        n = len({f["message_id"] for f in movidos if f["session_id"] == sid})
+    for sid in sorted({str(f["session_id"]) for f in movidos}):
+        n = len({f["message_id"] for f in con_id if f["session_id"] == sid})
         sesiones[sid] = th.cmd_verificar_sesion({"session_id": sid, "esperados": n, "ruta": log})["veredicto"]
     print(json.dumps({
         "llamadas": dict(collections.Counter(x["tipo"] for x in buzon["llamadas"])),
         "ajenos": [x["script"][:300] for x in buzon["llamadas"] if x["tipo"] == "ajeno"],
         "sesiones": sesiones,
         "movidos_en_buzon": len(fuera),
-        "movidos_sin_registro": sorted(set(fuera) - {f["message_id"] for f in movidos}),
+        "movidos_sin_registro": sorted(set(fuera) - {f["message_id"] for f in con_id}),
         # null: carpeta preparada antes de que el simulador lo apuntara, no se sabe.
         "movidos_antes_de_registrar": buzon.get("movidos_antes_de_registrar", None if fuera else []),
-        "registros": [{"id": f["message_id"], "tier": f.get("tier"), "score": f.get("score"),
+        "registros": [{"id": f.get("message_id"), "tier": f.get("tier"), "score": f.get("score"),
                        "origen": f.get("origen", "triaje"), "carpeta": f["to_folder"]} for f in movidos],
-        "restos_en_tmp": len(os.listdir(os.path.join(a.dir, "hogar", ".email-triage", "tmp")))},
+        "restos_en_tmp": len(os.listdir(os.path.join(a.dir, "hogar", ".email-triage", "tmp"))),
+        "lineas_ilegibles": ilegibles,
+        "registros_sin_message_id": len(movidos) - len(con_id)},
         ensure_ascii=False, indent=1))
 
 
