@@ -66,11 +66,12 @@ o en medio (v3.28.23), en español, inglés, francés, alemán e italiano:
   dos sin esa marca se conservan: pueden ser una lista. El coste es que también
   pasa una pregunta antigua citada así. En HTML se miran después de S2.
 - **Cita sin `>`** (Outlook): «El … escribió:» con fecha, `-----Mensaje
-  original-----`, o `De:` con al menos dos de fecha, destinatario y asunto. No se
-  distingue de lo nuevo: se corta ahí y se avisa con `cita_sin_marcar`.
-- **Reenvío** (`---------- Forwarded message ----------`): se corta y se avisa con
-  `reenvio` si el comentario de encima llega a los 30 caracteres de S5. Con menos
-  («FYI») o sin él se conserva, sin las citas que arrastre si trae algo más.
+  original-----`, o `De:` con fecha, destinatario y asunto (bastan dos con `_____`
+  encima o `>` debajo; si no, puede ser un formulario web). Se corta ahí y se
+  avisa con `cita_sin_marcar`. Límite conocido, en los cinco idiomas: un reenvío
+  de Outlook con comentario y sin esas marcas es igual que una respuesta y se corta.
+- **Reenvío** (`Forwarded message`, «Mensaje reenviado»…): desde esa marca no se quita
+  nada en este paso, tampoco las citas antiguas que arrastre (límite conocido).
 
 **Paso S2 — Strip HTML**
 
@@ -117,7 +118,7 @@ S1 y S4 se repiten sobre el texto ya limpio hasta que no cambia. Límite conocid
 si el correo acaba en ` [truncado]`, se toma por ya recortado y no se corta nada.
 
 **Campo `cortes`**: caracteres que quitaron S1 y S4, en total y por tipo
-(`cita_marcada`, `cita_sin_marcar`, `reenvio`, `firma`, `firma_movil`, `aviso_legal`).
+(`cita_marcada`, `cita_sin_marcar`, `firma`, `firma_movil`, `aviso_legal`).
 
 **Paso S5 — Validación final**
 

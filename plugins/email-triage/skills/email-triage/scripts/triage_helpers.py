@@ -820,22 +820,21 @@ _RE_ATRIBUCION = re.compile(
 # Gmail parte la línea antes de la dirección, de «wrote:» o del nombre.
 _RE_SIGUE_ATRIBUCION = re.compile(r"\(?<|(?:wrote|escribi[oó]|ha escrito|a [ée]crit|ha scritto|schrieb)\b", re.I)
 _RE_ORIGINAL = re.compile(
-    r"-{3,} ?(?:(Forwarded message|Mensaje reenviado|Message transf[ée]r[ée]|Weitergeleitete Nachricht"
-    r"|Messaggio inoltrato)|Original Message|Mensaje original|Message d['’]origine|Message original"
+    r"-{3,} ?(?:Original Message|Mensaje original|Message d['’]origine|Message original"
     r"|Urspr[üu]ngliche Nachricht|Messaggio originale) ?-{3,}", re.I)
-# Reenvío de Apple Mail: no se corta aunque lleve comentario encima.
-_RE_REENVIO_APPLE = re.compile(
-    r"(?:Begin forwarded message|Inicio del mensaje reenviado|D[ée]but du message (?:r[ée]exp[ée]di[ée]"
+# Puede ir en medio de la línea (HTML de Gmail). «---» y no `-{3,}`: tardaría el cuadrado.
+_RE_REENVIO = re.compile(
+    r"---\s{0,3}(?:Forwarded message|Mensaje reenviado|Message transf[ée]r[ée]|Weitergeleitete Nachricht"
+    r"|Messaggio inoltrato)\s{0,3}---"
+    r"|(?:Begin forwarded message|Inicio del mensaje reenviado|D[ée]but du message (?:r[ée]exp[ée]di[ée]"
     r"|transf[ée]r[ée])|Anfang der weitergeleiteten Nachricht|Inizio messaggio inoltrato)\s?:", re.I)
-# Cabecera de Outlook: el remitente y, debajo, al menos dos de fecha,
-# destinatario y asunto (el aviso de un formulario web no llega a dos).
+# Cabecera de correo. Con solo dos campos puede ser un formulario web: ver `_marcas`.
 _RE_CAB_DE = re.compile(r"\*?(?:From|De|Von|Da)\s?:\*?\s*\S", re.I)
 _RE_CAB = re.compile(
     r"\*?(?:(Sent|Date|Enviado(?: el)?|Fecha|Envoy[ée]|Gesendet|Datum|Inviato|Data)"
-    r"|(To|Para|[ÀA]|An)|(Subject|Asunto|Objet|Betreff|Oggetto)|Cc|Cco|Bcc)\s?:", re.I)
+    r"|(To|Para|[ÀA]|An)|(Subject|Asunto|Objet|Betreff|Oggetto)|(From|De|Von|Da)|Cc|Cco|Bcc|Pour|Sujet|Mittente)\s?:", re.I)
 # Solo una línea que empieza así puede ser marca: ahorra probar todo en cada una.
-_RE_POSIBLE_MARCA = re.compile(r"[-_]|\*?(?:From|De|Von|Da)\s?:"
-                               r"|(?:On|El|Le|Il|Am|Begin|Inicio|D[ée]but|Anfang|Inizio)\b", re.I)
+_RE_POSIBLE_MARCA = re.compile(r"[-_]|\*?(?:From|De|Von|Da)\s?:|(?:On|El|Le|Il|Am)\b", re.I)
 
 _MOVIL = (r"(?:iPhone|iPad|iPod|Apple Watch|Mac|Android|Samsung|Galaxy|Huawei|Xiaomi|Redmi|Motorola|Pixel"
           r"|Nokia|BlackBerry|Windows Phone|Outlook|m[óo]vil|smartphone|tel[ée]fono|t[ée]l[ée]phone|tablet"
@@ -882,7 +881,6 @@ _MINUSCULAS_NOMBRE = frozenset("de del la las los el y e i da do dos di du des l
 # Un texto que acaba así ya pasó por los cortes: el recorte de S5 pudo partir
 # una marca, y con ella a medias la segunda pasada decidiría otra cosa.
 _YA_RECORTADO = " [truncado]"
-_MIN_UTILES = 30                # S5: con menos, el cuerpo no es legible
 
 
 def _sin_etiquetas(texto, hueco):
@@ -907,11 +905,14 @@ def _sin_estilos(texto):
     return "".join(trozos) + texto[pos:]
 
 
+def _visible(texto):
+    """El texto sin etiquetas, entidades, caracteres invisibles ni espacios repetidos."""
+    return re.sub(r"[ \t]+", " ", _limpiar_visible(html_mod.unescape(_sin_etiquetas(_sin_estilos(texto), " "))))
+
+
 def _propio(texto):
-    """Cuántos caracteres propios contaría S5 aquí, sin la firma automática."""
-    texto = _limpiar_visible(html_mod.unescape(_sin_etiquetas(_sin_estilos(texto), " ")))
-    texto = " ".join(_s4(texto, defaultdict(int)).split())
-    return len(texto) if re.search(r"[^\W_]", texto) else 0
+    """¿Queda aquí algo escrito por el remitente, sin la firma automática?"""
+    return re.search(r"[^\W_]", _s4(_visible(texto), defaultdict(int))) is not None
 
 
 def _tras_blancos(lineas, i):
@@ -923,18 +924,16 @@ def _tras_blancos(lineas, i):
 
 
 def _cabecera(lineas, i):
-    """`(fin, completa)` de la cabecera de correo que empieza en `i`."""
+    """Fin de la cabecera que empieza en `i` y cuántos trae de fecha, destinatario y asunto."""
     fin, vistos = i, set()
-    if i < len(lineas) and _RE_CAB_DE.match(lineas[i]):
-        fin = i + 1
-        for _ in range(8):
-            k = _tras_blancos(lineas, fin)
-            m = _RE_CAB.match(lineas[k]) if k < len(lineas) else None
-            if not m:
-                break
-            fin = k + 1
-            vistos.add(m.lastindex)
-    return fin, len(vistos - {None}) >= 2
+    for _ in range(9):
+        k = _tras_blancos(lineas, fin)
+        m = _RE_CAB.match(lineas[k]) if k < len(lineas) else None
+        if not m or m.lastindex == 4 and 4 in vistos:  # otro «De:» abre otra
+            break
+        fin = k + 1
+        vistos.add(m.lastindex)
+    return fin, len(vistos - {None, 4})
 
 
 def _cita_debajo(lineas, i):
@@ -945,21 +944,26 @@ def _cita_debajo(lineas, i):
 
 def _marcas(lineas):
     """`(inicio, fin, tipo)` de cada marca de cita o reenvío, en orden. El tipo
-    es None si no corta nunca y `atribucion` si lo que sigue lleva «>»."""
+    es `cabecera` si no basta para cortar, `atribucion` si lo que sigue lleva «>»
+    y None en un reenvío, que llega hasta el final: S1 no toca nada de lo que siga."""
     lineas = [(x[:3].lstrip() + x[3:]).rstrip() for x in lineas]
+    visibles = _limpiar_visible("\n".join(lineas)).split("\n")
     marcas, fin = [], 0
-    for i in [i for i, x in enumerate(lineas) if _RE_POSIBLE_MARCA.match(x)]:
+    for i in [i for i, x in enumerate(lineas) if _RE_POSIBLE_MARCA.match(x) or _RE_REENVIO.search(visibles[i])]:
         if i < fin:
             continue
         linea, fin, tipo = lineas[i], i, None
-        m = _RE_ORIGINAL.fullmatch(linea)
-        if m or _RE_REENVIO_APPLE.fullmatch(linea):
-            fin = max(i + 1, _cabecera(lineas, _tras_blancos(lineas, i + 1))[0])
-            tipo = ("reenvio" if m.group(1) else "cita_sin_marcar") if m else None
+        # El que va dentro de una cita («> --- Mensaje reenviado ---») es parte de ella.
+        if _RE_REENVIO.search(visibles[i]) and not (_RE_CITADA.match(linea) or _RE_ATRIBUCION.match(linea)):
+            return marcas + [(i, len(lineas), None)]
+        if _RE_ORIGINAL.fullmatch(linea):
+            fin, tipo = max(i + 1, _cabecera(lineas, _tras_blancos(lineas, i + 1))[0]), "cita_sin_marcar"
         elif re.fullmatch(r"_{5,}", linea) or _RE_CAB_DE.match(linea):
             k = _tras_blancos(lineas, i + 1) if linea[0] == "_" else i
-            hasta, completa = _cabecera(lineas, k)
-            fin, tipo = (hasta, "cita_sin_marcar") if completa else (i, None)
+            hasta, campos = _cabecera(lineas, k) if k < len(lineas) and _RE_CAB_DE.match(lineas[k]) else (i, 0)
+            if campos >= 2:
+                segura = campos == 3 or linea[0] == "_" or _cita_debajo(lineas, hasta)
+                fin, tipo = hasta, "cita_sin_marcar" if segura else "cabecera"
         else:
             otra = lineas[i + 1] if i + 1 < len(lineas) else ""
             partida = _RE_SIGUE_ATRIBUCION.match(otra) or not _RE_ATRIBUCION.match(otra) and (
@@ -972,9 +976,8 @@ def _marcas(lineas):
                       or not pegado and _cita_debajo(lineas, i + 1)):
                 fin, tipo = i + (2 if partida else 1), "cita_sin_marcar"
         if fin > i:
-            if tipo == "cita_sin_marcar" and _cita_debajo(lineas, fin):
-                tipo = "atribucion"
-            marcas.append((i, fin, tipo))
+            citada = tipo == "cita_sin_marcar" and _cita_debajo(lineas, fin)
+            marcas.append((i, fin, "atribucion" if citada else tipo))
     return marcas
 
 
@@ -983,35 +986,30 @@ def _s1(texto, cortes):
     sin «>» se corta ahí. Sin texto propio se conserva todo."""
     if texto.endswith(_YA_RECORTADO):
         return texto
-    # En HTML ese «>» puede cerrar una etiqueta: se deja para la pasada tras S2.
-    if _RE_HTML.search(texto) and re.search(r"^[^\S\n]{0,3}>", texto, re.M):
+    # En HTML ese «>» puede cerrar una etiqueta, y otra tapar un reenvío: se deja para la pasada tras S2.
+    if _RE_HTML.search(texto) and (re.search(r"^[^\S\n]{0,3}>", texto, re.M)
+                                   or None in [m[2] for m in _marcas(_visible(texto).split("\n"))]):
         return texto
     lineas = texto.split("\n")
     marcas = _marcas(lineas)
-    citadas = [i for i, x in enumerate(lineas) if _RE_CITADA.match(x)]
-    # Una o dos líneas con «>» sin «escribió:» se conservan: pueden ser una lista.
-    if len(citadas) >= 3 or citadas and any(t == "atribucion" for _, _, t in marcas):
-        fuera = set(citadas)
-        ajenas = fuera.union(*(range(a, b) for a, b, _ in marcas))
-        # Si lo reenviado es solo una cita y encima hay un «FYI», la cita es el mensaje.
-        tras = max((b for _, b, t in marcas if t in ("reenvio", None)), default=0)
-        propio, total = (_propio("\n".join(x for i, x in enumerate(lineas) if i >= k and i not in ajenas)) for k in (tras, 0))
-        if propio or total >= _MIN_UTILES:
-            fuera.update(i for a, b, t in marcas if t == "atribucion" for i in range(a, b))
-            lineas = [x for i, x in enumerate(lineas) if i not in fuera]
-            resto = "\n".join(lineas)
-            cortes["cita_marcada"] += len(texto) - len(resto)
-            texto, marcas = resto, _marcas(lineas)
-    desde = propio = 0
-    for a, b, tipo in marcas:
-        if a > desde and propio < _MIN_UTILES:
-            propio += _propio("\n".join(lineas[desde:a]))
-        # Un reenvío con un «FYI» encima se conserva: S5 no dejaría ni el «FYI».
-        if tipo and propio >= (_MIN_UTILES if tipo == "reenvio" else 1):
+    reenvio = next((a for a, _, t in marcas if t is None), len(lineas))
+    citadas = {i for i, x in enumerate(lineas[:reenvio]) if _RE_CITADA.match(x)}
+    atribuciones = {i for a, b, t in marcas if t == "atribucion" for i in range(a, b)}
+    ajenas = citadas.union(*(range(a, b) for a, b, t in marcas if t))
+    # Una o dos líneas con «>» sin «escribió:» pueden ser una lista.
+    if (len(citadas) >= 3 or citadas and atribuciones) and _propio(
+            "\n".join(x for i, x in enumerate(lineas) if i not in ajenas)):
+        fuera = citadas | atribuciones
+        lineas = [x for i, x in enumerate(lineas) if i not in fuera]
+        cortes["cita_marcada"] += len(texto) - len("\n".join(lineas))
+        texto, marcas = "\n".join(lineas), _marcas(lineas)
+    desde = 0
+    for a, b, tipo in (m for m in marcas if m[2] != "cabecera"):
+        if tipo and _propio("\n".join(lineas[desde:a])):
             resto = "\n".join(lineas[:a])
             cortes[tipo if tipo != "atribucion" else "cita_marcada"] += len(texto) - len(resto)
             return resto
-        desde, propio = b, 0
+        desde = b
     return texto
 
 
@@ -1348,8 +1346,7 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
     texto = _s1(texto, cortes)                                    # S1
     html_detectado = bool(_RE_HTML.search(texto))
     if html_detectado:                                            # S2
-        texto = _sin_estilos(texto)
-        texto = html_mod.unescape(_sin_etiquetas(texto, " "))
+        texto = html_mod.unescape(_sin_etiquetas(_sin_estilos(texto), " "))
     texto = _s4(texto, cortes)                                    # S4
     # Limpiar puede dejar a la vista otra marca. Se repite hasta que no cambie:
     # `comparar` vuelve a sanear el extracto y para el lote si no sale idéntico.
@@ -1382,7 +1379,7 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
         etiqueta, texto = "[⚠️ posible inyección detectada]", ""
     elif base64_block:
         etiqueta, texto = "[contenido codificado Base64]", ""
-    elif utiles < _MIN_UTILES:
+    elif utiles < 30:
         etiqueta = ("[cuerpo no legible — HTML sin texto plano]"
                     if html_detectado else "[cuerpo no legible]")
         texto = ""

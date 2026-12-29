@@ -7,11 +7,11 @@ por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estruct
 ## Novedades en v3.28.23
 
 - **El saneado reduce las pérdidas de texto.** Se cortaba en la primera marca de
-  cita, firma o aviso legal y se tiraba el resto. Ahora se conserva lo escrito
-  debajo o en medio de una cita con `>`, lo que sigue a una firma del móvil o a
-  un aviso legal, y los reenvíos sin comentario o con uno mínimo («FYI»).
+  cita, firma o aviso legal y se tiraba el resto. Ahora se conserva lo escrito debajo
+  o en medio de una cita con `>`, tras una firma del móvil o un aviso legal, y lo
+  reenviado, con sus citas antiguas (el de Outlook con comentario no: es igual que una respuesta).
 - **Deja pasar menos texto antiguo.** Reconoce las citas de Outlook y las
-  francesas, alemanas e italianas. Una cita sin `>` se sigue cortando entera.
+  francesas, alemanas e italianas.
 - **Campo nuevo `cortes`**: qué se quitó y cuántos caracteres, sin texto del
   correo. Si es mucho, el modelo baja la confianza.
 - **Los correos con miles de líneas en blanco** ya no tardan segundos. La
