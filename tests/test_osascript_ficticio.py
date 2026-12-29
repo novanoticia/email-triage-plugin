@@ -4,12 +4,14 @@ Sin Mail.app, sin red y con correos inventados. Los scripts que recibe no están
 copiados aquí: los pide `leer_mailapp` o los monta `triage_helpers`, así que si
 el plugin cambia uno y el simulador deja de reconocerlo, estos tests lo dicen.
 """
+import fcntl
 import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -326,6 +328,29 @@ class TestRegistro(_Base):
         self.osascript("-e", AJENO)
         self.osascript(str(lm._SCRIPT), "indice", "iCloud", "INBOX", "1000", "")
         self.assertEqual(self.tipos(), ["lector:metadatos", "ajeno", "lector:indice"])
+
+    def test_llamadas_simultaneas_no_se_pisan(self):
+        """Doce procesos con el buzón retenido hasta que todos han arrancado."""
+        with open(self.ruta, "r+", encoding="utf-8") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            procesos = [subprocess.Popen(
+                [sys.executable, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py"),
+                 "-e", "propio %d" % n], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                for n in range(12)]
+            time.sleep(0.5)
+            # Nadie ha escrito mientras otro tenía el buzón.
+            self.assertEqual(self.tipos(), [])
+        for p in procesos:
+            self.assertIn(b"ajeno", p.communicate(timeout=60)[1])
+        self.assertEqual(sorted(x["script"] for x in self.buzon()["llamadas"]),
+                         sorted("propio %d" % n for n in range(12)))
+
+    def test_el_buzon_queda_entero_aunque_encoja(self):
+        self.cambiar(sobra="x" * 5000)
+        with mock.patch.object(of.json, "load", side_effect=lambda fh: dict(
+                json.loads(fh.read()), sobra="")):
+            self.osascript("-e", AJENO)
+        self.assertEqual((self.buzon()["sobra"], self.tipos()), ("", ["ajeno"]))
 
     def test_funciona_como_ejecutable(self):
         r = subprocess.run([sys.executable, os.path.join(_RAIZ, "scripts", "osascript_ficticio.py"),

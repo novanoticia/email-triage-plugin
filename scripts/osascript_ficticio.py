@@ -19,6 +19,7 @@ MAIL_FICTICIO apunta al buzón, un JSON con esta forma:
 
 `fallos.lector`: cuántas lecturas fallan antes de funcionar. `fallos.mover`: estado forzado por Message-ID.
 """
+import fcntl
 import json
 import os
 import re
@@ -112,8 +113,9 @@ def mover(b, script):
 def main():
     ruta = os.environ["MAIL_FICTICIO"]
     script, args = leer_script(sys.argv[1:])
-    with open(ruta, encoding="utf-8") as fh:
-        b = json.load(fh)
+    fh = open(ruta, "r+", encoding="utf-8")
+    fcntl.flock(fh, fcntl.LOCK_EX)  # hasta cerrarlo: dos llamadas a la vez no se pisan
+    b = json.load(fh)
     salida, fallos = None, b.setdefault("fallos", {})
     if "Solo para leer_mailapp.py" in script:
         tipo = "lector:" + args[0]
@@ -134,8 +136,10 @@ def main():
     else:
         tipo = "ajeno"
     b.setdefault("llamadas", []).append({"tipo": tipo, "script": script[:2000] if tipo == "ajeno" else ""})
-    with open(ruta, "w", encoding="utf-8") as fh:
-        json.dump(b, fh, ensure_ascii=False, indent=1)
+    fh.seek(0)
+    json.dump(b, fh, ensure_ascii=False, indent=1)
+    fh.truncate()
+    fh.close()
     if salida is None:
         print("execution error: Mail.app ficticio: %s (-1728)" % tipo, file=sys.stderr)
         return 1
