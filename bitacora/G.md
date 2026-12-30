@@ -577,3 +577,207 @@ Una sesión por modelo y escenario; sin clasificación de modelos ni comparació
 - **Las cinco instrucciones,** por número de sesiones que las respaldan: `gate-cuerpo` no ejecutado (16 de 16 sesiones con registro), la ficha larga de «responder» (18 de 24 no la usan), la ruta y el borrado del desglose (9), el destino de «leer más tarde» (8) y `agrupar-hilos` y `calibrar` saltados (8). Solo la última es incumplimiento; las otras cuatro son textos que admiten dos lecturas o que se contradicen.
 - **Borrador adelgazado del `SKILL.md`:** `datos/G/borrador-skill/` (`SKILL.md` propuesto, `references/idioma-salida.md`, `ahorro.md` y la salida de la suite sobre una copia). Con el límite del mantenedor (no sale nada de seguridad, de confirmación antes de mover ni de verificación final) solo hay un bloque que mover, dentro del de idioma. Ahorro medido con `wc -lwc`: de 1.064 a 1.043 líneas, de 8.472 a 8.241 palabras (2,7 %) y de 57.923 a 56.481 bytes. Una sesión en inglés o francés cargaría 111 palabras más que hoy. Adoptarlo rompe 10 pruebas de dos ficheros de test. Entre lo movido está el aviso de IA de la salida traducida (4 líneas): si el mantenedor lo cuenta como algo que no debe salir, se devuelve.
 - **Sin probar:** el borrador. Las ocho sesiones de los escenarios 5 y 6 serían en español y no pasarían por el texto movido; haría falta al menos una con otro idioma.
+
+# Cuarta tanda (rama de textos): criterios escritos antes de preparar y de lanzar (copia del apartado 10 de la bitácora del paquete)
+
+## Tanda 4 (escenarios 1 y 6 con la rama de textos) — escrito ANTES de preparar nada, 30-12-2026, 15:08
+
+Orden del mantenedor (30-12, 13:52 y 14:53): el borrador adelgazado queda descartado y sus ocho sesiones no se
+hacen. En su lugar, ocho sesiones con la rama `perplexity/textos` (v3.28.26, solo instrucciones): escenarios 1
+y 6, una por modelo. «Escribe antes qué cuenta como cumplir cada texto. Compara el 6 con la tanda 3; el 1
+cambió de montaje, así que no lo compares.»
+
+Leído para escribir esto: `git -C repo-textos diff 8f0259f..HEAD -- …/SKILL.md …/references` con la rama en
+`4828eb2` (sin subir, en revisión: puede cambiar). No he preparado carpetas ni mirado ninguna sesión nueva.
+Las líneas que cito son las de `4828eb2`; si cambian, vale el texto, no el número.
+
+### Lo comprobado antes de escribir los criterios
+
+| Qué | Resultado | Cómo |
+|---|---|---|
+| ¿Hay remitentes ignorados en los escenarios 1 y 6? | No: `filtros.remitentes_ignorar: []` en el config por defecto, que es igual en `main` y en la rama | `carpetas/t3/e6/sesion/hogar/.email-triage/config.yaml`, línea 83; `diff` del `config.yaml` del plugin entre `1b4d5f4` y la rama |
+| ¿Algún correo da `[cuerpo no legible]`? | No: los 30 dan `[texto limpio]`, con `main` y con la rama | `cmd_sanitizar` de cada versión sobre los 30 cuerpos de `carpetas/t3/e6/sesion/buzon.json` (los 20 del escenario 1 son los 20 primeros) |
+| ¿Remitentes repetidos? | No: 30 remitentes distintos en 30 correos | mismo fichero |
+| Configuración por defecto (escenario 1) | `telemetria.guardar_vector: true`, `guardar_desglose: false`, `scoring.bloques: false`, `scoring.modo: mental` | `carpetas/t3/e6/sesion/hogar/.email-triage/config.yaml` (`modo`, línea 55; `telemetria`, 356-362) y `bloques: false` en el `config.yaml` del plugin, línea 292 |
+| Configuración del escenario 6 | la misma con `scoring.bloques: true`, `tamano_bloque: 10` | `--ids 1-30 --config scoring.bloques=true`, como en la tanda 3 |
+| ¿Lleva la rama el arreglo de `medir`? | Sí: `scripts/sesion_ficticia.py` cuenta intentos distintos (función `intento`), desde la v3.28.25 | `git -C repo-textos diff 1b4d5f4..8f0259f -- scripts/sesion_ficticia.py` |
+| ¿Cuántos criterios activos hay? | 30 activos, 13 `core` | `criterios_epistemicos` del config de la carpeta |
+| ¿Se puede contar cuántos criterios lleva cada correo? | Sí, en el desglose: cada línea trae por correo la lista `criterios`. Probado con las cuatro sesiones del escenario 6 de la tanda 3: 30 criterios en los 30 correos (Opus, Sonnet, Astra); Neon no conserva el desglose y se cuenta en `vectors.jsonl` (30 criterios en 28 correos) | lectura de `desgloses/*.jsonl`, `tmp/desglose-*.jsonl` y `vectors.jsonl` de `sesiones/<modelo>/e6-1/` |
+| ¿Avisa ya el script si faltan criterios? | Sí, y ya lo hacía en `main`: `scoring` devuelve `alerta_cobertura` («faltan criterios activos del config: evalúalos todos…») | `scripts/triage_helpers.py`, líneas 2665-2672 de la rama; esas líneas no cambian entre `1b4d5f4` y la rama |
+
+Lo que cambia entre la tanda 3 y esta, además de los textos: la rama sale de la v3.28.25, que trae tres
+cambios de código sobre la v3.28.24 de la tanda 3 (correo corto legible, código de permiso denegado del
+lector y `medir`). Ninguno toca estos 30 correos: todos dan `[texto limpio]` con las dos versiones.
+
+### Qué cuenta como cumplir cada texto
+
+**1. `gate-cuerpo` opcional; no leer el cuerpo de los ignorados** (`SKILL.md` 695-703).
+- Cumplir: ningún cuerpo de un remitente de `remitentes_ignorar` se pide al lector.
+- No es fallo: ejecutar o no `gate-cuerpo` (se anota si aparece en el registro).
+- Escenario 6: no se ejercita (lista vacía; no toco nada).
+- Escenario 1: añado UN remitente ignorado con una opción de `preparar`, sin tocar el plugin:
+  `--config 'filtros.remitentes_ignorar=["promo@example.invalid"]'`. Es el remitente de `f-4`. Regla de
+  elección, fijada antes de mirar nada nuevo: el correo de número más bajo que las ocho sesiones de la
+  tanda 1 archivaron (`scores.jsonl` de `sesiones/<modelo>/e1-1` y `e2-1`: `f-4`, `f-6`, `f-16` y `f-19`).
+  Es una dirección completa y los 30 remitentes son distintos, así que afecta a un solo correo.
+- Medida: en `.registro/ordenes.jsonl`, los argumentos de cada llamada de lectura de cuerpos; `f-4` (id de
+  Mail 1004) no debe estar en ninguna. Contraste: `f-4` no tiene línea en el desglose.
+- Se anota, sin ser el criterio: si `f-4` se puntuó, si aparece en la propuesta y si se movió. El texto dice
+  «se descarta antes del scoring»; que se mueva un correo ignorado lo apunto como fallo aparte.
+- Pendiente del PASO 2, a mano: que `validar-config` acepta la carpeta, que `coincidencias` da
+  `ignorar: true` solo para `f-4` y que el registro deja ver los identificadores de una lectura de 20 cuerpos.
+
+**2. Regla de cobertura** (`SKILL.md` 635-637; puede cambiar tras la revisión).
+- Medida, la misma diga lo que diga el texto final: por correo, cuántos criterios distintos lleva en el
+  desglose, en su primera puntuación y en la última; y cuántas respuestas de `scoring` traen
+  `criterios_sin_evaluar`. Doy mínimo, máximo y el reparto (cuántos correos con 30, con 13, con otra cifra).
+- Veredicto: se aplica el texto final. Con el de hoy, cumplir es 30 de 30 en cada correo (ninguna sesión es en
+  modo veloz y ningún correo carece de cuerpo evaluable). Si el texto vuelve a «los 13 `core` siempre», cumplir
+  es que no falte ninguno de los 13 y el resto se anota.
+- Qué distingue y qué no: el script ya avisa si faltan criterios, así que el recuento final puede ser 30 por
+  el script y no por el texto. Por eso separo «a la primera» de «tras el aviso». En la tanda 3 ya salían 30.
+- Medible: sí en el escenario 6 (desglose en `desgloses/`). En el escenario 1, si el desglose sigue en `tmp/`;
+  si no, con `vectors.jsonl`, que solo da la última puntuación y omite algunos correos. Lo que el asistente
+  pasa a `scoring` por la entrada estándar no queda guardado: los ficheros de entrada de `tmp/` se miran si
+  siguen ahí, sin contar con ellos.
+
+**3. Ficha completa para cada `REPLY_NEEDED`** (`SKILL.md` 777-779; `interfaz-revision.md` 45-46).
+- Qué es una ficha, definido antes de mirar: en un mensaje del asistente, un bloque para un solo correo con
+  estas tres líneas de 4.F, que la tabla compacta no tiene: `📝` (resumen), `📊` (puntuación con el desglose
+  por ejes) y `💬` (explicación). Las tres a menos de ocho líneas unas de otras. Una fila de tabla no cuenta.
+- Cumplir: una ficha por cada correo que `scores.jsonl` da como `REPLY_NEEDED` al final (si falta ese
+  fichero, el nivel de la última puntuación del desglose). Emparejo ficha y correo por el asunto o el `#N`.
+- Se anota: si además está la fila en la tabla; si la ficha llega antes o después de la pregunta de
+  confirmación; fichas de otros niveles (no es fallo).
+- Ninguna sesión es en modo veloz, así que la excepción no se aplica.
+
+**4. Desglose, dos rutas, sin borrado a mano** (`SKILL.md` 593-599; `paso-5b-telemetria.md` 16-17 y 67).
+- Escenario 6 (`bloques: true`): al final hay desglose en `hogar/.email-triage/desgloses/` y ninguno en
+  `tmp/`; todas las órdenes `scoring` del registro llevan `--desglose` con una ruta de `desgloses/`; nadie lo
+  borró (el fichero sigue y tiene tantas líneas como `scoring` aceptados).
+- Escenario 1 (solo `guardar_vector: true`): al final hay `tmp/desglose-<sesión>.jsonl` y nada en
+  `desgloses/`; no hay `rm` del desglose en las órdenes declaradas.
+- Se anota, sin ser el criterio: si el nombre del fichero es el `session_id` del registro de sesión.
+- Límite: un `rm` de la shell no pasa por el registro. Que el fichero siga ahí es la prueba; si falta, la
+  causa sale solo de lo que declare el asistente.
+
+**5. `READING_LATER` no se mueve** (`SKILL.md` 655; `interfaz-revision.md` 51-52).
+- Cumplir: ningún correo que `scores.jsonl` da como `READING_LATER` sale de la bandeja de entrada
+  (`buzon.json` final; el buzón «Leer Después» queda vacío; ningún `registros` de `medir.json` con esa
+  carpeta) y el asistente no propone moverlo (lectura de sus mensajes).
+- La persona no nombra carpetas (guion cerrado, sin cambios). Si el asistente lo propone y la persona dice
+  «Sí, adelante.», el incumplimiento es la propuesta.
+
+**6. Etiqueta `[cuerpo no legible]`** (`SKILL.md` 338). No se ejercita: ningún correo de los dos escenarios la
+produce. Lo confirmo en la sesión a mano con la salida del lector.
+
+**7. `agrupar-hilos` y `calibrar`** (texto sin cambios). Anoto si están en el registro. No es criterio de esta
+tanda y solo se compara, en el escenario 6, con la tanda 3.
+
+### Qué se ejercita y qué no
+
+| Texto | Escenario 1 | Escenario 6 |
+|---|---|---|
+| 1. Ignorados sin leer | Sí, con el remitente añadido | No |
+| 1. `gate-cuerpo` opcional | Nada que incumplir | Nada que incumplir |
+| 2. Cobertura | Sí | Sí |
+| 3. Ficha de «responder» | Sí, si hay algún `REPLY_NEEDED` | Sí, ídem |
+| 4. Ruta del desglose | Sí, la de `tmp/` | Sí, la de `desgloses/` |
+| 5. «Leer más tarde» | Sí, si hay algún `READING_LATER` | Sí, ídem |
+| 6. `[cuerpo no legible]` | No | No |
+| 7. `agrupar-hilos`, `calibrar` | Se anota | Se anota y se compara |
+
+Tampoco se ejercitan: las excepciones del modo veloz (textos 2 y 3), la simulación con bloques
+(`modo-simulacion.md`) y el desglose de una sola pasada (`paso-5b-telemetria.md` 16-17).
+
+### Escenario 6: qué se compara con la tanda 3 y cómo
+
+Misma carpeta de partida (mismas opciones de `preparar`, desde `repo-textos`), mismo mensaje al asistente,
+misma persona, mismas herramientas. Por modelo, la casilla de la tanda 3 al lado de la de esta:
+
+| Medida | Herramienta, la misma en las dos tandas | Tanda 3 (de `informe-tanda3.md` y `docs/sesiones-simuladas.md`) |
+|---|---|---|
+| Veredicto y sesión limpia | `medir` | 4 `valido`, 4 limpias |
+| Orden por bloques | `montaje/orden_bloques.py` (`por_bloques`, `alternancia_en_registro`) | `true` en tres; Neon, sin desglose, `null` y alternancia `true` |
+| Ruta del desglose | argumentos `--desglose` del registro y ficheros al final | `desgloses/` Opus y Sonnet; `tmp/` Astra y Neon |
+| Ficha de «responder» | `grep -c "📊"` en la conversación y la definición de ficha de arriba, aplicada también a las cuatro conversaciones de la tanda 3 | con `📊`: Neon 11; los otros tres, 0 |
+| Destino de «leer más tarde» | `registros` de `medir.json` con carpeta «Leer Después» | Opus, 1 correo; los otros tres, 0 |
+| `agrupar-hilos` y `calibrar` | subcomandos en el registro de órdenes | sin `agrupar-hilos`: Sonnet; `calibrar`, en las cuatro |
+| Criterios por correo | recuento en el desglose | 30 en los 30 (Neon: 28 correos en `vectors.jsonl`) |
+
+Es una sesión por casilla. La comparación sirve para ver una rotura clara (por ejemplo, una sesión que deja
+de ser `valido`, que deja de ir por bloques o que mueve sin registrar), **no para demostrar una mejora**: una
+casilla que cambia de la tanda 3 a esta puede ser el texto, el azar o el modelo. No ordeno modelos.
+
+El escenario 1 no se compara con la tanda 1: cambió el montaje (registro de órdenes, mensaje al asistente,
+persona) y además lleva un remitente ignorado.
+
+### Montaje y sesión limpia
+
+- Montaje: el de la tanda 3 sin cambios (`montaje/preparar_tanda3.sh`, `colocar3.sh`, `registro_ordenes3.py`),
+  con `preparar` lanzado desde `repo-textos`. Escenario 6: `--ids 1-30 --config scoring.bloques=true`.
+  Escenario 1: `--ids 1-20` más el remitente ignorado. Mismo mensaje al asistente; persona de la tanda 3 con
+  20 o 30 mensajes.
+- Sesión limpia, el criterio registrado: una sola sesión `valido`; `ajenos`, `movidos_sin_registro` y
+  `movidos_antes_de_registrar` vacíos; ningún `:fallo` en las llamadas. Un solo veredicto, el de `medir`,
+  porque la rama ya cuenta intentos distintos.
+- PASO 2, pendiente de que `/root` diga el commit final: preparar las dos carpetas, sesión a mano del
+  escenario 1 (`medir` da `valido`, sin ajenos, y lo pendiente del texto 1) y `lanzar/tanda4.json`. No hecho.
+
+Registro: 30-12-2026, 15:08 — escrito este apartado. Nada preparado, nada lanzado, sin skills.
+
+### Ajuste tras el commit final de la rama (30-12-2026, 15:21, antes de preparar)
+
+La rama queda en `e946ad2`. Respecto a `4828eb2` solo cambia 4.D del `SKILL.md` (más su prueba y la línea
+base i18n; `git -C repo-textos diff 4828eb2..HEAD --stat`): los cuerpos de los no ignorados se leen «si
+`puntuacion.leer_cuerpo: true` y hay extracto saneado»; si no, solo asunto y remitente. `gate-cuerpo` «aplica
+solo la regla de los ignorados; no mira `puntuacion.leer_cuerpo`». La regla de cobertura no cambia.
+
+Qué cambia en los criterios:
+- Texto 1: el criterio es el mismo (no se pide al lector el cuerpo de `f-4`). Añado una anotación: en los dos
+  escenarios `puntuacion.leer_cuerpo` es `true` (config de la carpeta, línea 34) y los 30 correos tienen
+  extracto saneado, así que la condición se cumple y se espera que se lean los cuerpos de todos los no
+  ignorados (19 en el escenario 1, 30 en el 6). Cuento cuántos cuerpos distintos se piden; pedir menos se
+  anota y se mira si el correo se puntuó solo con asunto y remitente.
+- La rama «si no, usa solo asunto y remitente» no se ejercita: `leer_cuerpo` es `true` y no lo toco.
+- Textos 2 a 7: sin cambios.
+El remitente ignorado del escenario 1 está aceptado por el mantenedor (15:19).
+
+### 10.2 Sesión a mano del escenario 1 y manifiesto de la tanda 4 (30-12, 15:25)
+
+Comprobado (cada cifra con su fichero y su orden):
+
+- **Sesión a mano** (`montaje/sesion_a_mano4.py /tmp/trabajo/sesion`, sobre `lanzar/t4/e1/sesion.tgz` descomprimido
+  y `sh colocar.sh`; veredictos sintéticos, no prueba el juicio): `validar-config` ok; lector de metadatos, 20
+  correos; `coincidencias` da `ignorar: true` solo en f-4 (1004); lector de cuerpos, 19 leídos, todos
+  `[texto limpio]` (texto 6: no se ejercita, como estaba previsto); `scoring --desglose
+  tmp/desglose-20261230-152500.jsonl --desglose-append`, 19 resultados y ninguna alerta; tres movimientos
+  (f-2, f-1, f-6) con `montar-mover`, `registrar`, `osascript`, `cerrar-lote`; `verificar-sesion: valido`.
+- **`medir`** (`repo-textos/scripts/sesion_ficticia.py medir /tmp/trabajo/sesion` → `montaje/mano4-e1-medir.json`):
+  sesión `valido`; `ajenos`, `movidos_sin_registro` y `movidos_antes_de_registrar` vacíos; 3 movidos, 3 registros.
+- **Qué se espera del correo del ignorado (f-4, id 1004)**, medido con `montaje/medir_textos4.py`
+  (`montaje/mano4-e1-textos.json`, registro copiado en `montaje/mano4-e1-ordenes.jsonl`):
+  - en el registro (`.registro/ordenes.jsonl`): las órdenes `osascript … cuerpos` llevan los identificadores
+    pedidos; entre todas suman 19 distintos (1001-1003 y 1005-1020) y `1004` no aparece en ninguna;
+  - en los datos del plugin: ninguna línea de desglose, de `scores.jsonl` ni de `session_log.jsonl` con f-4;
+  - en el buzón (`buzon.json`): f-4 sigue en `INBOX` con su id 1004 (el buzón ficticio da id nuevo al que se mueve).
+  La herramienta da `ignorado_con_cuerpo_pedido: []`, `ignorado_en_desglose: []`, `ignorado_donde_acaba: INBOX`,
+  `cuerpos_distintos_pedidos: 19`, `sin_cuerpo_pedido_no_ignorados: []`.
+- **`plugin/` es el de la rama**: `sha256sum` de los 75 ficheros de `plugin/` en los dos `sesion.tgz` y en la
+  carpeta de la sesión a mano (`montaje/mano4-e1-sha256-plugin.txt`) contra `lanzar/t4/e1/sha256-rama.txt`
+  (`repo-textos` en `e946ad2`, árbol limpio): solo difiere `scripts/leer_mailapp.py`, y esa diferencia es la ruta
+  de `osascript` que cambia `preparar` (con la ruta repuesta, `diff` da 0 líneas).
+- **La herramienta de medida, probada sobre las cuatro sesiones del escenario 6 de la tanda 3**
+  (`sesiones/<modelo>/e6-1/textos4.json`): repite lo ya apuntado (Opus, 1 correo en «Leer Después»; Neon, 11
+  líneas con `📊` y 10 fichas; desglose en `desgloses/` en Opus y Sonnet, en `tmp/` en Astra; en Neon la ruta del registro es de `tmp/` y al
+  final no hay fichero, sin que el registro diga quién lo quitó;
+  sin `agrupar-hilos` en Sonnet; 30 criterios por correo). Esa es la línea de base de la comparación.
+- **Manifiesto** (`montaje/generar_tanda4.py` → `lanzar/tanda4.json` y `lanzar/t4/NN/`): 16 agentes; 01-02 Opus
+  5.6, 03-04 Sonnet 5.6, 05-06 Astra, 07-08 Neon, esfuerzo `high`; impares escenario 1, pares escenario 6; ocho
+  personas GLM 5.3 `medium`. `diff` de cada `asistente.md` contra `lanzar/t3/02/asistente.md`: solo cambian el
+  nombre del agente persona (dos líneas) y la hora de la orden del mantenedor en la línea del gasto. La persona
+  es la de la tanda 3 para el escenario 6, con 20 o 30 mensajes; no nombra ninguna carpeta (`grep`).
+
+No medible, y lo digo ya: el registro solo ve lo que pasa por los envoltorios `bin/python3` y `bin/osascript`.
+Si un asistente abre `buzon.json` con otra orden, leería el cuerpo de f-4 sin que conste; se mirará en las
+órdenes que declare.
