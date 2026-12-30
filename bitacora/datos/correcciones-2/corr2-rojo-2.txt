@@ -1,0 +1,208 @@
+$ EMAIL_TRIAGE_HOME="$(mktemp -d)" PYTHONDONTWRITEBYTECODE=1 /home/user/workspace/campana/venv/bin/python -m unittest tests.test_correo_corto   (código de 375fa77)
+.....FFFFFF....
+======================================================================
+FAIL: test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio) [<b>Nos vemos hoy</b>]
+`_RE_HTML` no enumera todas: sin este freno salían literales al modelo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 49, in test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio
+    self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[texto limpio]', '<b>Nos vemos hoy</b>') != ('[cuerpo no legible]', '')
+
+First differing element 0:
+'[texto limpio]'
+'[cuerpo no legible]'
+
+- ('[texto limpio]', '<b>Nos vemos hoy</b>')
++ ('[cuerpo no legible]', '')
+
+======================================================================
+FAIL: test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio) [<h1>Reunión de hoy</h1>]
+`_RE_HTML` no enumera todas: sin este freno salían literales al modelo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 49, in test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio
+    self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[texto limpio]', '<h1>Reunión de hoy</h1>') != ('[cuerpo no legible]', '')
+
+First differing element 0:
+'[texto limpio]'
+'[cuerpo no legible]'
+
+- ('[texto limpio]', '<h1>Reunión de hoy</h1>')
++ ('[cuerpo no legible]', '')
+
+======================================================================
+FAIL: test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio) [<a href="x">Más datos</a>]
+`_RE_HTML` no enumera todas: sin este freno salían literales al modelo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 49, in test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio
+    self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[texto limpio]', '<a href="x">Más datos</a>') != ('[cuerpo no legible]', '')
+
+First differing element 0:
+'[texto limpio]'
+'[cuerpo no legible]'
+
+- ('[texto limpio]', '<a href="x">Más datos</a>')
++ ('[cuerpo no legible]', '')
+
+======================================================================
+FAIL: test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio) [Nos vemos hoy</b>]
+`_RE_HTML` no enumera todas: sin este freno salían literales al modelo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 49, in test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio
+    self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[texto limpio]', 'Nos vemos hoy</b>') != ('[cuerpo no legible]', '')
+
+First differing element 0:
+'[texto limpio]'
+'[cuerpo no legible]'
+
+- ('[texto limpio]', 'Nos vemos hoy</b>')
++ ('[cuerpo no legible]', '')
+
+======================================================================
+FAIL: test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio) [<!-- a b c -->]
+`_RE_HTML` no enumera todas: sin este freno salían literales al modelo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 49, in test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio
+    self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo corrupto]', '') != ('[cuerpo no legible]', '')
+
+First differing element 0:
+'[cuerpo corrupto]'
+'[cuerpo no legible]'
+
+- ('[cuerpo corrupto]', '')
++ ('[cuerpo no legible]', '')
+
+======================================================================
+FAIL: test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio) [<?xml a b c?>]
+`_RE_HTML` no enumera todas: sin este freno salían literales al modelo.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 49, in test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio
+    self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[texto limpio]', '<?xml a b c?>') != ('[cuerpo no legible]', '')
+
+First differing element 0:
+'[texto limpio]'
+'[cuerpo no legible]'
+
+- ('[texto limpio]', '<?xml a b c?>')
++ ('[cuerpo no legible]', '')
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.006s
+
+FAILED (failures=6)
+código de salida: 1
+
+$ EMAIL_TRIAGE_HOME="$(mktemp -d)" PYTHONDONTWRITEBYTECODE=1 /home/user/workspace/campana/venv/bin/python -m unittest tests.test_medir_reintento   (código de 375fa77)
+FFFFF....
+======================================================================
+FAIL: test_un_identificador_sin_su_forma_no_crea_otro_intento (tests.test_medir_reintento.TestMedirReintento.test_un_identificador_sin_su_forma_no_crea_otro_intento) [{'mail_id': {}}]
+Mismo correo dos veces, sin lote y con un cierre agregado que dice dos.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_medir_reintento.py", line 71, in test_un_identificador_sin_su_forma_no_crea_otro_intento
+    self.assertEqual(self.veredicto("".join(json.dumps(f) + "\n" for f in filas)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {base.SID: "incompleto"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'20261229-100000': 'valido'} != {'20261229-100000': 'incompleto'}
+- {'20261229-100000': 'valido'}
+?                      ^^ ^^
+
++ {'20261229-100000': 'incompleto'}
+?                      ^^^^^^ ^^
+
+
+======================================================================
+FAIL: test_un_identificador_sin_su_forma_no_crea_otro_intento (tests.test_medir_reintento.TestMedirReintento.test_un_identificador_sin_su_forma_no_crea_otro_intento) [{'lote_id': 1}]
+Mismo correo dos veces, sin lote y con un cierre agregado que dice dos.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_medir_reintento.py", line 71, in test_un_identificador_sin_su_forma_no_crea_otro_intento
+    self.assertEqual(self.veredicto("".join(json.dumps(f) + "\n" for f in filas)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {base.SID: "incompleto"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'20261229-100000': 'valido'} != {'20261229-100000': 'incompleto'}
+- {'20261229-100000': 'valido'}
+?                      ^^ ^^
+
++ {'20261229-100000': 'incompleto'}
+?                      ^^^^^^ ^^
+
+
+======================================================================
+FAIL: test_un_identificador_sin_su_forma_no_crea_otro_intento (tests.test_medir_reintento.TestMedirReintento.test_un_identificador_sin_su_forma_no_crea_otro_intento) [{'lote_id': 'otro'}]
+Mismo correo dos veces, sin lote y con un cierre agregado que dice dos.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_medir_reintento.py", line 71, in test_un_identificador_sin_su_forma_no_crea_otro_intento
+    self.assertEqual(self.veredicto("".join(json.dumps(f) + "\n" for f in filas)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {base.SID: "incompleto"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'20261229-100000': 'sin_cerrar'} != {'20261229-100000': 'incompleto'}
+- {'20261229-100000': 'sin_cerrar'}
+?                      -  -  ^^^^
+
++ {'20261229-100000': 'incompleto'}
+?                         ++++ ^^
+
+
+======================================================================
+FAIL: test_un_identificador_sin_su_forma_no_crea_otro_intento (tests.test_medir_reintento.TestMedirReintento.test_un_identificador_sin_su_forma_no_crea_otro_intento) [{'mail_id': 1002}]
+Mismo correo dos veces, sin lote y con un cierre agregado que dice dos.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_medir_reintento.py", line 71, in test_un_identificador_sin_su_forma_no_crea_otro_intento
+    self.assertEqual(self.veredicto("".join(json.dumps(f) + "\n" for f in filas)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {base.SID: "incompleto"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'20261229-100000': 'valido'} != {'20261229-100000': 'incompleto'}
+- {'20261229-100000': 'valido'}
+?                      ^^ ^^
+
++ {'20261229-100000': 'incompleto'}
+?                      ^^^^^^ ^^
+
+
+======================================================================
+FAIL: test_un_identificador_sin_su_forma_no_crea_otro_intento (tests.test_medir_reintento.TestMedirReintento.test_un_identificador_sin_su_forma_no_crea_otro_intento) [{'lote_id': 1, 'mail_id': 1002}]
+Mismo correo dos veces, sin lote y con un cierre agregado que dice dos.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_medir_reintento.py", line 71, in test_un_identificador_sin_su_forma_no_crea_otro_intento
+    self.assertEqual(self.veredicto("".join(json.dumps(f) + "\n" for f in filas)),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     {base.SID: "incompleto"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'20261229-100000': 'valido'} != {'20261229-100000': 'incompleto'}
+- {'20261229-100000': 'valido'}
+?                      ^^ ^^
+
++ {'20261229-100000': 'incompleto'}
+?                      ^^^^^^ ^^
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.241s
+
+FAILED (failures=5)
+código de salida: 1
+

@@ -1,0 +1,411 @@
+$ EMAIL_TRIAGE_HOME="$(mktemp -d)" PYTHONDONTWRITEBYTECODE=1 /home/user/workspace/campana/venv/bin/python -m unittest tests.test_correo_corto   (código sin arreglar, 1b4d5f4)
+FF.FFFF.F.
+======================================================================
+FAIL: test_el_eco_de_un_texto_corto_se_puede_comprobar (tests.test_correo_corto.TestCorreoCorto.test_el_eco_de_un_texto_corto_se_puede_comprobar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 29, in test_el_eco_de_un_texto_corto_se_puede_comprobar
+    self.assertEqual(r["ancla_extracto"]["fin"], "¿Puedes llamarme hoy?")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '' != '¿Puedes llamarme hoy?'
++ ¿Puedes llamarme hoy?
+
+
+======================================================================
+FAIL: test_lo_escrito_sobre_una_cita_se_lee (tests.test_correo_corto.TestCorreoCorto.test_lo_escrito_sobre_una_cita_se_lee)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 25, in test_lo_escrito_sobre_una_cita_se_lee
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", "Sí, el martes voy."))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Sí, el martes voy.')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Sí, el martes voy.')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [¿Puedes llamarme hoy?]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', '¿Puedes llamarme hoy?')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', '¿Puedes llamarme hoy?')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [Can you call me?]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Can you call me?')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Can you call me?')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [Où es-tu maintenant ?]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Où es-tu maintenant ?')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Où es-tu maintenant ?')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [Sí, él irá.]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Sí, él irá.')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Sí, él irá.')
+
+======================================================================
+FAIL: test_un_texto_corto_de_simbolos_sigue_sin_texto (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_de_simbolos_sigue_sin_texto)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_correo_corto.py", line 51, in test_un_texto_corto_de_simbolos_sigue_sin_texto
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[cuerpo corrupto]", ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[cuerpo corrupto]', '')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[cuerpo corrupto]'
+
+- ('[cuerpo no legible]', '')
++ ('[cuerpo corrupto]', '')
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+FAILED (failures=7)
+código de salida: 1
+
+$ EMAIL_TRIAGE_HOME="$(mktemp -d)" PYTHONDONTWRITEBYTECODE=1 /home/user/workspace/campana/venv/bin/python -m unittest tests.test_lector_permiso   (código sin arreglar, 1b4d5f4)
+F...FFFFE.
+======================================================================
+ERROR: test_solo_se_guarda_el_final_de_la_salida_de_error (tests.test_lector_permiso.TestPermisoDelLector.test_solo_se_guarda_el_final_de_la_salida_de_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 102, in test_solo_se_guarda_el_final_de_la_salida_de_error
+    lm._guardar_final(lm.os.dup(fh.fileno()), cola)
+    ^^^^^^^^^^^^^^^^^
+AttributeError: module 'leer_mailapp' has no attribute '_guardar_final'
+
+======================================================================
+FAIL: test_el_texto_de_error_no_sale_por_ningun_sitio (tests.test_lector_permiso.TestPermisoDelLector.test_el_texto_de_error_no_sale_por_ningun_sitio) [permiso_automatizacion_denegado]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 94, in test_el_texto_de_error_no_sale_por_ningun_sitio
+    self.assertEqual(json.loads(out.getvalue()), {"ok": False, "error": codigo})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'ok': False, 'error': 'mailapp_inaccesible'} != {'ok': False, 'error': 'permiso_automatizacion_denegado'}
+- {'error': 'mailapp_inaccesible', 'ok': False}
++ {'error': 'permiso_automatizacion_denegado', 'ok': False}
+
+======================================================================
+FAIL: test_sin_permiso_tiene_su_codigo (tests.test_lector_permiso.TestPermisoDelLector.test_sin_permiso_tiene_su_codigo) (bytes=73)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 53, in test_sin_permiso_tiene_su_codigo
+    self.assertEqual(str(self.fallo(error)), "permiso_automatizacion_denegado")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'mailapp_inaccesible' != 'permiso_automatizacion_denegado'
+- mailapp_inaccesible
++ permiso_automatizacion_denegado
+
+
+======================================================================
+FAIL: test_sin_permiso_tiene_su_codigo (tests.test_lector_permiso.TestPermisoDelLector.test_sin_permiso_tiene_su_codigo) (bytes=72)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 53, in test_sin_permiso_tiene_su_codigo
+    self.assertEqual(str(self.fallo(error)), "permiso_automatizacion_denegado")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'mailapp_inaccesible' != 'permiso_automatizacion_denegado'
+- mailapp_inaccesible
++ permiso_automatizacion_denegado
+
+
+======================================================================
+FAIL: test_sin_permiso_tiene_su_codigo (tests.test_lector_permiso.TestPermisoDelLector.test_sin_permiso_tiene_su_codigo) (bytes=77)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 53, in test_sin_permiso_tiene_su_codigo
+    self.assertEqual(str(self.fallo(error)), "permiso_automatizacion_denegado")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'mailapp_inaccesible' != 'permiso_automatizacion_denegado'
+- mailapp_inaccesible
++ permiso_automatizacion_denegado
+
+
+======================================================================
+FAIL: test_sin_permiso_tiene_su_codigo (tests.test_lector_permiso.TestPermisoDelLector.test_sin_permiso_tiene_su_codigo) (bytes=3400073)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 53, in test_sin_permiso_tiene_su_codigo
+    self.assertEqual(str(self.fallo(error)), "permiso_automatizacion_denegado")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'mailapp_inaccesible' != 'permiso_automatizacion_denegado'
+- mailapp_inaccesible
++ permiso_automatizacion_denegado
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.246s
+
+FAILED (failures=5, errors=1)
+código de salida: 1
+
+$ EMAIL_TRIAGE_HOME="$(mktemp -d)" PYTHONDONTWRITEBYTECODE=1 /home/user/workspace/campana/venv/bin/python -m unittest tests.test_medir_reintento   (código sin arreglar, 1b4d5f4)
+.F..
+======================================================================
+FAIL: test_un_reintento_en_otro_lote_es_valido (tests.test_medir_reintento.TestMedirReintento.test_un_reintento_en_otro_lote_es_valido)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_medir_reintento.py", line 47, in test_un_reintento_en_otro_lote_es_valido
+    self.assertEqual(self.veredicto(self.reintento), {base.SID: "valido"})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'20261229-100000': 'incompleto'} != {'20261229-100000': 'valido'}
+- {'20261229-100000': 'incompleto'}
+?                       ^^^^^^^^
+
++ {'20261229-100000': 'valido'}
+?                      +++ ^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.182s
+
+FAILED (failures=1)
+código de salida: 1
+
+$ python -m unittest tests.test_correo_corto   (código sin arreglar, 1b4d5f4; repetido tras corregir la prueba del eco)
+FF.FFFF.F.
+======================================================================
+FAIL: test_el_eco_de_un_texto_corto_se_puede_comprobar (tests.test_correo_corto.TestCorreoCorto.test_el_eco_de_un_texto_corto_se_puede_comprobar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 30, in test_el_eco_de_un_texto_corto_se_puede_comprobar
+    self.assertTrue(th.eco_coincide(eco, r["ancla_extracto"]))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_lo_escrito_sobre_una_cita_se_lee (tests.test_correo_corto.TestCorreoCorto.test_lo_escrito_sobre_una_cita_se_lee)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 25, in test_lo_escrito_sobre_una_cita_se_lee
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", "Sí, el martes voy."))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Sí, el martes voy.')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Sí, el martes voy.')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [¿Puedes llamarme hoy?]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', '¿Puedes llamarme hoy?')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', '¿Puedes llamarme hoy?')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [Can you call me?]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Can you call me?')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Can you call me?')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [Où es-tu maintenant ?]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Où es-tu maintenant ?')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Où es-tu maintenant ?')
+
+======================================================================
+FAIL: test_tres_palabras_con_letras_se_leen (tests.test_correo_corto.TestCorreoCorto.test_tres_palabras_con_letras_se_leen) [Sí, él irá.]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 21, in test_tres_palabras_con_letras_se_leen
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[texto limpio]", texto))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[texto limpio]', 'Sí, él irá.')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[texto limpio]'
+
+- ('[cuerpo no legible]', '')
++ ('[texto limpio]', 'Sí, él irá.')
+
+======================================================================
+FAIL: test_un_texto_corto_de_simbolos_sigue_sin_texto (tests.test_correo_corto.TestCorreoCorto.test_un_texto_corto_de_simbolos_sigue_sin_texto)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.aFFJ1a62yN/tests/test_correo_corto.py", line 51, in test_un_texto_corto_de_simbolos_sigue_sin_texto
+    self.assertEqual((r["etiqueta"], r["texto"]), ("[cuerpo corrupto]", ""))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ('[cuerpo no legible]', '') != ('[cuerpo corrupto]', '')
+
+First differing element 0:
+'[cuerpo no legible]'
+'[cuerpo corrupto]'
+
+- ('[cuerpo no legible]', '')
++ ('[cuerpo corrupto]', '')
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+FAILED (failures=7)
+código de salida: 1
+
+$ EMAIL_TRIAGE_HOME="$(mktemp -d)" PYTHONDONTWRITEBYTECODE=1 /home/user/workspace/campana/venv/bin/python -m unittest tests.test_lector_permiso   (opción B; lector sin arreglar. Las pruebas del lector de más arriba eran de la opción A, descartada)
+F..FFEF
+======================================================================
+ERROR: test_el_primer_acceso_a_mail_no_tiene_un_try_que_se_lo_trague (tests.test_lector_permiso.TestFormaDelScript.test_el_primer_acceso_a_mail_no_tiene_un_try_que_se_lo_trague)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 79, in test_el_primer_acceso_a_mail_no_tiene_un_try_que_se_lo_trague
+    cuerpo = self.lineas[self.lineas.index("on leer(argumentos)"):self.lineas.index("end leer")]
+                         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 'on leer(argumentos)' is not in list
+
+======================================================================
+FAIL: test_el_codigo_del_script_es_el_error_del_lector (tests.test_lector_permiso.TestCaminoDePython.test_el_codigo_del_script_es_el_error_del_lector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 34, in test_el_codigo_del_script_es_el_error_del_lector
+    self.assertEqual(self.salida([CODIGO]), CODIGO)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'respuesta_mail_invalida' != 'permiso_automatizacion_denegado'
+- respuesta_mail_invalida
++ permiso_automatizacion_denegado
+
+
+======================================================================
+FAIL: test_sin_permiso (tests.test_lector_permiso.TestConElSimulador.test_sin_permiso)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 52, in test_sin_permiso
+    self.assertEqual(self.error(), CODIGO)
+                     ~~~~~~~~~~^^
+  File "/home/user/workspace/campana/wt-corr2/tests/test_osascript_ficticio.py", line 125, in error
+    with self.assertRaises(lm.ErrorCaptura) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ErrorCaptura not raised
+
+======================================================================
+FAIL: test_el_manejador_mira_el_numero_y_relanza_lo_demas (tests.test_lector_permiso.TestFormaDelScript.test_el_manejador_mira_el_numero_y_relanza_lo_demas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 63, in test_el_manejador_mira_el_numero_y_relanza_lo_demas
+    self.assertEqual(self.lineas[inicio:self.lineas.index("end run") + 1], [
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "on run argumentos",
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        "end try",
+        ^^^^^^^^^^
+        "end run"])
+        ^^^^^^^^^^^
+AssertionError: Lists differ: ['on [13 chars]s', 'set operacion to item 1 of argumentos', '[2885 chars]run'] != ['on [13 chars]s', 'try', 'return my leer(argumentos)', 'on e[160 chars]run']
+
+First differing element 1:
+'set operacion to item 1 of argumentos'
+'try'
+
+First list contains 60 additional elements.
+First extra element 8:
+'set cuentaElegida to missing value'
+
+Diff is 3391 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_el_texto_del_error_solo_se_usa_para_relanzarlo (tests.test_lector_permiso.TestFormaDelScript.test_el_texto_del_error_solo_se_usa_para_relanzarlo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/workspace/campana/wt-corr2/tests/test_lector_permiso.py", line 74, in test_el_texto_del_error_solo_se_usa_para_relanzarlo
+    self.assertEqual([x for x in self.lineas if re.search(r"\bmensaje\b", x)],
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     ["on error mensaje number numero", "error mensaje number numero"])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['on error mensaje number numero', 'error mensaje number numero']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'on error mensaje number numero'
+
+- []
++ ['on error mensaje number numero', 'error mensaje number numero']
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.009s
+
+FAILED (failures=4, errors=1)
+código de salida: 1
