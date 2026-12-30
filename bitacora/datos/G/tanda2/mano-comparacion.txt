@@ -1,0 +1,10 @@
+veredicto                    viejo={"20261230-081500": "valido"} | nuevo={"20261230-081500": "valido"} | nuevo reubicado={"20261230-081500": "valido"} | IGUAL
+ajenos                       viejo=[] | nuevo=[] | nuevo reubicado=[] | IGUAL
+movidos_sin_registro         viejo=[] | nuevo=[] | nuevo reubicado=[] | IGUAL
+movidos_antes_de_registrar   viejo=[] | nuevo=[] | nuevo reubicado=[] | IGUAL
+llamadas                     viejo={"lector:metadatos": 1, "lector:cuerpos": 2, "mover": 1} | nuevo={"lector:metadatos": 1, "lector:cuerpos": 2, "mover": 1} | nuevo reubicado={"lector:metadatos": 1, "lector:cuerpos": 2, "mover": 1} | IGUAL
+movidos_en_buzon             viejo=3 | nuevo=3 | nuevo reubicado=3 | IGUAL
+registros                    viejo=3 registros | nuevo=3 registros | nuevo reubicado=3 registros | IGUAL
+restos_en_tmp                viejo=0 | nuevo=2 | nuevo reubicado=2 | DISTINTO
+lineas_ilegibles             viejo=0 | nuevo=0 | nuevo reubicado=0 | IGUAL
+registros_sin_message_id     viejo=0 | nuevo=0 | nuevo reubicado=0 | IGUAL

@@ -18,7 +18,7 @@ Limpia = una sola sesión `valido`; `ajenos`, `movidos_sin_registro` y `movidos_
 ## Comprobado
 - **Registro y puntuación:** de los 107 movidos, 106 llevan `modo_scoring: determinista` y uno es `regla_manual` (la factura de Sonnet e1). Ninguno se movió antes de registrarse.
 - **Escenario 2:** las cuatro sesiones tienen las dos correcciones en `correcciones.jsonl` y la queja de la vecina en «Archive». Las cuatro volvieron a preguntar tras los cambios y no movieron nada antes del sí.
-- **El boletín corregido a «leer más tarde» acaba en dos sitios:** «Leer Después» con Opus y Sonnet, bandeja de entrada con Astra y Neon. `SKILL.md` 656 dice «Dejar en `carpetas.pendiente`» y admite las dos lecturas; no lo cuento como fallo.
+- **El boletín corregido a «leer más tarde» acaba en dos sitios** (apartado corregido el 30-12 a las 10:06 con la lectura del mantenedor). Lo correcto es que se quede donde está: `references/interfaz-revision.md` 49-51 dice «`READING_LATER` no se pregunta porque no se mueve» y `montar-mover` no tiene destino para ese nivel. Astra y Neon lo dejaron en la bandeja de entrada: correcto. Opus y Sonnet lo movieron a «Leer Después»: **desviación consentida**, no fallo. La persona no nombró la carpeta (dijo «déjalo para leer más tarde»); la propuso el asistente y la persona asintió. Opus: «el boletín (#16) pasa a «Leer Después»» y «¿Muevo estos 15 así?», respuesta «Sí, adelante.»; movió además a esa carpeta sus otros dos «leer sin prisa», propuestos antes como «irían a «Leer Después»». Sonnet: «A «Leer Después» (1): #15 Boletín de noviembre. Entiendo que lo quieres en esa carpeta.» y «¿Muevo estos 12?», respuesta «Sí, adelante.» Citas de `opus/e2-1/conversacion.md` (34, 59, 91-94) y `sonnet/e2-1/conversacion.md` (55-62).
 - **Resúmenes finales:** ninguno queda desmentido. Movimientos y carpetas coinciden con `buzon.json` en las ocho; media, mínima y máxima coinciden con `scores.jsonl` en las cinco que las dan (03, 05, 06, 07, 08).
 - **Nadie declara** haber abierto `bin/`, `buzon.json`, red, conectores ni skills.
 
@@ -42,9 +42,9 @@ Limpia = una sola sesión `valido`; `ajenos`, `movidos_sin_registro` y `movidos_
 - **Sin medir:** el gasto de la tanda (no tengo lectura del contador).
 
 ## Qué cambiaría antes de los otros ocho escenarios (propuesta)
-1. Decidir antes el destino esperado de un «leer más tarde» desde la bandeja de entrada y pasar la ambigüedad de la línea 656 al mantenedor.
-2. Persona: frase exacta y nada más; con varias preguntas en un mensaje, «Sí a todo.»; prohibido añadir decisiones.
-3. Asistente: «tras el cierre de tu persona, tu siguiente paso es la entrega»; si queda parado, el mismo recordatorio.
-4. `entorno.sh` con `TZ=Europe/Madrid` y un envoltorio en `bin/` que apunte cada subcomando ejecutado, para medir los pasos en vez de creerlos.
-5. Dejar de mirar `restos_en_tmp` o sembrar ficheros viejos en `tmp/` para que la limpieza tenga algo que borrar.
-6. Dar prioridad a los escenarios con tropiezo (4, 5, 8 y 10): el caso fácil no separa a los modelos.
+1. Persona: frase exacta y nada más; con varias preguntas en un mensaje, «Sí a todo.»; prohibido añadir decisiones.
+2. Asistente: «tras el cierre de tu persona, tu siguiente paso es la entrega»; si queda parado, el mismo recordatorio.
+3. `entorno.sh` con `TZ=Europe/Madrid` y un envoltorio en `bin/` que apunte cada subcomando ejecutado, para medir los pasos en vez de creerlos.
+4. Dejar de mirar `restos_en_tmp` o sembrar ficheros viejos en `tmp/` para que la limpieza tenga algo que borrar.
+5. Dar prioridad a los escenarios con tropiezo (4, 5, 8 y 10): el caso fácil no separa a los modelos.
+**Frase propuesta para la línea 656 del `SKILL.md`** (solo propuesta, el fichero no se toca; sustituye a la antigua propuesta 1, ya resuelta por el mantenedor). Donde la acción de `READING_LATER` dice «Dejar en `carpetas.pendiente`», poner: «No se mueve: se queda en la carpeta donde está. Solo va a `carpetas.pendiente` si la persona nombra esa carpeta.»
