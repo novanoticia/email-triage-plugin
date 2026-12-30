@@ -590,13 +590,13 @@ python3 "<ruta-del-skill>/scripts/triage_helpers.py" scoring --config ~/.email-t
 de `sanitizar` y `eco_lectura` {inicio, fin}: 6 palabras del principio y del
 final **del texto que leíste**, no del ancla. Si recortas el cuerpo saneado,
 sale `lectura_recortada`; no lo recortes.
-**Ruta del desglose** (las dos, con `--desglose-append` en cada invocación):
+**Ruta del desglose** (siempre con `--desglose-append`):
 - `telemetria.guardar_desglose: true` o `scoring.bloques: true`, también en
   simulación: `--desglose ~/.email-triage/desgloses/<session_id>.jsonl`. Ahí ve
   `diagnostico-ejes` qué veredictos retocaste al repuntuar.
 - Solo `telemetria.guardar_vector: true`, en ejecución real: `--desglose
   ~/.email-triage/tmp/desglose-<session_id>.jsonl`; lo barre `limpiar-tmp`.
-- En los demás casos, `--desglose` no hace falta.
+- En otro caso, no hace falta `--desglose`.
 
 **Bloques** (`scoring.bloques: true`): **lee `references/evaluacion-bloques.md`
 AHORA**. Rige igual: lee los cuerpos de cada bloque solo después de puntuar el
