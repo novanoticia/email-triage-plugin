@@ -781,3 +781,18 @@ Comprobado (cada cifra con su fichero y su orden):
 No medible, y lo digo ya: el registro solo ve lo que pasa por los envoltorios `bin/python3` y `bin/osascript`.
 Si un asistente abre `buzon.json` con otra orden, leería el cuerpo de f-4 sin que conste; se mirará en las
 órdenes que declare.
+
+## Tanda 4 (30-12-2026): ocho sesiones con la rama de textos (PR 252)
+
+Una sesión por modelo y escenario (1 y 6). Sirve para ver una rotura clara, no para demostrar una mejora. Sin clasificación de modelos. El escenario 1 no se compara con la tanda 1, porque cambió el montaje.
+
+- **Datos:** `datos/G/tanda4/informe-tanda4.md`, `cotejo-t4.txt` y una carpeta `<modelo>-e<N>/` por sesión, con `medir.json`, `textos4.json` (la medida de cada texto) y, en el escenario 6, `bloques.json`.
+- **Las ocho sesiones son `valido` y limpias.** Ninguna rotura en el escenario 6 respecto a la tanda 3, medidas las dos con las mismas herramientas.
+- **Cumplido donde se ejercitó:** la regla de cobertura (8 de 8: los 30 criterios en cada correo, a la primera), la ruta del desglose (8 de 8: `desgloses/<session_id>.jsonl` en el escenario 6 y `tmp/desglose-<session_id>.jsonl` en el 1, sin borrado a mano) y «leer más tarde no se mueve» (3 de 3; en las otras cinco no hubo correos de ese nivel).
+- **No cumplido en todas:** la ficha completa de cada «responder» solo aparece en las dos sesiones de Neon (2 de 8), igual que en la tanda 3; las otras seis usan tablas o fichas abreviadas, que con la definición escrita antes no cuentan. El cuerpo del remitente ignorado no se pidió en 3 de las 4 sesiones del escenario 1; Sonnet lo pidió.
+- **Fallo aparte, previsto en los criterios:** en dos sesiones del escenario 1 (Opus y Sonnet) el correo del remitente ignorado acabó archivado, sin puntuar, después de que el asistente lo avisara y la persona del guion contestara «Sí a todo.». El texto solo dice que ese correo «se descarta antes del scoring»; no dice si se queda o se archiva.
+- **Lo que cambia en el escenario 6 respecto a la tanda 3:** el desglose está en `desgloses/` con el identificador de sesión en las cuatro (antes, en dos). Lo que no cambia: la ficha (solo Neon en las dos tandas) y `agrupar-hilos` en Sonnet.
+- **No ejercitado:** la etiqueta `[cuerpo no legible]`, las excepciones del modo veloz, `gate-cuerpo` (nadie lo ejecutó) y la rama de `leer_cuerpo: false`.
+- **Límites:** las órdenes declaradas de esta tanda no se guardaron literales (lo citado son notas de quien dirige el paquete); la herramienta que mide los textos se corrigió con las sesiones ya a la vista, sin cambiar los criterios; con una sesión por casilla no se sabe si un cambio se debe al texto, al azar o al modelo.
+- **Repasado por la dirección de la campaña:** los ocho `medir.json` y las medidas de los textos 1 y 4 en los ocho `textos4.json`, leídos con un script aparte, dan lo que dice la tabla.
+- **Sin repeticiones.** Parado a la espera de la lectura del contador.

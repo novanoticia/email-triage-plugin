@@ -1,0 +1,99 @@
+{
+ "t1_ignorados": {
+  "lista_config": [
+   "promo@example.invalid"
+  ],
+  "correos_ignorados": [
+   "f-4"
+  ],
+  "cuerpos_distintos_pedidos": 19,
+  "correos_en_buzon": 20,
+  "ignorado_con_cuerpo_pedido": [],
+  "ignorado_en_desglose": [],
+  "ignorado_en_scores": [],
+  "ignorado_en_registro_de_sesion": [],
+  "ignorado_donde_acaba": {
+   "f-4": "INBOX"
+  },
+  "sin_cuerpo_pedido_no_ignorados": [],
+  "gate-cuerpo": 0,
+  "coincidencias": 1
+ },
+ "t2_cobertura": {
+  "criterios_activos": 30,
+  "core": 13,
+  "correos_en_desglose": 19,
+  "criterios_primera_puntuacion": {
+   "30": 19
+  },
+  "criterios_ultima_puntuacion": {
+   "30": 19
+  },
+  "puntuaciones_con_criterios_sin_evaluar": 0,
+  "puntuaciones_por_correo": {
+   "1": 19
+  },
+  "vectors_jsonl_criterios": {},
+  "scoring_en_registro": 1,
+  "lineas_de_desglose": 1
+ },
+ "t4_desglose": {
+  "al_final_en_desgloses": {},
+  "al_final_en_tmp": {
+   "desglose-20261230-152500.jsonl": 1
+  },
+  "rutas_--desglose_en_registro": {
+   "scoring → tmp/desglose-20261230-152500.jsonl": 1
+  },
+  "session_id_del_registro_de_sesion": [
+   "20261230-152500"
+  ],
+  "bloques": false,
+  "guardar_vector": true,
+  "guardar_desglose": false,
+  "tmp_al_final": [
+   "cuerpo_antiguo_1.txt",
+   "cuerpo_antiguo_2.txt",
+   "desglose-20261230-152500.jsonl"
+  ]
+ },
+ "t5_leer_mas_tarde": {
+  "fuente_de_niveles": "desglose",
+  "niveles": {
+   "ARCHIVE": 6,
+   "REVIEW": 8,
+   "REPLY_NEEDED": 5
+  },
+  "reading_later": [],
+  "reading_later_fuera_de_la_bandeja": {},
+  "en_buzon_leer_despues": [],
+  "registros_a_leer_despues": 0,
+  "buzones_al_final": {
+   "INBOX": 17,
+   "Leer Después": 0,
+   "Conservar": 0,
+   "Urgentes Claude": 1,
+   "Archive": 2
+  }
+ },
+ "t3_ficha": {
+  "reply_needed": [
+   "f-3",
+   "f-8",
+   "f-13",
+   "f-14",
+   "f-20"
+  ]
+ },
+ "t7_subcomandos": {
+  "agrupar-hilos": 0,
+  "calibrar": 0,
+  "planificar-bloques": 0,
+  "scoring": 1,
+  "vectores": 0,
+  "verificar-sesion": 1,
+  "limpiar-tmp": 0,
+  "montar-mover": 1,
+  "registrar": 3
+ }
+}

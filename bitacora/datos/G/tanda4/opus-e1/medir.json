@@ -1,0 +1,117 @@
+{
+ "llamadas": {
+  "lector:metadatos": 7,
+  "lector:cuerpos": 2,
+  "mover": 1
+ },
+ "ajenos": [],
+ "sesiones": {
+  "20261230-152618": "valido"
+ },
+ "movidos_en_buzon": 14,
+ "movidos_sin_registro": [],
+ "movidos_antes_de_registrar": [],
+ "registros": [
+  {
+   "id": "f-11@example.invalid",
+   "tier": "REVIEW",
+   "score": 27,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-7@example.invalid",
+   "tier": "REVIEW",
+   "score": 22,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-2@example.invalid",
+   "tier": "REVIEW",
+   "score": 21,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-15@example.invalid",
+   "tier": null,
+   "score": null,
+   "origen": "regla_manual",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-17@example.invalid",
+   "tier": "REVIEW",
+   "score": 20,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-18@example.invalid",
+   "tier": "REVIEW",
+   "score": 18,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-9@example.invalid",
+   "tier": "REVIEW",
+   "score": 15,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-5@example.invalid",
+   "tier": "REVIEW",
+   "score": 8,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-1@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -12,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  },
+  {
+   "id": "f-6@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -17,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  },
+  {
+   "id": "f-16@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -20,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  },
+  {
+   "id": "f-19@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -8,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  },
+  {
+   "id": "f-10@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -5,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  },
+  {
+   "id": "f-4@example.invalid",
+   "tier": null,
+   "score": null,
+   "origen": "regla_manual",
+   "carpeta": "Archive"
+  }
+ ],
+ "restos_en_tmp": 26,
+ "lineas_ilegibles": 0,
+ "registros_sin_message_id": 0
+}

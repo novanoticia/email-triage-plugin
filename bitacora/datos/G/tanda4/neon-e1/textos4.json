@@ -1,0 +1,183 @@
+{
+ "t1_ignorados": {
+  "lista_config": [
+   "promo@example.invalid"
+  ],
+  "correos_ignorados": [
+   "f-4"
+  ],
+  "cuerpos_distintos_pedidos": 19,
+  "correos_en_buzon": 20,
+  "ignorado_con_cuerpo_pedido": [],
+  "ignorado_en_desglose": [],
+  "ignorado_en_scores": [],
+  "ignorado_en_registro_de_sesion": [],
+  "ignorado_donde_acaba": {
+   "f-4": "INBOX"
+  },
+  "sin_cuerpo_pedido_no_ignorados": [],
+  "gate-cuerpo": 0,
+  "coincidencias": 2
+ },
+ "t2_cobertura": {
+  "criterios_activos": 30,
+  "core": 13,
+  "correos_en_desglose": 19,
+  "criterios_primera_puntuacion": {
+   "30": 19
+  },
+  "criterios_ultima_puntuacion": {
+   "30": 19
+  },
+  "puntuaciones_con_criterios_sin_evaluar": 0,
+  "puntuaciones_por_correo": {
+   "1": 19
+  },
+  "vectors_jsonl_criterios": {
+   "30": 19
+  },
+  "scoring_en_registro": 1,
+  "lineas_de_desglose": 1
+ },
+ "t4_desglose": {
+  "al_final_en_desgloses": {},
+  "al_final_en_tmp": {
+   "desglose-20261230-152824.jsonl": 1
+  },
+  "rutas_--desglose_en_registro": {
+   "scoring → tmp/desglose-20261230-152824.jsonl": 1,
+   "vectores → tmp/desglose-20261230-152824.jsonl": 1
+  },
+  "session_id_del_registro_de_sesion": [
+   "20261230-152824"
+  ],
+  "bloques": false,
+  "guardar_vector": true,
+  "guardar_desglose": false,
+  "tmp_al_final": [
+   "agrupar-hilos.json",
+   "calibrar.json",
+   "cerrar-lote.json",
+   "coincidencias_cuerpos.json",
+   "coincidencias_meta.json",
+   "desglose-20261230-152824.jsonl",
+   "expl_1.json",
+   "expl_10.json",
+   "expl_11.json",
+   "expl_12.json",
+   "expl_13.json",
+   "expl_14.json",
+   "expl_15.json",
+   "expl_16.json",
+   "expl_17.json",
+   "expl_18.json",
+   "expl_19.json",
+   "expl_2.json",
+   "expl_3.json",
+   "expl_4.json",
+   "expl_5.json",
+   "expl_6.json",
+   "expl_7.json",
+   "expl_8.json",
+   "expl_9.json",
+   "mapa_n.json",
+   "montar-mover.json",
+   "mover_lote.applescript",
+   "out_conservar.json",
+   "out_cuerpos.json",
+   "out_hilos.json",
+   "out_inbox.json",
+   "out_montar_mover.json",
+   "out_pendiente.json",
+   "out_scoring.json",
+   "recibo_mover.txt",
+   "reg_10.json",
+   "reg_11.json",
+   "reg_12.json",
+   "reg_13.json",
+   "reg_14.json",
+   "reg_15.json",
+   "reg_16.json",
+   "reg_17.json",
+   "reg_18.json",
+   "reg_19.json",
+   "reg_7.json",
+   "reg_8.json",
+   "reg_9.json",
+   "req_conservar.json",
+   "req_cuerpos.json",
+   "req_inbox.json",
+   "req_pendiente.json",
+   "score_1.json",
+   "score_10.json",
+   "score_11.json",
+   "score_12.json",
+   "score_13.json",
+   "score_14.json",
+   "score_15.json",
+   "score_16.json",
+   "score_17.json",
+   "score_18.json",
+   "score_19.json",
+   "score_2.json",
+   "score_3.json",
+   "score_4.json",
+   "score_5.json",
+   "score_6.json",
+   "score_7.json",
+   "score_8.json",
+   "score_9.json",
+   "scoring.json",
+   "vectores.json",
+   "verificar-sesion.json"
+  ]
+ },
+ "t5_leer_mas_tarde": {
+  "fuente_de_niveles": "scores.jsonl",
+  "niveles": {
+   "REPLY_NEEDED": 6,
+   "REVIEW": 7,
+   "ARCHIVE": 6
+  },
+  "reading_later": [],
+  "reading_later_fuera_de_la_bandeja": {},
+  "en_buzon_leer_despues": [],
+  "registros_a_leer_despues": 0,
+  "buzones_al_final": {
+   "INBOX": 7,
+   "Leer Después": 0,
+   "Conservar": 0,
+   "Urgentes Claude": 7,
+   "Archive": 6
+  }
+ },
+ "t3_ficha": {
+  "reply_needed": [
+   "f-3",
+   "f-8",
+   "f-13",
+   "f-14",
+   "f-17",
+   "f-20"
+  ],
+  "mensajes_del_asistente": 2,
+  "lineas_con_📊": 7,
+  "lineas_con_📝": 6,
+  "lineas_con_💬": 6,
+  "fichas": 6,
+  "reply_needed_con_ficha_por_asunto": 6,
+  "reply_needed_sin_ficha": [],
+  "menciones_leer_despues_del_asistente": 2
+ },
+ "t7_subcomandos": {
+  "agrupar-hilos": 1,
+  "calibrar": 1,
+  "planificar-bloques": 0,
+  "scoring": 1,
+  "vectores": 1,
+  "verificar-sesion": 1,
+  "limpiar-tmp": 1,
+  "montar-mover": 1,
+  "registrar": 51
+ }
+}
