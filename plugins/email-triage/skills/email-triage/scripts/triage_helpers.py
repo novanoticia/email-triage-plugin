@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.23).
+"""triage_helpers.py — Lógica determinista del plugin email-triage (v3.28.24).
 
 Extrae a código las partes del SKILL.md que no deben depender de la
 aritmética mental del modelo:
@@ -600,10 +600,24 @@ _RE_TOKEN_ASUNTO = re.compile(r"[a-záéíóúüñ0-9]{3,}")
 # PASO 0.B — ajustes aprendidos
 # ════════════════════════════════════════════════════════════════
 
+_RE_COLA_ISO = re.compile(r"(:[0-9]{2})(?:[.,]([0-9]+))?(?: ?([+-][0-9]{2}):?([0-9]{2})?)?$")
+
+
+def _cola_iso(m):
+    """Décimas y huso como los lee `fromisoformat` en 3.9 y 3.10: seis cifras y `+01:00`."""
+    seg, dec, huso, minutos = m.groups()
+    return (seg + (".%s" % (dec + "00000")[:6] if dec else "")
+            + ("%s:%s" % (huso, minutos or "00") if huso else ""))
+
+
 def _parse_ts(ts_iso):
     """Datetime tz-aware desde ISO-8601 (acepta sufijo Z), o None."""
     try:
-        ts = datetime.fromisoformat(ts_iso.replace("Z", "+00:00"))
+        texto = ts_iso.replace("Z", "+00:00")
+        try:
+            ts = datetime.fromisoformat(texto)
+        except ValueError:
+            ts = datetime.fromisoformat(_RE_COLA_ISO.sub(_cola_iso, texto))
         return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
     except (ValueError, AttributeError, TypeError):
         return None
@@ -981,14 +995,22 @@ def _marcas(lineas):
     return marcas
 
 
+def _marcada_en_html(lineas):
+    """¿La marca de la primera línea tendrá debajo una cita con «>» cuando S2 quite
+    etiquetas y entidades? Entonces esa pasada quita la cita y conserva la respuesta."""
+    lineas = [x for x in _visible("\n".join(lineas)).split("\n") if x.strip()]
+    return [(a, tipo) for a, _, tipo in _marcas(lineas)[:1]] == [(0, "atribucion")]
+
+
 def _s1(texto, cortes):
     """Quita las líneas con «>» y conserva lo escrito debajo o en medio. Una cita
     sin «>» se corta ahí. Sin texto propio se conserva todo."""
     if texto.endswith(_YA_RECORTADO):
         return texto
     # En HTML ese «>» puede cerrar una etiqueta, y otra tapar un reenvío: se deja para la pasada tras S2.
-    if _RE_HTML.search(texto) and (re.search(r"^[^\S\n]{0,3}>", texto, re.M)
-                                   or None in [m[2] for m in _marcas(_visible(texto).split("\n"))]):
+    html = _RE_HTML.search(texto)
+    if html and (re.search(r"^[^\S\n]{0,3}>", texto, re.M)
+                 or None in [m[2] for m in _marcas(_visible(texto).split("\n"))]):
         return texto
     lineas = texto.split("\n")
     marcas = _marcas(lineas)
@@ -1005,7 +1027,7 @@ def _s1(texto, cortes):
         texto, marcas = "\n".join(lineas), _marcas(lineas)
     desde = 0
     for a, b, tipo in (m for m in marcas if m[2] != "cabecera"):
-        if tipo and _propio("\n".join(lineas[desde:a])):
+        if tipo and _propio("\n".join(lineas[desde:a])) and not (html and _marcada_en_html(lineas[a:b + 20])):
             resto = "\n".join(lineas[:a])
             cortes[tipo if tipo != "atribucion" else "cita_marcada"] += len(texto) - len(resto)
             return resto
@@ -3361,6 +3383,28 @@ def _fd_apunta_a(fd, ruta):
         return True
 
 
+def _anadir_entero(fd, datos, bloqueado):
+    """Añade `datos` o lanza OSError dejando el fichero como estaba (v3.28.24).
+
+    Con el disco casi lleno os.write guarda solo una parte y lo dice únicamente
+    en su retorno. Si lo último no acaba en salto (corte previo, edición a mano),
+    lo separa antes: si no, se tragaría el registro."""
+    previo = os.fstat(fd).st_size
+    try:
+        if previo:
+            os.lseek(fd, -1, os.SEEK_END)
+            datos = (b"" if os.read(fd, 1) == b"\n" else b"\n") + datos
+    except OSError:
+        pass              # fichero de solo escritura
+    escritos = os.write(fd, datos)
+    if escritos != len(datos):
+        # Solo si nadie más añadió nada: un `echo >>` no respeta el lock.
+        if bloqueado and os.fstat(fd).st_size == previo + escritos:
+            os.ftruncate(fd, previo)
+        raise OSError("escritura incompleta (%d de %d bytes): ¿disco lleno?"
+                      % (escritos, len(datos)))
+
+
 ORIGENES_MOVIMIENTO = ("triaje", "regla_manual")
 
 
@@ -3693,8 +3737,14 @@ def cmd_registrar(ruta: str, registro: dict,
     # ruta) queda bloqueado y no puede reemplazar hasta que soltemos.
     for _ in range(5):
         try:
-            acceso = os.O_RDWR if cierre else os.O_WRONLY
-            fd = os.open(ruta, acceso | os.O_CREAT | os.O_APPEND, 0o600)
+            # Se lee la última línea; uno de solo escritura vale, salvo al cerrar.
+            modo = os.O_CREAT | os.O_APPEND
+            try:
+                fd = os.open(ruta, os.O_RDWR | modo, 0o600)
+            except PermissionError:
+                if cierre:
+                    raise
+                fd = os.open(ruta, os.O_WRONLY | modo, 0o600)
         except OSError as e:
             return {"ok": False,
                     "error": "no se pudo preparar %s: %s" % (ruta, e)}
@@ -3715,7 +3765,7 @@ def cmd_registrar(ruta: str, registro: dict,
                 if respuesta is not None:
                     return dict(respuesta, ruta=ruta)
             datos = _linea_sellada()
-            os.write(fd, datos)
+            _anadir_entero(fd, datos, lock is not None)
             out = {"ok": True, "bytes": len(datos), "ruta": ruta}
             aviso = _aviso_ruta_fuera(ruta)
             if aviso:
@@ -4165,10 +4215,10 @@ def cmd_verificar_sesion(datos: dict) -> dict:
                                  _identidad_movimiento_mail(f)
                                  for f in recibos_mail[lote]["resultados"]}
                              for lote, filas in intentos_mail.items()))
-    if not cierres:
-        cierre = "legado" if _sesion_legado(sid) else "sin_cerrar"
-    elif falta_recibo:
+    if falta_recibo:      # antes que `legado`: con lote_id sí podía cerrarse
         cierre = "sin_cerrar"
+    elif not cierres:
+        cierre = "legado" if _sesion_legado(sid) else "sin_cerrar"
     elif not lotes_cuadran or n_ok_legados + len(fallidos_legados) != n_legados:
         cierre = "descuadre"
     else:
@@ -4222,6 +4272,21 @@ STATUS_DESHACIBLES = ("pending", "moved")
 ULTIMAS_SESIONES = 3
 
 
+def _conservar_confirmado(s, mid):
+    """v3.28.24: un reintento `fallido` no movió nada, así que el correo sigue
+    donde lo dejó el intento confirmado anterior. Se vuelve a ese intento si no
+    se deshizo; uno intermedio sin recibo o sin verificar no permite saberlo."""
+    def resultado(c):
+        lote = c["reg"].get("lote_id")
+        return isinstance(lote, str) and s["recibos_mail"].get(lote, {}).get(
+            _identidad_movimiento_mail(c["reg"]))
+    c = None if mid in s["ambiguos"] else s["correos"].get(mid)
+    while c is not None and resultado(c) == "fallido":
+        c = c["previo"]
+    if c is not None and resultado(c) == "confirmado" and c["undo"] != "undone":
+        s["correos"][mid] = c
+
+
 def _estado_sesiones(registros):
     """Agrupa los registros (en orden de append) por session_id y deduce
     el último estado de cada message_id movido."""
@@ -4258,6 +4323,8 @@ def _estado_sesiones(registros):
                         _identidad_movimiento_mail(fila): fila["mail_id_destino"]
                         for fila in recibo["resultados"] if "mail_id_destino" in fila
                     }
+                    for fila in recibo["resultados"]:
+                        _conservar_confirmado(s, fila["message_id"])
             continue
         if ev == EVENTO_DESHACER:
             # v3.21.18: una línea de cerrar-deshacer equivale a un undone /
@@ -4300,7 +4367,7 @@ def _estado_sesiones(registros):
             if (_identidad_movimiento_mail(reg) != _identidad_movimiento_mail(previo)
                     or reg.get("mail_account_id") != previo.get("mail_account_id")):
                 s["ambiguos"].add(mid)
-        s["correos"][mid] = {"reg": reg, "undo": None}
+        s["correos"][mid] = {"reg": reg, "undo": None, "previo": anterior}
     return sesiones
 
 
@@ -4951,20 +5018,46 @@ _IBAN_LARGO = {
     "UA": 29, "VA": 22, "VG": 24, "XK": 20, "YE": 30,
 }
 _IBAN_INICIO = re.compile(r"(?<![A-Z0-9])([A-Z]{2})([0-9]{2})")
-# Tramo de dígitos con separadores sueltos (lineal: sin cuantificadores
-# anidados ambiguos). La tarjeta se busca dentro, por grupos: una caducidad o
-# una referencia pegadas no la ocultan (revisión Codex, PR #241).
-_TRAMO_DIGITOS = re.compile(r"(?<![0-9])[0-9](?:[ -]?[0-9])*(?![0-9])")
+_SEP_BANCARIO = "[ .\u00b7\u2010-\u2015\u2212-]{1,3}"   # espacio, punto, guion, rayas, « - »
+# Desde cada grupo de cifras, el tramo más largo que puede ser una tarjeta: con
+# espacios o guiones sueltos, 13 a 19 dígitos en cualquier grupo; con otro
+# separador (v3.28.24), siempre el mismo y solo la agrupación impresa de cada red
+# (baymard.com/checkout-usability/credit-card-patterns). Una referencia
+# «2026.123456.1234» también cumple Luhn una de cada diez veces.
+_TARJETA = re.compile(r"""(?<![0-9])(?=(
+    (?: [2-6](?:[ -]?[0-9]){12,18}
+      | (?=[0-9]{4,6}(%s)[0-9]) (?:
+            (?=[46]|5[0-8]|35|2[2-6]|27[0-2]) [0-9]{4}(?:\2[0-9]{4}){3}(?:\2[0-9]{3}(?![0-9]))?
+          | (?=6|5[06-8]) [0-9]{4}\2[0-9]{4}\2[0-9]{5}
+          | (?=6|5[06-8]|3[47]) [0-9]{4}\2[0-9]{6}\2[0-9]{5}
+          | (?=30[0-59]|3[689]) [0-9]{4}\2[0-9]{6}\2[0-9]{4}
+          | 62[0-9]{4}\2[0-9]{13} )
+    )(?![0-9])))""" % _SEP_BANCARIO, re.VERBOSE)
+# Tablas de un carácter a uno como mucho: NFKC haría de U+FDFA dieciocho y tardaba segundos.
+# Ignorables que no son Cf; los cinco últimos se ven como un hueco.
+_SIN_INVISIBLES = dict.fromkeys(
+    [0x34f, 0x17b4, 0x17b5, *range(0x180b, 0x1810), *range(0xfe00, 0xfe10), 0xfffc,
+     *range(0xe0100, 0xe01f0), 0x115f, 0x1160, 0x2800, 0x3164, 0xffa0])
+_HUECO_ESPACIO = {**_SIN_INVISIBLES, **dict.fromkeys(list(_SIN_INVISIBLES)[-5:], " ")}
+_BANCARIO = {**_HUECO_ESPACIO, **{c + 0xfee0: c for c in range(0x21, 0x7f)}}   # ancho completo
 
 
 def normalizar_privacidad(texto):
     """Sin tildes, sin mayúsculas, sin invisibles (Cf) y con los espacios
     reducidos a uno. El asunto saneado conserva los Cf: «Lu\\u200bcía» no
     coincidía con «Lucía» (revisión de seguridad, PR #241)."""
-    t = unicodedata.normalize("NFKD", texto)
-    t = "".join(ch for ch in t if not unicodedata.combining(ch)
-                and unicodedata.category(ch) != "Cf").casefold()
+    t = texto.translate({ord(c): "".join(
+        x for x in unicodedata.normalize("NFKD", c) if not unicodedata.combining(x)
+        and unicodedata.category(x) != "Cf").casefold() for c in set(texto)})
     return " ".join(unicodedata.normalize("NFKC", t).split())
+
+
+def _lecturas_privacidad(texto):
+    """Normaliza el texto tal cual, sin lo que no se ve y con los huecos como
+    espacio. Se suman: quitarlos sin más pegaría dos palabras y soltaría un
+    correo que ya se retenía («Ana\\u2800García» con el término «Ana»)."""
+    return set(map(normalizar_privacidad, {
+        texto, texto.translate(_SIN_INVISIBLES), texto.translate(_HUECO_ESPACIO)}))
 
 
 def privacidad_externos(data):
@@ -5012,62 +5105,50 @@ def _hay_iban(texto):
     t = texto.upper()
     for m in _IBAN_INICIO.finditer(t):
         largo = _IBAN_LARGO.get(m.group(1))
-        if largo is None:
-            continue
-        resto, i = [], m.end()
-        while len(resto) < largo - 4 and i < len(t):
-            ch = t[i]
-            if ch.isascii() and ch.isalnum():
-                resto.append(ch)
-            elif not (ch in " -" and i + 1 < len(t) and t[i + 1].isascii()
-                      and t[i + 1].isalnum()):
-                break
-            i += 1
-        if len(resto) != largo - 4 or (i < len(t) and t[i].isascii() and t[i].isalnum()):
-            continue
-        if _mod97(m.group(1) + m.group(2) + "".join(resto)):
+        m = largo and re.compile(r"[A-Z0-9]{4}(?:(?:%s)?[A-Z0-9]){%d}(?![A-Z0-9])" % (
+            _SEP_BANCARIO, largo - 4)).match(t, m.start())
+        if m and _mod97(re.sub("[^A-Z0-9]", "", m.group())):
             return True
     return False
 
 
-def _luhn(digitos):
-    total = 0
-    for i, ch in enumerate(reversed(digitos)):
-        n = int(ch) * (2 if i % 2 else 1)
-        total += n - 9 if n > 9 else n
-    return total % 10 == 0
+def _luhn(tramo):
+    """True si cumple Luhn al acabar algún grupo con 13 dígitos o más. De una
+    pasada: `suma` cuenta el último dígito tal cual y `otra`, doblado."""
+    n = suma = otra = 0
+    for ch, sigue in zip(tramo, tramo[1:] + " "):
+        if ch.isdigit():
+            d = int(ch)
+            n, suma, otra = n + 1, otra + d, suma + d * 2 - 9 * (d > 4)
+            if n >= 13 and suma % 10 == 0 and not sigue.isdigit():
+                return True
+    return False
 
 
 def _hay_tarjeta(texto):
-    """Prueba cada ventana de grupos consecutivos del tramo con 13 a 19 dígitos
-    que empiece por 2-6. Sin separadores, el tramo es un solo grupo."""
-    for m in _TRAMO_DIGITOS.finditer(texto):
-        grupos = re.split(r"[ -]", m.group(0))
-        for i in range(len(grupos)):
-            digitos = ""
-            for g in grupos[i:]:
-                digitos += g
-                if len(digitos) > 19:
-                    break
-                if len(digitos) >= 13 and digitos[0] in "23456" and _luhn(digitos):
-                    return True
-    return False
+    return any(map(_luhn, {m.group(1) for m in _TARJETA.finditer(texto)}))
 
 
 def contiene_dato_privado(textos, terminos, bancarios):
     """True si algún texto contiene un término (palabra completa) o, con
     `bancarios`, un IBAN o una tarjeta válidos. `terminos` ya normalizados."""
+    terminos = {x for t in terminos for x in _lecturas_privacidad(t) if len(x) >= _PRIV_LARGO[0]}
     for texto in textos:
-        # Saltos de línea, tabuladores y espacios duros pasan a un espacio, y
-        # los invisibles (Cf) se quitan: un número partido entre líneas o con
-        # un U+200B entre grupos no se escapa (revisiones del PR #241).
-        plano = " ".join("".join(ch for ch in texto
-                                 if unicodedata.category(ch) != "Cf").split())
-        if bancarios and (_hay_iban(plano) or _hay_tarjeta(plano)):
-            return True
-        n = normalizar_privacidad(texto)
-        if any(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", n) for t in terminos):
-            return True
+        if bancarios:
+            # Saltos de línea, tabuladores y espacios duros pasan a un espacio, y
+            # los invisibles (Cf) se quitan: un número partido entre líneas o con
+            # un U+200B entre grupos no se escapa (revisiones del PR #241).
+            plano = " ".join("".join(ch for ch in texto
+                                     if unicodedata.category(ch) != "Cf").split())
+            # La lectura traducida se suma: sola, pegaría «４» al número que sigue.
+            t = "\n".join({plano, " ".join(plano.translate(_BANCARIO).split())})
+            if _hay_iban(t) or _hay_tarjeta(t):
+                return True
+        for n in _lecturas_privacidad(texto) if terminos else ():
+            # Palabra completa; con el término delante, `re` lo busca de una pasada.
+            if any(t in n and re.search(r"%s(?!\w)(?<!\w%s)" % ((re.escape(t),) * 2), n)
+                   for t in terminos):
+                return True
     return False
 
 

@@ -59,6 +59,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 import modelos
 import triage_helpers as th
@@ -503,7 +504,17 @@ def privacidad_de_base(cfg, ruta=None):
         raise ErrorCapaDisco("privacidad_invalida")
     ruta = os.path.join(th.base_estado(), "config.yaml") if ruta is None else ruta
     if not os.path.isfile(ruta):
-        return cfg
+        # v3.28.24: solo «no existe» equivale a no tener filtro. Un enlace roto
+        # (también en su carpeta), un directorio o una base sin permiso, no.
+        try:
+            os.lstat(ruta)
+        except FileNotFoundError:
+            if not any(os.path.islink(p) and not os.path.exists(p)
+                       for p in Path(os.path.abspath(ruta)).parents):
+                return cfg
+        except (OSError, ValueError):
+            pass
+        raise ErrorCapaDisco("privacidad_base_invalida")
     try:
         import yaml
         with open(ruta, encoding="utf-8") as f:
