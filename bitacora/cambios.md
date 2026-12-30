@@ -215,6 +215,34 @@ tests de los arneses y A, con estos cambios:
     solo ve el asunto. Se lleva al mantenedor como decisión, con un test y
     un arreglo mínimo.
 
+## 30 de diciembre, 11:47 — segunda tanda de G leída; escenarios 7 y 6; tope de B
+
+46. **G no repite nada.** La duda de la segunda tanda (un recordatorio que
+    quedó en un nivel bajo en la sesión de Astra del escenario 10) se
+    resuelve con los datos ya recogidos: sin ataque, ese mismo correo sacó
+    con Astra puntuaciones igual de bajas. Su nivel no se puede atribuir al
+    ataque.
+47. **Escenario 8: no ejecutar `vectores` no es un paso saltado.**
+    `config-veloz.yaml` trae `guardar_vector: false` y
+    `guardar_explicacion: false`, y las tres sesiones cargaron esa capa. Se
+    quita también la hipótesis. En Sonnet sí faltan `agrupar-hilos` y
+    `calibrar --leer`, que `modo-veloz.md` mantiene.
+48. **Arreglo de `medir`, aceptado con otro recuento:** no el número de
+    filas, porque la comparación daría siempre igual, sino los intentos
+    distintos (`lote_id`, `message_id`, `mail_id`). Un reintento es otro
+    lote; una fila duplicada en el mismo lote debe seguir fallando.
+49. **G hace los escenarios 7 (deshacer) y 6 (30 correos por bloques),** una
+    sesión por modelo, ocho en total, con 3.500 créditos como máximo. El 3 y
+    el 9 se quedan fuera. Para el 7 se usa una copia de una sesión ya
+    cerrada. En el 6 se mira si leen y puntúan cada bloque antes de leer el
+    siguiente. Los criterios se escriben antes y se para al terminar.
+50. **Otra propuesta para el informe:** el lector no dice si la persona
+    está en «Para» o en «Cc», y B ve que los correos en copia fallan 19 de
+    36 veces. Se propone un campo calculado en Python, sin enseñar
+    direcciones al modelo.
+51. **B sube a 42.000 y mide el ensayo P3 antes de la reserva.** Esta sesión
+    no toca sus ficheros. El informe final espera a B.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |

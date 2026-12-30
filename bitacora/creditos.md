@@ -14,6 +14,7 @@ mantenedor. Nada de aquí es una estimación.
 | 30-12, 08:13 (E cerrado; PR 247, 248 y 249 fusionados) | 38.871 de 105.000 | 7.621 | 16.000 (E) | 66.129 |
 | 30-12, cierre de la primera tanda de G (ocho sesiones) | 44.546 de 105.000 | 5.675 | 18.000 (G) | 60.454 |
 | 30-12, 10:04 (B en marcha en otra sesión: piloto y primera tanda) | 50.588 de 105.000 | 6.042 | 34.000 (B) | 54.412 |
+| 30-12, 11:47 (segunda tanda de G cerrada; B sigue en su sesión) | 71.500 de 105.000 | 20.912 | ver «Situación» de las 11:47 | 33.500 |
 
 - **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
   segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
@@ -47,7 +48,7 @@ mantenedor. Nada de aquí es una estimación.
 | Bloque | Tope |
 |---|---|
 | A. Banco de correos | 10.000 |
-| B. Medición con varios modelos | 34.000 (era 26.000; subido el 30-12, 10:04, y sin los bancos públicos) |
+| B. Medición con varios modelos | 42.000 (26.000 al empezar; 34.000 desde el 30-12 a las 10:04, sin los bancos públicos; 42.000 desde las 11:47, con el ensayo P3 antes de la reserva) |
 | C. Detección de ataques | 9.000 |
 | D. Saneado | 4.000 |
 | E. Revisión y mutación | 16.000 |
@@ -76,4 +77,28 @@ Lectura del mantenedor: 50.588 de 105.000, el 48,2 % del bono. Quedan 54.412.
 - La tabla «Topes vigentes» de arriba es el reparto del 29-12 con el tope de
   B corregido; su total ya no es el que queda.
 - El aviso del 50 % (52.500) queda a 1.912 créditos de la última lectura.
+
+## Situación el 30 de diciembre a las 11:47
+
+Lectura del mantenedor: 71.500 de 105.000, el 68,1 % del bono. Quedan 33.500.
+El aviso del 50 % (52.500) quedó atrás en este tramo; el del 75 % son 78.750,
+a 7.250 créditos.
+
+| Bloque abierto | Tope | Gastado | Le queda |
+|---|---|---|---|
+| B. Medición con varios modelos | 42.000 | unos 22.400 (estimación de la sesión de B) | unos 19.600 |
+| G. Sesiones completas | 18.000 | unos 10.300 (lo que queda del contador tras restar B) | unos 7.700 |
+| de ellos, escenarios 7 y 6 (ocho sesiones) | 3.500 | 0 | 3.500 |
+| Informe final | 3.000 | 0 | 3.000 |
+| **Comprometido si B y G agotan su tope** | | | **unos 30.300** |
+| **Margen sin asignar** | | | **unos 3.200** |
+
+- El contador es uno solo y B corre a la vez en otra sesión: el reparto entre
+  B y G es una estimación del mantenedor, no una medida.
+- Segunda tanda de G (16 sesiones): unos 4.625 créditos, la diferencia entre
+  los 10.300 de ahora y los 5.675 del cierre de la primera.
+- Si G se queda en los 3.500 de esta tanda, comprometido son unos 26.100 y el
+  margen, unos 7.400. Lo que falta de G después de las sesiones (las cinco
+  instrucciones, el borrador del `SKILL.md` y su documento) sale de los 4.200
+  restantes de su tope.
 
