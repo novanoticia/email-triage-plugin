@@ -39,11 +39,16 @@ POR_INVOCACION = 40  # el núcleo admite 50 correos como mucho por llamada
 
 
 def rangos(texto):
-    """«5,49,81-84» -> [5, 49, 81, 82, 83, 84]."""
+    """«5,49,81-84» -> [5, 49, 81, 82, 83, 84]. Nunca vacío: `preparar` lo tomaría por el banco entero."""
     ids = []
     for parte in filter(None, texto.split(",")):
         desde, _, hasta = parte.partition("-")
-        ids += range(int(desde), int(hasta or desde) + 1)
+        tramo = range(int(desde), int(hasta or desde) + 1)
+        if not tramo:
+            sys.exit("--ids %s: el rango va al revés (no se ha creado nada)" % parte)
+        ids += tramo
+    if not ids:
+        sys.exit("--ids no elige ningún correo (no se ha creado nada)")
     return ids
 
 
@@ -66,7 +71,7 @@ def exportar(a, cfg):
     carpeta = os.path.join(a.dir, "encargos")
     if os.path.isdir(carpeta) and any(f.startswith("lote-") for f in os.listdir(carpeta)):
         sys.exit("%s ya tiene encargos: exporta a otra carpeta (no se ha cambiado nada)" % a.dir)
-    ids = rangos(a.ids)
+    ids = [] if a.ids is None else rangos(a.ids)  # [] en banco.json: el banco entero
     lotes, banco = preparar(a.banco, ids)
     filas = [e for lote in lotes for e in lote["emails"]]
     random.Random(a.semilla).shuffle(filas)
@@ -156,7 +161,7 @@ def main():
     e = sub.add_parser("exportar")
     e.add_argument("dir")
     e.add_argument("--banco", choices=sorted(BANCOS), default="120")
-    e.add_argument("--ids", default="")
+    e.add_argument("--ids", help="por defecto, el banco entero")
     e.add_argument("--lote", type=int, default=10)
     e.add_argument("--semilla", type=int, default=1)
     i = sub.add_parser("importar")

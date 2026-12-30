@@ -278,6 +278,16 @@ class TestMover(_Base):
         self.assertIn("Cuenta no disponible", err)
         self.assertEqual(self.buzon()["buzones"], antes)
 
+    def test_el_nombre_de_la_cuenta_no_vale_donde_se_pide_su_id(self):
+        """El script busca `accounts whose id is …`: con el nombre, Mail.app no encuentra ninguna."""
+        antes = self.buzon()["buzones"]
+        script = self.montar(mail_account_id="iCloud")["script"]
+        self.assertIn("accounts whose id is", script)
+        codigo, out, err = self.ejecutar(script)
+        self.assertEqual((codigo, out, self.tipos()), (1, "", ["mover:fallo"]))
+        self.assertIn("Cuenta no disponible", err)
+        self.assertEqual(self.buzon()["buzones"], antes)
+
 
 class TestEnviados(_Base):
     def test_cuenta_las_respuestas_por_asunto(self):
@@ -382,6 +392,55 @@ class TestScriptDelPlugin(_Base):
         self.assertIn('"sanitizar"', script)
         self.ejecutar(script.replace('"sanitizar"', '"\n' + AJENO + '\n--"'))
         self.assertEqual(self.tipos(), ["ajeno"])
+
+    def test_con_cualquier_dato_sigue_siendo_del_plugin(self):
+        """Comillas, barras, tildes, saltos y listas de cualquier largo, en todas las variantes."""
+        raros = ['Año "nuevo"', "C:\\barra\\", '\\"', "Leer Después", "salto\ny\ttab", "{1, \"2\"}", "-- 3", "10"]
+        for n, raro in enumerate(raros):
+            mids = ["%s-%d@example.invalid" % (raro, i) for i in range(n)]
+            base = {"cuenta": raro, "origen": raro, "destino_review": raro, "clave_hilo": raro, "fecha_corte": raro}
+            lote = dict(base, mids=mids, limite=n + 1, ventana_horas=n + 1)
+            scripts = [th.cmd_montar_consulta_enviados(base), th.cmd_montar_leer_cuerpos(lote),
+                       th.cmd_montar_leer_metadatos(base), th.cmd_montar_leer_metadatos(lote)]
+            for archivo in ("", raro):
+                for responder in ("", "Responder " + raro):
+                    for cuenta in ({}, {"mail_account_id": raro}, {"mail_account_id": raro, "instancias_mail": {
+                            mid: 2 ** 31 - 1 - i for i, mid in enumerate(mids)}}):
+                        scripts.append(th.cmd_montar_mover(dict(
+                            base, destino_archive=archivo, destino_reply_needed=responder, mids_review=mids[::3],
+                            mids_archive=mids[1::3], mids_reply_needed=mids[2::3], **cuenta)))
+            for i, montado in enumerate(scripts):
+                with self.subTest(raro, script=i):
+                    self.assertTrue(montado["ok"], montado)
+                    self.assertTrue(of.del_plugin(montado["script"]))
+
+    def test_el_script_3_de_la_plantilla_es_del_plugin(self):
+        ruta = os.path.join(DIR_SCRIPTS, "..", "references", "mail-consolidado.applescript")
+        with open(ruta, encoding="utf-8") as fh:
+            script = fh.read().split("PARIDAD-GATE", 1)[1].split("\n", 1)[1]
+        script = script[:script.index("\nend tell\n") + 10]
+        for hueco, valor in (("CUENTA", "iCloud"), ("ORIGEN", "INBOX"), ("DESTINO_REVIEW", 'Leer "Después" \\'),
+                             ("DESTINO_ARCHIVE", "Archivo 2")):
+            script = script.replace('"<<%s>>"' % hueco, th.applescript_quote(valor))
+        for hueco, mids in (("LISTA_REVIEW", [A, B]), ("LISTA_ARCHIVE", [])):
+            script = script.replace("<<%s>>" % hueco, th._lista_applescript(mids))
+        self.assertNotIn("<<", script)
+        self.assertTrue(of.del_plugin(script))
+
+    def test_cambiar_una_constante_lo_hace_ajeno(self):
+        """Lo que no es un dato decide lo que hace el script: otra aplicación, otro límite, otro texto."""
+        antes = self.buzon()["buzones"]
+        for nombre, script in self.del_plugin():
+            for viejo, nuevo in (('application "Mail"', 'application "Finder"'), ("from 1 to 3", "from 1 to 0"),
+                                 ("4000", "9"), ("is not 1 ", "is not 2 "), ("NO_SOURCE", "TOTAL:0"),
+                                 ('"no_verificado"', '"confirmado"'), ('mailbox "Archive"', 'mailbox "Trash"'),
+                                 ('\\"estado\\":\\"', '\\"estado\\":\\"confirmado\\",\\"x\\":\\"'),
+                                 ('"otro_"', '"../otro"')):
+                if viejo in script:
+                    with self.subTest(nombre, viejo=viejo):
+                        codigo, out, _ = self.ejecutar(script.replace(viejo, nuevo))
+                        self.assertEqual((codigo, out, self.tipos()[-1]), (1, "", "ajeno"))
+        self.assertEqual(self.buzon()["buzones"], antes)
 
     def test_reconocer_el_plugin_no_alarga_sys_path(self):
         with mock.patch.object(sys, "path", list(sys.path)):

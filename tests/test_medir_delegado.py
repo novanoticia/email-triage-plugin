@@ -106,6 +106,16 @@ class TestExportar(_Base):
         self.assertEqual(json.loads(_leer(self.dir, "banco.json"))["ids"],
                          [5, 49, 81, 82, 83, 84])
 
+    def test_una_seleccion_vacia_no_exporta_el_banco_entero(self):
+        """`5-1` no elige ningún correo, y «ninguno» no es «todos»."""
+        for ids in ("5-1", "1-3,9-7", ",", ""):
+            with self.subTest(ids=ids):
+                self.dir = os.path.join(self.tmp, "vacia-" + ids)
+                with self.assertRaises(SystemExit) as ctx:
+                    self.exportar("--ids", ids)
+                self.assertIn("--ids", str(ctx.exception))
+                self.assertFalse(os.path.exists(self.dir))
+
     def test_sin_ids_va_el_banco_entero_en_lotes_de_diez(self):
         self.exportar()
         n = len(correos_ficticios.CORREOS)
