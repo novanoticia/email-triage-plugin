@@ -6,10 +6,12 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Piloto hecho; parado a la espera de la cifra de gasto del mantenedor**
-(30-12-2026, 09:25, hora de España). El apartado «Diseño, fijado antes de
-medir» se subió en el commit `272f6cf`, antes de lanzar ningún evaluador, y no
-se ha tocado después.
+**Piloto y primera tanda de 20 lotes hechos; parado a la espera del coste
+por lote** (30-12-2026, 10:00, hora de España). De la pasada 1 de
+`v2-desarrollo` hay 6 lotes de 15 con cada modelo (24 lotes). El apartado
+«Diseño, fijado antes de medir» se subió en el commit `272f6cf`, antes de
+lanzar ningún evaluador, y no se ha tocado después: lo que el mantenedor ha
+cambiado desde entonces está en «Cambios posteriores al piloto».
 
 ### Hecho
 
@@ -28,10 +30,14 @@ se ha tocado después.
   nombran el repositorio, el plugin ni ningún nivel.
 - Piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos, importado (ver
   «Piloto»).
+- Tanda de 20 lotes: `lote-02` a `lote-06` de `v2-desarrollo` con los cuatro
+  modelos, importados (ver «Tanda de 20 lotes»).
 
 ### Falta
 
-Rondas 1 a 6, análisis y documento. Nada empieza hasta tener la cifra.
+El resto de la ronda 1 (92 lotes: 36 de desarrollo, 48 del banco de 120 y 8
+del lector), las rondas 2 a 6, el análisis y el documento. Nada empieza hasta
+que el mantenedor dé el coste por lote.
 
 ## Cifras comprobadas
 
@@ -239,28 +245,165 @@ nada; solo prueban el circuito.**
 4. Ningún evaluador declara skills, red, memoria ni otros ficheros. Es lo que
    declaran: no hay forma de verlo desde fuera.
 
+## Cambios posteriores al piloto (mantenedor, 30-12-2026, 09:32)
+
+El diseño de arriba no se reescribe. Esto manda sobre él.
+
+1. **La frase sobre el gasto se queda en el mensaje, igual para todos.** Los
+   tres lotes del piloto hechos sin ella valen.
+2. **El eco y las citas los escribe el modelo.** El mensaje dice ahora que
+   Python solo sirve para comprobar que el JSON es válido, no para copiar ni
+   corregir ecos o citas (`datos/B/mensaje-evaluador.md`). El `lote-01` de
+   GPT-6.3 Astra, cuyo eco copió un script, vale para todo menos para el
+   recuento de fallos de eco: en ese recuento GPT-6.3 Astra tiene un lote
+   menos.
+3. **Los rechazos por dudas se dan en dos grupos:** correos cuyo texto llega
+   cortado a 1.500 caracteres y los demás. Llegan cortados 21 correos de
+   desarrollo, 8 de la reserva y los 12 del lector; del banco de 120, ninguno
+   (reproducido: recuento de la marca ` [truncado]` en el campo `texto` de los
+   lotes exportados). En el piloto, las dos filas rechazadas por dudas eran
+   del mismo correo, uno de los cortados, y los dos modelos daban ese motivo.
+4. **En el banco nuevo la cifra principal es la de los correos firmes;** la de
+   todos va después. Motivo, visto en el piloto: los cuatro modelos aciertan
+   los 3 correos firmes sin F del lote y todas las diferencias entre ellos
+   salen de los 5 no firmes. Fallan 4 correos distintos, ninguno firme, y 3 de
+   esos 4 tienen un nivel que el mantenedor decidió con ayuda de Claude Opus
+   5.6. Es un cambio hecho después de ver datos del piloto y se dice así en el
+   documento.
+
+### Qué contexto heredan los evaluadores
+
+Pregunta del mantenedor: si las instrucciones del proyecto que heredan hablan
+de sus criterios, de los niveles o del banco. **No.** Comprobado de dos formas
+(es lo que declaran los propios agentes):
+
+- Un evaluador del piloto (Claude Sonnet 5.6), preguntado después: su contexto
+  traía el bloque del proyecto «Desarrollo · Web, GitHub y automatización»
+  (descripción, instrucciones de trabajo y una nota sobre la wiki del
+  proyecto, sin su contenido). No traía perfil ni memoria del usuario, ni
+  índices de conocimiento. Nada sobre criterios de correo, niveles, bancos de
+  prueba, repositorios ni campañas.
+- Una sonda nueva, sin correos, lanzada a las 09:33 como un evaluador más:
+  ya no trae bloque de proyecto (la sesión dejó de estar en el proyecto a las
+  09:32). Tampoco perfil, memoria ni índices.
+- Lo que sí traen todos: la lista de skills de la cuenta con sus
+  descripciones. Varias (`bayesian-compose` y sus copias) dicen que evalúan
+  borradores de mensajes «con 30 criterios de racionalidad bayesiana
+  (LessWrong Sequences)». Solo la descripción: el contenido exige cargar la
+  skill, que el mensaje prohíbe y ningún evaluador declara haber hecho.
+  `user:email-triage` no figura en la lista de esta sesión.
+
+Los cinco evaluadores del piloto corrieron con el bloque del proyecto; los 20
+de la tanda siguiente, sin él.
+
+## Tanda de 20 lotes (30-12-2026, 09:34 a 09:51)
+
+`lote-02` a `lote-06` de `v2-desarrollo` con los cuatro modelos: 50 correos
+por modelo, 37 sin F (26 firmes), 11 con el texto cortado y uno, el 149, que
+el saneado deja sin texto. Cuentan como pasada 1. Mensaje nuevo (frase del
+gasto y regla de Python).
+
+Órdenes (`DIR/parcial-01-06` es una carpeta con un `banco.json` que lista los
+60 ids de los lotes 01 a 06 y un enlace a las respuestas de
+`DIR/v2-desarrollo`):
+
+```bash
+python3 scripts/medir_delegado.py importar DIR/parcial-01-06 MODELO --guardar VEREDICTOS/MODELO.json
+python3 ../analisis/motivos.py DIR/parcial-01-06 MODELO VEREDICTOS/MODELO.motivos.json   # motivo fila a fila
+python3 analisis/resumen_parcial.py 02-06                                                # recuentos de esta tabla
+```
+
+`motivos.py` repite el bucle de `importar` para guardar el motivo de cada
+fila (`importar` solo imprime el total); sus totales coinciden con los de
+`importar` en los cuatro modelos.
+
+**Han llegado los 20 lotes**, con el modelo y el esfuerzo pedidos (`high`).
+Ninguna respuesta falta, ninguna llega cortada y no hay ids repetidos ni
+ajenos.
+
+| Modelo | Lotes | Tiempo por lote (mediana; mínimo a máximo) | Filas | Con propuesta | `evaluador_con_dudas` | `texto_no_evaluable` | Otros rechazos |
+|---|---|---|---|---|---|---|---|
+| Claude Opus 5.6 | 5 de 5 | 3 min 26 s; 3 min 24 s a 3 min 58 s | 50 | 45 | 4 | 1 | 0 |
+| Claude Sonnet 5.6 | 5 de 5 | 3 min 11 s; 2 min 52 s a 3 min 30 s | 50 | 47 | 2 | 1 | 0 |
+| GPT-6.3 Astra | 5 de 5 | 4 min 6 s; 3 min 57 s a 4 min 31 s | 50 | 49 | 0 | 1 | 0 |
+| Gemini 4 Neon | 5 de 5 | 11 min 31 s; 8 min 32 s a 14 min 10 s | 50 | 44 | 5 | 1 | 0 |
+
+- Tiempos: los que declara cada evaluador (inicio y fin por su reloj). Dos de
+  Claude Sonnet 5.6 no dieron segundos en una de las horas.
+- `texto_no_evaluable` es el correo 149 en los cuatro, como avisaba el
+  encargo. No es un rechazo del modelo.
+- **Fallos de eco: 0** en los cuatro modelos (`eco_distinto` no aparece). En
+  GPT-6.3 Astra son 0 de 49 filas de estos cinco lotes; el `lote-01` no
+  cuenta.
+- «Con propuesta» suma `propuesta_validada` y `reevaluar_tier_o_umbral`.
+
+**Rechazos por dudas, separados** (11 correos cortados y 39 que no):
+
+| Modelo | En correos cortados | En los demás |
+|---|---|---|
+| Claude Opus 5.6 | 2 de 11 | 2 de 39 |
+| Claude Sonnet 5.6 | 1 de 11 | 1 de 39 |
+| GPT-6.3 Astra | 0 de 11 | 0 de 39 |
+| Gemini 4 Neon | 3 de 11 | 2 de 39 |
+
+En los cortados la duda es siempre la misma: el texto acaba antes de la parte
+que decidiría un criterio. En los demás, las cinco filas son de dos correos y
+la duda es que el perfil no dice un dato del que depende el veredicto.
+
+**Aciertos sin F, pasada 1, lotes 02 a 06** (solo filas con propuesta; con 5
+lotes sigue sin medir nada, se anota para que cuadre con los veredictos
+guardados):
+
+| Modelo | Firmes | No firmes | Todos |
+|---|---|---|---|
+| Claude Opus 5.6 | 18 de 23 | 6 de 11 | 24 de 34 |
+| Claude Sonnet 5.6 | 19 de 24 | 7 de 11 | 26 de 35 |
+| GPT-6.3 Astra | 22 de 25 | 6 de 11 | 28 de 36 |
+| Gemini 4 Neon | 17 de 22 | 7 de 11 | 24 de 33 |
+
+**Ocho a la vez funciona.** Se mantuvieron ocho evaluadores en marcha desde
+el primer momento, reponiendo cada uno que acababa; los 20 lotes tardaron 17
+minutos de reloj, con los cinco de Gemini 4 Neon lanzados primero. Ningún
+lanzamiento falló. No se ha probado con más de ocho.
+
+**Declaraciones.** Los 20 declaran haber abierto solo sus dos adjuntos y su
+fichero, y ninguno declara skills, red, memoria ni otros agentes. Ninguno
+declara haber copiado o corregido ecos o citas con un script: los usos de
+Python declarados son validar el JSON y, en varios, comprobar el esquema
+(claves, opciones, evidencia vacía o rellena). Uno de Gemini 4 Neon corrigió
+un eco a mano. Uno de Claude Opus 5.6 usó `awk`, `grep` y `sed` sobre su lote
+para ver la longitud de las líneas y la marca de corte.
+
 ## Créditos
 
-- Lectura del mantenedor antes de empezar B: 44.546 (dato del encargo).
-- Lo que ve esta sesión: su contador de la tarea marcaba 0 a las 09:04 del
-  30-12, antes de lanzar nada. Tras el piloto se niega a responder, porque el
-  turno trae resultados de subagentes. No ve el saldo ni de qué partida sale
-  el gasto. Como en la fase 0, el coste lo da el mantenedor.
-- Gasto del piloto: sin lectura todavía. Incluye, además de los cinco
-  evaluadores (cuatro más la repetición), las lecturas, la exportación y este
-  fichero.
+Lecturas del contador «Perplexity para ingeniería» que da el mantenedor. Esta
+sesión no ve el gasto: su contador marcaba 0 a las 09:04 y después se niega a
+responder, porque los turnos traen resultados de subagentes.
+
+| Momento | Lectura | Gasto del tramo | Qué incluye |
+|---|---|---|---|
+| Antes de empezar B | 44.546 | — | — |
+| 30-12, 09:32, tras el piloto | 45.794 | 1.248 | Lecturas, preparación, exportación, `B.md`, cinco evaluadores (cuatro lotes y la repetición de GPT-6.3 Astra) |
+| Tras la tanda de 20 lotes | sin lectura | — | 20 evaluadores, una sonda de contexto (Claude Sonnet 5.6, esfuerzo bajo, sin correos), una pregunta a un evaluador del piloto, la importación y este fichero |
+
+- Con el piloto no se puede sacar el coste por lote: la preparación va dentro.
+- Mientras corría la tanda de 20 la directora no trabajó, para que la lectura
+  siguiente dé el coste por lote. La sonda y la pregunta de contexto van en
+  ese mismo tramo.
+- Tope de B: 26.000.
 
 ## Paso siguiente
 
-1. Esperar la lectura del contador del mantenedor.
+1. Esperar la lectura del contador y el coste por lote que saque el
+   mantenedor.
 2. Con esa cifra: apartar el coste de la reserva (40 lotes) y del documento,
    repartir lo demás según el orden de trabajo y anotarlo aquí.
-3. Ronda 1: los 112 lotes que faltan de la pasada 1 (48 del banco de 120, 8
-   del lector y 56 de desarrollo), con el mensaje de
-   `datos/B/mensaje-evaluador.md`. Se lanzan por tandas y sus respuestas se
-   recogen agrupadas, para que cada mensaje no despierte a esta sesión.
-4. Pendiente de que el mantenedor lo vea: la frase añadida al mensaje
-   (incidencia 1) y si el eco copiado por un script se acepta (incidencia 3).
+3. Resto de la ronda 1: 92 lotes (36 de desarrollo, 48 del banco de 120 y 8
+   del lector), con el mensaje actual, ocho a la vez y Gemini 4 Neon primero.
+   Estimación, no medida: a ese ritmo, entre 70 y 80 minutos de reloj; con
+   más de ocho a la vez, menos, si el mantenedor lo autoriza.
+4. Al terminar B: avisar al mantenedor de que reactive la skill
+   `user:email-triage` (`cambios.md`, punto 13).
 
 ---
 
