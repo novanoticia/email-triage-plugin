@@ -4,6 +4,16 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.27
+
+- **«Más», «como» y «así» ya no cuentan como palabras clave.** La calibración y
+  los ajustes aprendidos de tus correcciones ignoran más palabras corrientes, en
+  español (con tilde y sin ella) y en inglés. Antes ocupaban sitio entre las 15
+  palabras del historial y podían dar un punto a un correo cualquiera. Tus
+  `palabras_clave_boost` y `palabras_clave_penalizar` no cambian. Si usas el modo
+  veloz, la calibración guardada conserva las antiguas hasta que se rehace: a los
+  7 días, o antes si pides recalibrar.
+
 ## Novedades en v3.28.26
 
 Solo cambian instrucciones; los scripts hacen lo mismo que antes.
