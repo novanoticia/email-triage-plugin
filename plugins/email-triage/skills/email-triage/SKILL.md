@@ -695,7 +695,9 @@ aplicar siempre este principio:
 **Qué cuerpos se leen:**
 
 - **Remitente en `remitentes_ignorar`**: no leas su cuerpo; el correo se
-  descarta antes del scoring.
+  descarta antes del scoring y se queda donde está. Nómbralo en una línea aparte,
+  fuera de las preguntas por nivel: un «sí a todo» no lo mueve, solo una petición
+  expresa de la persona, como regla manual (4.I).
 - **Los demás**: si `puntuacion.leer_cuerpo: true` y hay extracto saneado, léelo
   aunque el asunto sea vago (salvo el pase rápido de 4.H) y aplica la regla de
   cobertura de 4.B. Si no, usa solo asunto y remitente.

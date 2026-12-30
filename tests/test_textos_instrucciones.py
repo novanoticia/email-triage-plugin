@@ -45,6 +45,13 @@ class TestTextosInstrucciones(unittest.TestCase):
     def test_no_se_lee_el_cuerpo_de_los_ignorados(self):
         self.assertIn("**Remitente en `remitentes_ignorar`**: no leas su cuerpo", self.d)
 
+    def test_un_ignorado_solo_se_mueve_si_la_persona_lo_pide(self):
+        ign = self.d[self.d.index("- **Remitente en"):self.d.index("- **Los demás**")]
+        for trozo in ("se queda donde está", "en una línea aparte",
+                      "fuera de las preguntas por nivel", "un «sí a todo» no lo mueve",
+                      "solo una petición expresa", "como regla manual (4.I)"):
+            self.assertIn(trozo, ign)
+
     def test_el_cuerpo_solo_se_lee_si_la_config_lo_permite(self):
         self.assertIn("**Qué cuerpos se leen:**", self.d)
         demas = self.d[self.d.index("- **Los demás**"):self.d.index("**Opcional**")]

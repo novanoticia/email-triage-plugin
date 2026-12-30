@@ -14,6 +14,8 @@ Solo cambian instrucciones; los scripts hacen lo mismo que antes.
   solo los core).
 - **Los `REPLY_NEEDED` se muestran siempre con la ficha completa**, salvo en modo
   veloz.
+- **Los remitentes ignorados se quedan donde están.** Se nombran en una línea
+  aparte y un «sí a todo» no los mueve; solo se mueven si lo pides expresamente.
 - **Los `READING_LATER` no se mueven:** se quedan donde están.
 - **`[cuerpo no legible]`** se describe como funciona: también sale con textos de
   menos de 30 caracteres que no llegan a tres palabras.
