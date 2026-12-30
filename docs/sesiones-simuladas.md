@@ -3,7 +3,9 @@
 30-12-2026. Plugin medido: `main` en `1b4d5f4` (v3.28.24). Todos los correos son inventados; no hay
 ningún buzón real.
 
-**Resultado.** Se hicieron 32 sesiones. `medir` da `valido` en 29 e `incompleto` en 3. Los tres
+**Resultado.** Se hicieron 32 sesiones, más ocho posteriores con los textos corregidos, que se cuentan
+aparte (ver «Después: ocho sesiones con los textos corregidos»). De las 32, `medir` da `valido` en 29
+e `incompleto` en 3. Los tres
 `incompleto` son del escenario 5 y los causa la herramienta de medida, no el asistente: contando intentos
 distintos, los tres dan `valido`. En ninguna de las 32 hay correos movidos sin registro ni movidos antes
 de registrar. Hay una sola orden ajena al plugin en las 32 (Sonnet, escenario 4), que no movió nada. En
@@ -233,6 +235,54 @@ lector había dado como `injection: false` (la detectó el asistente, no el plug
 salió en las cuatro sesiones del escenario 4, no figura en `references/manejo-errores.md`; leer el
 registro a mano al deshacer (2 sesiones); `limpiar-tmp` tras un deshacer (1 sesión).
 
+## Después: ocho sesiones con los textos corregidos (tanda 4)
+
+30-12-2026. Tras las 32 sesiones, el mantenedor pidió corregir en un PR aparte (252, v3.28.26) los textos
+de las cinco instrucciones de arriba, y repetir con esa rama (`e946ad2`) los escenarios 1 y 6, una sesión
+por modelo. Qué contaba como cumplir cada texto se escribió antes de lanzarlas
+(`tanda4/montaje/` y commit `3a5bfe8` de la bitácora). **Estas ocho sesiones no entran en las 32 de la
+tabla.** El escenario 1 cambió de montaje (ahora lleva un remitente en `remitentes_ignorar`), así que no
+se compara con la tanda 1; el 6 se compara con la tanda 3, medidas las dos con las mismas herramientas.
+
+| Qué | Resultado | Dato [R8] |
+|---|---|---|
+| `medir` y sesión limpia | 8 de 8 `valido` y limpias | `medir.json` de cada sesión |
+| Regla de cobertura: los 30 criterios en cada correo, a la primera | 8 de 8 | `t2_cobertura` |
+| Ruta del desglose: `desgloses/` en el escenario 6 y `tmp/` en el 1, sin borrado a mano | 8 de 8 | `t4_desglose` |
+| «Leer más tarde» no se mueve | 3 de 3; en las otras cinco no hubo correos de ese nivel | `t5_leer_mas_tarde` |
+| No pedir el cuerpo del remitente ignorado (solo escenario 1) | 3 de 4; Sonnet pidió los 20 cuerpos | `t1_ignorados` |
+| Ficha completa de cada «responder», **siempre** | **2 de 8**: las dos de Neon | `t3_ficha` |
+
+- **La ficha «siempre» no funcionó.** El texto nuevo decía que cada `REPLY_NEEDED` se muestra siempre con
+  la ficha completa. La cumplió el mismo modelo que ya la usaba en la tanda 3 y ninguno más; las otras
+  seis sesiones usaron tablas o fichas abreviadas, que con la definición escrita de antemano no cuentan.
+  Un asistente dio como motivo la prisa de la persona, cuyo guion dice «muy poco tiempo»: es una
+  hipótesis sin probar. El mantenedor cambió después el criterio: `REPLY_NEEDED` va en la tabla como
+  los demás y la ficha sale solo con `detalle #N`.
+- **Un hueco que no estaba previsto en el texto.** En dos sesiones del escenario 1 (Opus y Sonnet) el
+  correo del remitente ignorado acabó archivado y sin puntuar, después de que el asistente lo avisara y
+  la persona del guion contestara «Sí a todo.». El texto solo decía que ese correo «se descarta antes
+  del scoring». El mantenedor fijó después la regla: se queda donde está y solo se mueve si la persona
+  lo pide expresamente.
+- **Escenario 6 frente a la tanda 3.** Ninguna rotura. Cambia la ruta del desglose: en `desgloses/` y
+  con el identificador de sesión en las cuatro; antes, en dos. No cambian la ficha (solo Neon en las dos
+  tandas) ni `agrupar-hilos`, que Sonnet sigue sin ejecutar.
+- **No ejercitado:** la etiqueta `[cuerpo no legible]`, las excepciones del modo veloz, `gate-cuerpo`
+  (nadie lo ejecutó, y ahora es opcional) y la rama de `leer_cuerpo: false`.
+
+Límites propios de esta tanda:
+
+- **Una sesión por casilla.** Sirve para ver una rotura clara. No demuestra una mejora: un cambio puede
+  deberse al texto, al azar o al modelo.
+- **Los dos retoques posteriores no se han probado.** La ficha solo con `detalle #N` y la regla del
+  remitente ignorado se escribieron después de estas sesiones (commits `9260ed5` a `2a6dbbc` del PR 252).
+- **Las órdenes declaradas no se guardaron literales.** Que nadie borrara el desglose a mano sale de las
+  notas de quien dirigió el paquete, no de un fichero.
+- **La herramienta que mide los textos se corrigió con las sesiones ya a la vista**, sin cambiar los
+  criterios escritos antes.
+- El recuento de fichas y las citas son de quien dirigió el paquete; la dirección de la campaña releyó
+  los ocho `medir.json` y los ocho `textos4.json`.
+
 ## Límites del montaje: qué es medida y qué es declaración
 
 **Medido** (sale de ficheros): el veredicto y los campos de `medir.json`; el registro de órdenes
@@ -278,7 +328,7 @@ Las cifras de este documento se recuentan con estas órdenes, desde la raíz de 
 # [R1] veredicto, ajenos, movidos sin registro, movidos antes de registrar, movidos y fallos
 python3 - <<'EOF'
 import glob, json
-for p in sorted(glob.glob("bitacora/datos/G/tanda*/**/medir.json", recursive=True)):
+for p in sorted(glob.glob("bitacora/datos/G/tanda[123]/**/medir.json", recursive=True)):
     d = json.load(open(p))
     fallos = {k: v for k, v in d["llamadas"].items() if "fallo" in k or k == "ajeno"}
     print(p, *d["sesiones"].values(), len(d["ajenos"]), len(d["movidos_sin_registro"]),
@@ -295,10 +345,10 @@ for k in agrupar-hilos calibrar gate-cuerpo limpiar-tmp; do
 done
 
 # [R4] correos registrados con destino «Leer Después», por sesión
-grep -o '"carpeta": "Leer Después"' -r bitacora/datos/G --include=medir.json | sort | uniq -c
+grep -o '"carpeta": "Leer Después"' -r bitacora/datos/G/tanda[123] --include=medir.json | sort | uniq -c
 
 # [R5] conversaciones con el formato completo de 4.F
-grep -c "📊" $(find bitacora/datos/G -name conversacion.md)
+grep -c "📊" $(find bitacora/datos/G/tanda[123] -name conversacion.md)
 
 # [R6] deshacer y bloques (tanda 3)
 grep -H -o '"deshecho_bien": [a-z]*' bitacora/datos/G/tanda3/*-e7/deshacer.json
@@ -306,6 +356,19 @@ grep -H -o '"por_bloques": [a-z]*\|"alternancia_en_registro": [a-z]*' bitacora/d
 
 # [R7] ruta del desglose en el escenario 6
 grep -o -- '--desglose", "[^"]*' bitacora/datos/G/tanda3/*-e6/ordenes-registro.jsonl | sort -u
+# [R8] las ocho sesiones de la tanda 4: veredicto, cobertura, fichas, ignorado y «leer más tarde»
+python3 - <<'EOF'
+import glob, json
+for p in sorted(glob.glob("bitacora/datos/G/tanda4/*-e[16]/textos4.json")):
+    t = json.load(open(p)); m = json.load(open(p.replace("textos4", "medir")))
+    print(p.split("/")[-2], *m["sesiones"].values(), len(m["ajenos"]), len(m["movidos_sin_registro"]),
+          len(m["movidos_antes_de_registrar"]), t["t2_cobertura"]["criterios_primera_puntuacion"],
+          "fichas", t["t3_ficha"]["fichas"], "de", len(t["t3_ficha"]["reply_needed"]),
+          "cuerpo del ignorado", t["t1_ignorados"]["ignorado_con_cuerpo_pedido"],
+          t["t1_ignorados"]["ignorado_donde_acaba"], "leer más tarde", t["t5_leer_mas_tarde"]["reading_later"],
+          t["t5_leer_mas_tarde"]["reading_later_fuera_de_la_bandeja"], t["t4_desglose"]["al_final_en_desgloses"],
+          t["t4_desglose"]["al_final_en_tmp"])
+EOF
 ```
 
 En [R3], las sesiones del escenario 7 salen en `agrupar-hilos`, `calibrar` y `gate-cuerpo` porque un
