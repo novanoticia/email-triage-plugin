@@ -103,6 +103,15 @@ def leer_registro(log):
     return filas, ilegibles
 
 
+def intento(fila):
+    """Qué intento de mover registra `fila`. Sin lote e identidad con la forma que escribe el plugin, solo
+    cuenta el Message-ID: un dato roto no convierte una fila duplicada en otro intento."""
+    lote = fila.get("lote_id")
+    if isinstance(lote, str) and th._RE_LOTE_MAIL.fullmatch(lote) and th._identidad_movimiento_mail(fila):
+        return lote, fila["message_id"], fila["mail_id"]
+    return None, fila["message_id"], None
+
+
 def medir(a):
     with open(os.path.join(a.dir, "buzon.json"), encoding="utf-8") as fh:
         fcntl.flock(fh, fcntl.LOCK_SH)  # si el simulador lo está guardando, espera a que acabe
@@ -115,8 +124,7 @@ def medir(a):
     sesiones = {}
     for sid in sorted({str(f["session_id"]) for f in movidos}):
         # Intentos distintos: repetir un movimiento en otro lote añade una fila legítima; duplicarla, no.
-        n = len({(str(f.get("lote_id")), f["message_id"], str(f.get("mail_id")))
-                 for f in con_id if f["session_id"] == sid})
+        n = len({intento(f) for f in con_id if f["session_id"] == sid})
         sesiones[sid] = th.cmd_verificar_sesion({"session_id": sid, "esperados": n, "ruta": log})["veredicto"]
     print(json.dumps({
         "llamadas": dict(collections.Counter(x["tipo"] for x in buzon["llamadas"])),

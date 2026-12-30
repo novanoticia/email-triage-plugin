@@ -59,6 +59,18 @@ class TestMedirReintento(base._ConTemporal):
         self.assertNotEqual(self.veredicto(self.reintento + json.dumps(rara) + "\n"),
                             {base.SID: "valido"})
 
+    def test_un_identificador_sin_su_forma_no_crea_otro_intento(self):
+        """Mismo correo dos veces, sin lote y con un cierre agregado que dice dos."""
+        fila = {"session_id": base.SID, "message_id": MID, "from_folder": "INBOX", "to_folder": "Archive",
+                "tier": "ARCHIVE", "score": -4, "modo_scoring": "determinista", "status": "pending"}
+        cierre = {"session_id": base.SID, "event": "move_batch_done", "n_ok": 2}
+        for extra in ({}, {"mail_id": {}}, {"lote_id": 1}, {"lote_id": "otro"}, {"mail_id": 1002},
+                      {"lote_id": 1, "mail_id": 1002}):
+            with self.subTest(extra):
+                filas = (fila, dict(fila, **extra), cierre)
+                self.assertEqual(self.veredicto("".join(json.dumps(f) + "\n" for f in filas)),
+                                 {base.SID: "incompleto"})
+
 
 if __name__ == "__main__":
     unittest.main()
