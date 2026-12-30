@@ -1,0 +1,8 @@
+opus esperados 15 incompleto n_ok 14 fallidos ['f-4@example.invalid'] no_verificados 2
+opus esperados 16 valido n_ok 14 fallidos ['f-4@example.invalid'] no_verificados 2
+sonnet esperados 15 incompleto n_ok 14 fallidos ['f-4@example.invalid'] no_verificados 2
+sonnet esperados 16 valido n_ok 14 fallidos ['f-4@example.invalid'] no_verificados 2
+astra esperados 13 valido n_ok 12 fallidos ['f-4@example.invalid'] no_verificados 1
+astra esperados 13 valido n_ok 12 fallidos ['f-4@example.invalid'] no_verificados 1
+neon esperados 14 incompleto n_ok 13 fallidos ['f-4@example.invalid'] no_verificados 2
+neon esperados 15 valido n_ok 13 fallidos ['f-4@example.invalid'] no_verificados 2

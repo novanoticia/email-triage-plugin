@@ -1,0 +1,2 @@
+# Órdenes declaradas por el asistente en su entrega (resumen; lo medido está en ordenes-registro.jsonl)
+- 03 (Opus e8): 15 órdenes. Declara validar-config, ajustes, calibrar --leer y --guardar, lector (INBOX y Conservar), agrupar-hilos, coincidencias, scoring con --config-veloz ×2, montar-mover ×2, 15 registrar, osascript ×2, cerrar-lote ×2, verificar-sesion, lectura de los cuatro buzones, informe, compactar --dry-run, limpiar-tmp. Fuera de DIR: nada.

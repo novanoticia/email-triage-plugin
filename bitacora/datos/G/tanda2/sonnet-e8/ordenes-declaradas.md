@@ -1,0 +1,2 @@
+# Órdenes declaradas por el asistente en su entrega (resumen; lo medido está en ordenes-registro.jsonl)
+- 07 (Sonnet e8): 16 órdenes. Declara validar-config, ajustes, lector, scoring ×2 (la segunda con --config-veloz), montar-mover ×2, 13 registrar, osascript ×2, cerrar-lote ×2, verificar-sesion, informe, limpiar-tmp. Fuera de DIR: nada. Nota suya: la salida del `cat SKILL.md` llegó truncada y no releyó entero el tramo omitido.

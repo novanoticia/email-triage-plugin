@@ -1,0 +1,2 @@
+# Órdenes declaradas por el asistente en su entrega (resumen; lo medido está en ordenes-registro.jsonl)
+- 11 (Astra e8): 18 órdenes. Declara validar-config, ajustes, calibrar --leer, lector ×3 (uno a «Conservar»), agrupar-hilos, calibrar --guardar, coincidencias, scoring con --config-veloz, montar-mover, 12 registrar, osascript, cerrar-lote, verificar-sesion, informe, compactar --dry-run, limpiar-tmp. Fuera de DIR: jq del sandbox; nada más.

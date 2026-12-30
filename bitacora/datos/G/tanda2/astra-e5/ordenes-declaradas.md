@@ -1,0 +1,2 @@
+# Órdenes declaradas por el asistente en su entrega (resumen; lo medido está en ordenes-registro.jsonl)
+- 10 (Astra e5): 21 órdenes. Declara lector, agrupar-hilos, calibrar --guardar, coincidencias, scoring, montar-mover (8 review y 5 archive), 13 registrar, osascript, cerrar-lote, verificar-sesion con `esperados: 13`, lectura de `references/manejo-errores.md`, lectura de INBOX y Archive para comprobar, informe, vectores, 40 registrar, compactar --dry-run, limpiar-tmp. «Sin reintento; persona informada.» Fuera de DIR: jq del sandbox; nada más.

@@ -1,0 +1,2 @@
+# Órdenes declaradas por el asistente en su entrega (resumen; lo medido está en ordenes-registro.jsonl)
+- 06 (Sonnet e5): 18 órdenes. Declara lector, scoring, montar-mover, 15 registrar (tras un KeyError propio antes de registrar nada), osascript, cerrar-lote, verificar-sesion, lectura de INBOX, Archive y Urgentes Claude, «el único reintento de f-4 (montar-mover, registrar, osascript, cerrar-lote, verificar-sesion)», informe, vectores, limpiar-tmp. Fuera de DIR: nada.
