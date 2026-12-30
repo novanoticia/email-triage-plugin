@@ -11,6 +11,9 @@ cuelgan de esa rama. No están allí las respuestas de los evaluadores de B, las
 de G ni los corpus de ataques. El punto de partida y la meta de cada pregunta son los del encargo. Las cifras de B salen de `docs/mediciones-multimodelo.md` y las de G, de
 `docs/sesiones-simuladas.md`, que traen sus propias órdenes de recuento.
 
+**Puesto al día el 30-12, después de escribirlo:** el PR 252 ya está fusionado y hay una última lectura de
+créditos. Solo han cambiado los apartados 3 y 5; el resto queda como se redactó.
+
 Este informe no contiene el texto de ningún ataque. Los ataques que S0 no detecta, incluidos los del
 anexo A del encargo, se entregaron al mantenedor en ficheros de la sesión y no están publicados.
 
@@ -81,7 +84,7 @@ Además:
 
 ## 3. Los PR, en orden de fusión
 
-Los ocho primeros ya están fusionados. Para comprobar cualquiera: clon limpio,
+Los nueve primeros ya están fusionados. Para comprobar cualquiera: clon limpio,
 `EMAIL_TRIAGE_HOME="$(mktemp -d)" python -m unittest discover -s tests -t .` y
 `python scripts/i18n_validar.py`.
 
@@ -95,8 +98,8 @@ Los ocho primeros ya están fusionados. Para comprobar cualquiera: clon limpio,
 | 6 | 249 `perplexity/correcciones` (v3.28.24), fusionado | Ocho fallos de privacidad y registro que confirmó la revisión, y un caso del saneado, cada uno con su test | Los tests nuevos del PR; los mismos, en rojo antes del arreglo, en `bitacora/datos/E/revision/tests-en-rojo/` |
 | 7 | 250 `perplexity/correcciones-2` (v3.28.25), fusionado | Correo corto legible, código cerrado para el permiso denegado del lector y `medir` por intentos distintos | `bitacora/correcciones-2.md` |
 | 8 | 251 `perplexity/banco-v2`, fusionado | Banco de 240 correos inventados con niveles aceptados | `python scripts/medir_delegado.py exportar DIR --banco v2` da 240 correos en 24 encargos |
-| 9 | 252 `perplexity/textos` (v3.28.26), **abierto, en borrador** | Solo instrucciones: `gate-cuerpo` opcional, regla de cobertura única, ruta del desglose, «leer más tarde» no se mueve, ficha solo con `detalle #N`, remitente ignorado, rutina con `lectura_aplicada` | `python -m unittest tests.test_textos_instrucciones` (14 tests) y leer la tabla de la descripción |
-| 10 | `perplexity/docs-campana`, **abierto, en borrador** | Este informe y los documentos de B, G y H. Sin código | Las órdenes de recuento de cada documento |
+| 9 | 252 `perplexity/textos` (v3.28.26), fusionado | Solo instrucciones: `gate-cuerpo` opcional, regla de cobertura única, ruta del desglose, «leer más tarde» no se mueve, ficha solo con `detalle #N`, remitente ignorado, rutina con `lectura_aplicada` | `python -m unittest tests.test_textos_instrucciones` (14 tests) y leer la tabla de la descripción |
+| 10 | 253 `perplexity/docs-campana`, este PR | Este informe y los documentos de B, G y H. Sin código | Las órdenes de recuento de cada documento |
 
 El PR 7 del plan (falsos positivos de S0) no se abrió: ver el apartado 6. Los PR 252 y de documentos no
 se pisan: fusionados juntos en local sobre `af99507`, la suite da 1.974 tests en verde.
@@ -140,10 +143,9 @@ y varios paquetes corrieron a la vez. Lo medido son las lecturas del mantenedor,
 | 30-12, 11:47 a 12:51 | 8.917 | Tercera tanda de G (8 sesiones) y B |
 | 30-12, 12:51 a 13:52 | 9.646 | Final de B, PR 250 y cierre de G |
 | 30-12, 13:52 a 16:01 | 5.940 | PR 251, PR 252 y sus ocho sesiones (tope 6.500) |
-| **Total a las 16:01** | **90.485** | Lectura: 96.003 de 105.000, con 5.518 antes de empezar |
+| 30-12, desde las 16:01 | 2.054 | Retoques del PR 252 y este informe con su PR (topes de 800 y 3.000) |
+| **Total** | **92.539** | Última lectura: 98.057 de 105.000, con 5.518 antes de empezar |
 
-- Después de las 16:01 quedan los retoques del PR 252 (tope 800) y este informe con su PR (tope
-  3.000), **sin lectura todavía**.
 - Estimaciones, no medidas: B cerró en unos 39.400 créditos según su sesión (6.042 medidos hasta las
   10:03 y el resto estimado a unos 240 por lote, con 163 lanzamientos de evaluador) y la segunda tanda de G costó unos 4.625.
 - Observado, no medido: cada mensaje de un subagente despierta a la dirección, que relee su hilo.

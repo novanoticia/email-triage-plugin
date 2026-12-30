@@ -379,3 +379,7 @@ deshacer no los usa; no cuentan. Los registros del escenario 10 no se publican.
 Los informes de cada tanda, con las pruebas de cada frase, están en `bitacora/datos/G/tanda1/informe.md`,
 `tanda2/informe-tanda2.md` y `tanda3/informe-tanda3.md`. El borrador adelgazado del `SKILL.md` y su
 ahorro medido están en la bitácora; no se ha probado con sesiones.
+
+---
+
+> Elaborado con asistencia de IA; requiere revisión humana.
