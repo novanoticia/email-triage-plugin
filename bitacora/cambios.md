@@ -244,6 +244,34 @@ tests de los arneses y A, con estos cambios:
 51. **B sube a 42.000 y mide el ensayo P3 antes de la reserva.** Esta sesión
     no toca sus ficheros. El informe final espera a B.
 
+## 30 de diciembre, 12:51 — tercera tanda de G aceptada; PR de tres arreglos; cierre de G
+
+52. **Tanda 3 de G aceptada, sin repeticiones.**
+53. **Un PR más, en borrador:** `perplexity/correcciones-2`, desde `main`,
+    versión 3.28.25, con tres arreglos y su test cada uno: el correo corto
+    (un texto de menos de 30 caracteres es legible si no viene de HTML y
+    tiene al menos tres palabras con letras; el umbral lo decide el
+    mantenedor), el error del lector (solo códigos cerrados, nunca el texto
+    de `stderr`; `mailapp_inaccesible` conserva su significado) y el recuento
+    de `medir` (intentos distintos; una fila duplicada en el mismo lote sigue
+    fallando). Revisión de Astra, suite, i18n y un solo push. No se fusiona.
+    El encargo reservaba la 3.28.25 al PR 8, que salió como 3.28.24 al no
+    abrirse el PR 7. Con este son siete PR abiertos en la campaña; quedan
+    por abrir el del banco y el de documentos, que harían nueve frente a los
+    ocho autorizados: se le dice al mantenedor.
+54. **«Para»/«Cc»:** solo diseño en el informe, sin código. Hoy nada usaría
+    ese dato, leerlo exige probar con un Mail real y no se ha medido que
+    ayude.
+55. **Cierre de G:** `docs/sesiones-simuladas.md`, las cinco instrucciones
+    que peor se cumplen o se entienden y el borrador adelgazado del
+    `SKILL.md` en la bitácora, con el ahorro medido. Del `SKILL.md` no sale
+    nada de seguridad, de confirmación antes de mover ni de verificación
+    final. El borrador no se prueba todavía: las ocho sesiones (escenarios 5
+    y 6) se harán solo si sobra saldo cuando B termine, y servirían para
+    detectar una rotura clara, no para demostrar que equivale al original.
+56. **B abre la reserva.** Esta sesión no toca sus ficheros. El informe final
+    espera a B. Tope de este tramo: 4.000 créditos para los puntos 53 y 55.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |

@@ -15,6 +15,7 @@ mantenedor. Nada de aquí es una estimación.
 | 30-12, cierre de la primera tanda de G (ocho sesiones) | 44.546 de 105.000 | 5.675 | 18.000 (G) | 60.454 |
 | 30-12, 10:04 (B en marcha en otra sesión: piloto y primera tanda) | 50.588 de 105.000 | 6.042 | 34.000 (B) | 54.412 |
 | 30-12, 11:47 (segunda tanda de G cerrada; B sigue en su sesión) | 71.500 de 105.000 | 20.912 | ver «Situación» de las 11:47 | 33.500 |
+| 30-12, 12:51 (tercera tanda de G cerrada; B abre la reserva) | 80.417 de 105.000 | 8.917 | sin reparto del mantenedor entre B y G | 24.583 |
 
 - **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
   segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
@@ -101,4 +102,18 @@ a 7.250 créditos.
   margen, unos 7.400. Lo que falta de G después de las sesiones (las cinco
   instrucciones, el borrador del `SKILL.md` y su documento) sale de los 4.200
   restantes de su tope.
+
+## Situación el 30 de diciembre a las 12:51
+
+Lectura del mantenedor: 80.417 de 105.000, el 76,6 % del bono. Quedan 24.583.
+El aviso del 75 % (78.750) quedó atrás en este tramo; el del 90 % son 94.500,
+a 14.083 créditos.
+
+- Tope nuevo: 4.000 créditos como máximo para un PR de tres arreglos
+  (`perplexity/correcciones-2`) y para cerrar G sin sesiones nuevas.
+- Informe final: 3.000, sin gastar. Espera a B.
+- B: tope de 42.000. Esta sesión no sabe cuánto lleva gastado B a esta hora;
+  el mantenedor no ha dado reparto de este tramo.
+- Las ocho sesiones de prueba del borrador del `SKILL.md` no tienen
+  permiso: se harán solo si sobra saldo cuando B termine.
 
