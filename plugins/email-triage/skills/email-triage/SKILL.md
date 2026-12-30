@@ -592,7 +592,8 @@ final **del texto que leíste**, no del ancla. Si recortas el cuerpo saneado,
 sale `lectura_recortada`; no lo recortes.
 **Ruta del desglose** (las dos, con `--desglose-append` en cada invocación):
 - `telemetria.guardar_desglose: true` o `scoring.bloques: true`, también en
-  simulación: `--desglose ~/.email-triage/desgloses/<session_id>.jsonl`.
+  simulación: `--desglose ~/.email-triage/desgloses/<session_id>.jsonl`. Ahí ve
+  `diagnostico-ejes` qué veredictos retocaste al repuntuar.
 - Solo `telemetria.guardar_vector: true`, en ejecución real: `--desglose
   ~/.email-triage/tmp/desglose-<session_id>.jsonl`; lo barre `limpiar-tmp`.
 - En los demás casos, `--desglose` no hace falta.
@@ -996,7 +997,7 @@ los da `estado-log`).
 
 - No asumas que "urgente" en el asunto = urgente real (criterio 14: urgencia fabricada)
 - No muevas sin confirmación en modo `confirmacion`
-- En modo simulación, NUNCA ejecutar un `move` ni escribir en session_log o telemetría — solo correcciones.jsonl (y el desglose de `desgloses/`, que no alimenta el aprendizaje)
+- En modo simulación, NUNCA ejecutar un `move` ni escribir en session_log o telemetría — solo correcciones.jsonl (y el desglose de `guardar_desglose` o `bloques`, que no alimenta el aprendizaje)
 - Si el usuario pide "ejecuta" durante una simulación, confirmar explícitamente antes de pasar a sesión real
 - Si no puedes acceder a una carpeta, informa y pide verificar el nombre
 - Un tier sacado solo de remitente y asunto es «estimado»: dilo, y nunca lo muevas como triaje (solo como regla manual pedida por la persona, ver 4.I)
