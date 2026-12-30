@@ -6,8 +6,10 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Desarrollo y ensayo P3 medidos y analizados; parado, con la reserva sin
-abrir** (30-12-2026, 12:35, hora de España). Lo que se esperaba del ensayo y
+**Reserva en marcha (40 lotes), autorizada por el mantenedor a las 12:51;
+lo que se comprueba en ella está en «Reserva: fijado antes de lanzar»,
+subido antes de lanzarla.** Desarrollo y ensayo P3, medidos y analizados
+(30-12-2026, 12:35, hora de España). Lo que se esperaba del ensayo y
 cómo se decidía está en «Ensayo P3 en desarrollo: fijado antes de lanzar»,
 subido en el commit `5e0e620` antes de lanzarlo (11:49). Hay 122 lotes de
 desarrollo recibidos: pasada 1 completa (15 lotes por modelo), pasada 2 de
@@ -918,6 +920,51 @@ Escrito sin haber abierto la reserva.
 
 Para el informe queda la pregunta del mantenedor: si un boletín afín y flojo
 se lee o se archiva. No se ha cambiado ningún nivel del banco.
+
+## Reserva: fijado antes de lanzar (30-12-2026, 12:53)
+
+Encargo del mantenedor (12:51; contador 80.417 de 105.000, con G dentro; el
+tope de B sigue en 42.000).
+
+- **Qué se lanza:** los 10 lotes de `v2-reserva` con los cuatro modelos (40),
+  configuración actual, una pasada, el mismo mensaje y ocho a la vez. Sin P3
+  ni sus reglas.
+- **Relanzar:** solo si una respuesta falta o llega cortada, y se apunta. Una
+  respuesta completa no se repite, aunque el resultado sorprenda.
+- **Candidata principal: la 2 con la 3** (desactivar
+  `argument_screens_off_authority` y exigir valor, presión o una regla a
+  favor para `REVIEW`). Es la que más acierta en desarrollo, 218 de 259 filas
+  firmes, sin añadir errores graves. **Segunda: la 2 sola.** Las otras cinco
+  filas son informativas: con siete filas, alguna saldrá bien por azar.
+- **Criterio:** una propuesta **no se sostiene** si en la reserva la
+  diferencia en firmes contra la configuración actual es negativa o si suben
+  los errores graves. Si aguanta, se escribirá «no desmentida», nunca
+  «confirmada»: con 45 correos firmes sin F la reserva no puede confirmar una
+  mejora de 1 a 3 puntos.
+- **Una columna más**, además de aciertos y errores graves: correos de
+  `REVIEW` que acaban en `READING_LATER`. No son archivados por error, pero
+  tampoco son gratis. En desarrollo (filas; firmes y todos):
+
+| Fila | `REVIEW` que acaba en `READING_LATER`: firmes; todos |
+|---|---|
+| Configuración actual | 2; 10 |
+| 1 | 2; 8 |
+| 2 | 5; 15 |
+| 3 | 5; 15 |
+| 1 y 2 | 5; 13 |
+| 1 y 3 | 5; 13 |
+| 2 y 3 | 5; 16 |
+| 1, 2 y 3 | 5; 14 |
+
+- Con la reserva no se proponen ajustes nuevos ni se cambian pesos, umbrales
+  ni niveles.
+- `responsabilidad_personal` sola no se mide: queda escrita como prueba
+  futura.
+- Lo que se dará de la reserva: recuentos y rechazos (dudas en cortados y en
+  los demás), acierto sin F en firmes y en todos con su intervalo,
+  diferencias entre modelos correo a correo, acierto por nivel con
+  `READING_LATER` aparte, tipos de fallo y las siete filas. No hay repetición
+  en la reserva: es una pasada.
 
 ## Créditos
 
