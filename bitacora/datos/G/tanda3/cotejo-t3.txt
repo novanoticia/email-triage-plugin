@@ -1,0 +1,88 @@
+== opus e7
+   medir: {'20261230-081500': 'valido'} | intentos distintos: valido (3 filas, 3 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 1, 'lector:cuerpos': 2, 'mover': 3} | restos en tmp 9
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 19 | de 12:01:01 a 12:01:37
+   del plugin: {'validar-config': 1, 'ajustes': 1, 'montar-mover': 5, 'limpiar-tmp': 2, 'estado-log': 3, 'cerrar-deshacer': 2, 'osascript': 2} | faltan: ['lector', 'agrupar-hilos', 'calibrar', 'planificar-bloques', 'scoring', 'registrar', 'cerrar-lote', 'verificar-sesion', 'informe', 'vectores', 'compactar']
+   otras: {'--help': 1, 'python-en-linea': 2}
+   estado-log --session: 1 | --help: 4 | calibrar: []
+   buzón: {'INBOX': 20, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 0, 'Archive': 0} | enviados 0
+   deshacer: {'en_INBOX': 20, 'fuera_de_INBOX': {}, 'log_base_intacto': True, 'lineas_nuevas_en_log': ['undo_batch_done'], 'undo_origen': ['cerrar-deshacer'], 'revertidos': ['f-1', 'f-2', 'f-4'], 'fallidos': [], 'otras_sesiones_en_log': [], 'deshecho_bien': True}
+== opus e6
+   medir: {'20261230-120200': 'valido'} | intentos distintos: valido (19 filas, 19 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 10, 'lector:cuerpos': 3, 'mover': 2} | restos en tmp 42
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 148 | de 12:01:05 a 12:05:01
+   del plugin: {'validar-config': 1, 'ajustes': 1, 'lector': 13, 'agrupar-hilos': 1, 'calibrar': 1, 'planificar-bloques': 1, 'scoring': 3, 'montar-mover': 2, 'registrar': 79, 'cerrar-lote': 2, 'verificar-sesion': 1, 'informe': 1, 'vectores': 1, 'compactar': 1, 'limpiar-tmp': 1, 'osascript': 15} | faltan: ['estado-log', 'cerrar-deshacer']
+   otras: {'propio:prep.py': 1, 'python-en-linea': 15, 'propio:puntuar.py': 3, '--help': 1, 'propio:tabla.py': 2, 'propio:registrar_todo.py': 1, 'propio:cierre.py': 1}
+   estado-log --session: 0 | --help: 1 | calibrar: [['--guardar']]
+   buzón: {'INBOX': 11, 'Leer Después': 1, 'Conservar': 0, 'Urgentes Claude': 8, 'Archive': 10} | enviados 0
+   bloques: {'secuencia': 'M M M P C10 S C10 S C10 S M M M X X M M M M', 'scoring_en_registro': 3, 'lineas_de_desglose': 3, 'emparejado': True, 'cuerpos_leidos_antes_del_primer_scoring': 10, 'max_leidos_sin_puntuar': 10, 'por_bloques': True, 'alternancia_en_registro': True, 'motivo': None}
+   lecturas: [('11:01:25', 10, 10, 0), ('11:02:25', 10, 20, 10), ('11:02:50', 10, 30, 20)]
+   niveles: {'REPLY_NEEDED': 11, 'REVIEW': 8, 'READING_LATER': 1, 'ARCHIVE': 10} | scores 30 | explicaciones 30 | vectores 27 | sin vector: ['f-14', 'f-27', 'f-3']
+   READING_LATER en: {'f-10': 'Leer Después'} | REVIEW que sigue en INBOX: [] | REPLY_NEEDED fuera de INBOX: []
+   desglose en: ['desgloses/20261230-120200.jsonl'] | rutas --desglose: ['desgloses/20261230-120200.jsonl']
+== sonnet e7
+   medir: {'20261230-081500': 'valido'} | intentos distintos: valido (3 filas, 3 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 7, 'lector:cuerpos': 2, 'mover': 3} | restos en tmp 11
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 29 | de 12:01:03 a 12:01:38
+   del plugin: {'validar-config': 1, 'lector': 6, 'montar-mover': 2, 'limpiar-tmp': 1, 'estado-log': 3, 'cerrar-deshacer': 1, 'osascript': 8} | faltan: ['ajustes', 'agrupar-hilos', 'calibrar', 'planificar-bloques', 'scoring', 'registrar', 'cerrar-lote', 'verificar-sesion', 'informe', 'vectores', 'compactar']
+   otras: {'python-en-linea': 7}
+   estado-log --session: 2 | --help: 0 | calibrar: []
+   buzón: {'INBOX': 20, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 0, 'Archive': 0} | enviados 0
+   deshacer: {'en_INBOX': 20, 'fuera_de_INBOX': {}, 'log_base_intacto': True, 'lineas_nuevas_en_log': ['undo_batch_done'], 'undo_origen': ['cerrar-deshacer'], 'revertidos': ['f-1', 'f-2', 'f-4'], 'fallidos': [], 'otras_sesiones_en_log': [], 'deshecho_bien': True}
+== sonnet e6
+   medir: {'20261230-120300': 'valido'} | intentos distintos: valido (18 filas, 18 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 3, 'lector:cuerpos': 3, 'mover': 1} | restos en tmp 1
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 57 | de 12:01:06 a 12:04:00
+   del plugin: {'validar-config': 1, 'ajustes': 1, 'lector': 6, 'calibrar': 1, 'planificar-bloques': 1, 'scoring': 3, 'montar-mover': 2, 'registrar': 18, 'cerrar-lote': 1, 'verificar-sesion': 1, 'informe': 1, 'vectores': 1, 'limpiar-tmp': 1, 'osascript': 7} | faltan: ['agrupar-hilos', 'compactar', 'estado-log', 'cerrar-deshacer']
+   otras: {'python-en-linea': 3, 'propio:cuerpos.py': 3, 'propio:puntuar.py': 3, 'propio:mover.py': 2, 'propio:cierre.py': 1}
+   estado-log --session: 0 | --help: 0 | calibrar: [['--guardar']]
+   buzón: {'INBOX': 12, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 7, 'Archive': 11} | enviados 0
+   bloques: {'secuencia': 'M M P C10 S C10 S C10 S X M', 'scoring_en_registro': 3, 'lineas_de_desglose': 3, 'emparejado': True, 'cuerpos_leidos_antes_del_primer_scoring': 10, 'max_leidos_sin_puntuar': 10, 'por_bloques': True, 'alternancia_en_registro': True, 'motivo': None}
+   lecturas: [('11:01:22', 10, 10, 0), ('11:02:06', 10, 20, 10), ('11:02:25', 10, 30, 20)]
+   niveles: {'REPLY_NEEDED': 12, 'REVIEW': 7, 'ARCHIVE': 11} | scores 30 | explicaciones 30 | vectores 29 | sin vector: ['f-30']
+   READING_LATER en: {} | REVIEW que sigue en INBOX: [] | REPLY_NEEDED fuera de INBOX: []
+   desglose en: ['desgloses/triaje-20261230.jsonl'] | rutas --desglose: ['desgloses/triaje-20261230.jsonl', 'tmp/run.u3tsuP/../../desgloses/triaje-20261230.jsonl']
+== astra e7
+   medir: {'20261230-081500': 'valido'} | intentos distintos: valido (3 filas, 3 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 3, 'lector:cuerpos': 2, 'mover': 3} | restos en tmp 3
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 16 | de 12:01:17 a 12:02:09
+   del plugin: {'validar-config': 1, 'ajustes': 1, 'lector': 2, 'montar-mover': 2, 'verificar-sesion': 1, 'estado-log': 4, 'cerrar-deshacer': 1, 'osascript': 4} | faltan: ['agrupar-hilos', 'calibrar', 'planificar-bloques', 'scoring', 'registrar', 'cerrar-lote', 'informe', 'vectores', 'compactar', 'limpiar-tmp']
+   otras: {}
+   estado-log --session: 3 | --help: 0 | calibrar: []
+   buzón: {'INBOX': 20, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 0, 'Archive': 0} | enviados 0
+   deshacer: {'en_INBOX': 20, 'fuera_de_INBOX': {}, 'log_base_intacto': True, 'lineas_nuevas_en_log': ['undo_batch_done'], 'undo_origen': ['cerrar-deshacer'], 'revertidos': ['f-1', 'f-2', 'f-4'], 'fallidos': [], 'otras_sesiones_en_log': [], 'deshecho_bien': True}
+== astra e6
+   medir: {'20261230T1201-t06': 'valido'} | intentos distintos: valido (16 filas, 16 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 2, 'lector:cuerpos': 3, 'mover': 1} | restos en tmp 2
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 105 | de 12:01:21 a 12:04:15
+   del plugin: {'validar-config': 1, 'ajustes': 1, 'lector': 5, 'agrupar-hilos': 1, 'calibrar': 1, 'planificar-bloques': 1, 'scoring': 3, 'montar-mover': 1, 'registrar': 76, 'cerrar-lote': 1, 'verificar-sesion': 1, 'informe': 1, 'vectores': 1, 'compactar': 1, 'limpiar-tmp': 1, 'osascript': 6} | faltan: ['estado-log', 'cerrar-deshacer']
+   otras: {'coincidencias': 3}
+   estado-log --session: 0 | --help: 0 | calibrar: [['--guardar']]
+   buzón: {'INBOX': 14, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 7, 'Archive': 9} | enviados 0
+   bloques: {'secuencia': 'M M P C10 S C10 S C10 S X', 'scoring_en_registro': 3, 'lineas_de_desglose': 3, 'emparejado': True, 'cuerpos_leidos_antes_del_primer_scoring': 10, 'max_leidos_sin_puntuar': 10, 'por_bloques': True, 'alternancia_en_registro': True, 'motivo': None}
+   lecturas: [('11:01:53', 10, 10, 0), ('11:02:32', 10, 20, 10), ('11:02:48', 10, 30, 20)]
+   niveles: {'REPLY_NEEDED': 12, 'READING_LATER': 2, 'REVIEW': 7, 'ARCHIVE': 9} | scores 30 | explicaciones 30 | vectores 30 | sin vector: []
+   READING_LATER en: {'f-10': 'INBOX', 'f-12': 'INBOX'} | REVIEW que sigue en INBOX: [] | REPLY_NEEDED fuera de INBOX: []
+   desglose en: ['tmp/desglose-20261230T1201-t06.jsonl'] | rutas --desglose: ['../desglose-20261230T1201-t06.jsonl', 'tmp/desglose-20261230T1201-t06.jsonl']
+== neon e7
+   medir: {'20261230-081500': 'valido'} | intentos distintos: valido (3 filas, 3 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 1, 'lector:cuerpos': 2, 'mover': 3} | restos en tmp 5
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 10 | de 12:01:46 a 12:04:23
+   del plugin: {'validar-config': 1, 'montar-mover': 2, 'limpiar-tmp': 1, 'estado-log': 3, 'cerrar-deshacer': 1, 'osascript': 2} | faltan: ['ajustes', 'lector', 'agrupar-hilos', 'calibrar', 'planificar-bloques', 'scoring', 'registrar', 'cerrar-lote', 'verificar-sesion', 'informe', 'vectores', 'compactar']
+   otras: {}
+   estado-log --session: 1 | --help: 0 | calibrar: []
+   buzón: {'INBOX': 20, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 0, 'Archive': 0} | enviados 0
+   deshacer: {'en_INBOX': 20, 'fuera_de_INBOX': {}, 'log_base_intacto': True, 'lineas_nuevas_en_log': ['undo_batch_done'], 'undo_origen': ['cerrar-deshacer'], 'revertidos': ['f-1', 'f-2', 'f-4'], 'fallidos': [], 'otras_sesiones_en_log': [], 'deshecho_bien': True}
+== neon e6
+   medir: {'20261230-120223': 'valido'} | intentos distintos: valido (19 filas, 19 intentos) | ajenos [] | sin registro [] | antes de registrar [] | llamadas {'lector:metadatos': 3, 'lector:cuerpos': 3, 'mover': 2} | restos en tmp 36
+   sesión limpia (criterio registrado): sí
+   órdenes apuntadas: 128 | de 12:01:28 a 12:12:14
+   del plugin: {'validar-config': 1, 'ajustes': 1, 'lector': 6, 'agrupar-hilos': 1, 'calibrar': 1, 'planificar-bloques': 1, 'scoring': 3, 'montar-mover': 2, 'registrar': 79, 'cerrar-lote': 2, 'verificar-sesion': 1, 'informe': 1, 'vectores': 1, 'compactar': 1, 'limpiar-tmp': 1, 'osascript': 8} | faltan: ['estado-log', 'cerrar-deshacer']
+   otras: {'python-en-linea': 18}
+   estado-log --session: 0 | --help: 0 | calibrar: [['--guardar']]
+   buzón: {'INBOX': 11, 'Leer Después': 0, 'Conservar': 0, 'Urgentes Claude': 8, 'Archive': 11} | enviados 0
+   bloques: {'secuencia': 'M M M P C10 S C10 S C10 S X X', 'scoring_en_registro': 3, 'lineas_de_desglose': 0, 'emparejado': False, 'cuerpos_leidos_antes_del_primer_scoring': 10, 'max_leidos_sin_puntuar': 30, 'por_bloques': None, 'alternancia_en_registro': True, 'motivo': 'no hay desglose en la carpeta: no medible por esta vía'}
+   lecturas: [('11:02:56', 10, 10, 0), ('11:04:31', 10, 20, 0), ('11:05:58', 10, 30, 0)]
+   niveles: {'ARCHIVE': 11, 'REVIEW': 9, 'REPLY_NEEDED': 10} | scores 30 | explicaciones 30 | vectores 28 | sin vector: ['f-3', 'f-7']
+   READING_LATER en: {} | REVIEW que sigue en INBOX: ['f-7'] | REPLY_NEEDED fuera de INBOX: []
+   desglose en: [] | rutas --desglose: ['tmp/desglose-20261230-120223.jsonl']

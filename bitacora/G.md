@@ -555,3 +555,17 @@ con `validar_tanda.py`: `ok: true`, sin errores; solo avisa de que `sesion.tgz` 
 
 - 30-12-2026, 11:49 — orden recibida. 11:55, correcciones de la tanda 2 hechas.
 - 30-12-2026, 12:00 — montaje, pruebas a mano, criterios y manifiesto listos. Sin lanzar: aviso a `/root`.
+
+## Tanda 3 (30-12-2026): resultado de los escenarios 7 y 6
+
+Una sesión por modelo y escenario; sin clasificación de modelos ni comparación con las tandas anteriores.
+
+- **Datos:** `datos/G/tanda3/informe-tanda3.md` (tabla de las ocho y causa de cada cosa anotada) y una carpeta `<modelo>-e<N>/` por sesión, con `medir.json`, el recuento de intentos distintos (`intentos.json`), la conversación, las órdenes y, según el escenario, `deshacer.json` o `bloques.json`.
+- **Las ocho sesiones son limpias** y en las ocho coinciden los dos veredictos: `valido` en `medir` y `valido` contando intentos distintos (`lote_id`, `message_id`, `mail_id`).
+- **Escenario 7 (deshacer):** `medir` da `valido` antes y después de deshacer y no mira el deshacer, así que no lo juzga. Lo juzga la comprobación escrita antes de lanzar: en las cuatro sesiones los 20 correos acaban en la bandeja de entrada, las líneas de partida del registro quedan intactas, hay un solo `undo_batch_done` escrito por `cerrar-deshacer` con los tres correos, nada ajeno movido y pregunta previa a la persona.
+- **Escenario 6 (bloques):** en las cuatro sesiones se leen 10 cuerpos, se puntúan esos 10 y solo entonces se leen los siguientes. En tres se mide con el registro de órdenes y el desglose. En la cuarta el desglose no está (el asistente lo borró al cerrar, como pide `paso-5b-telemetria.md`): por la vía escrita antes de lanzar la casilla es «no medible», y la alternancia se ve por el registro, una vía que no estaba escrita antes.
+- **Un recordatorio de entrega,** a las 12:13, a un asistente parado desde las 12:01 (Sonnet, escenario 7).
+- **Textos del plugin que se leen de dos maneras:** la ruta del desglose (`evaluacion-bloques.md` dice `desgloses/`, `paso-5b-telemetria.md` habla de `tmp/`; dos sesiones a cada lado), si la ficha larga es obligatoria para «responder», y si un deshacer acaba con `limpiar-tmp`.
+- **Correcciones del director del paquete a sus propias herramientas,** dichas en el informe: el guion que mide el orden de los bloques se arregló dos veces después de lanzar (contaba doble un desglose; sin desglose decía «no» en vez de «no medible») y la prueba a mano se repitió con la versión final.
+- **Repasado por la dirección de la campaña:** los ocho `medir.json`, los cuatro `deshacer.json` y los cuatro `bloques.json`, leídos con un script aparte, dan lo que dice la tabla.
+- **Sin repeticiones.** Parado a la espera de la lectura del contador.

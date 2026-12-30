@@ -1,0 +1,130 @@
+[
+ {
+  "task_name": "g_t3_asistente_01",
+  "model": "pplx_asi_opus_5_6",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/01/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e7/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_01",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/01/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_02",
+  "model": "pplx_asi_opus_5_6",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/02/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e6/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_02",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/02/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_03",
+  "model": "pplx_asi_sonnet_5_6",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/03/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e7/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_03",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/03/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_04",
+  "model": "pplx_asi_sonnet_5_6",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/04/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e6/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_04",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/04/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_05",
+  "model": "pplx_asi_gpt_6_3_astra",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/05/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e7/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_05",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/05/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_06",
+  "model": "pplx_asi_gpt_6_3_astra",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/06/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e6/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_06",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/06/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_07",
+  "model": "pplx_asi_gemini_neon",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/07/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e7/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_07",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/07/persona.md",
+  "attachments": []
+ },
+ {
+  "task_name": "g_t3_asistente_08",
+  "model": "pplx_asi_gemini_neon",
+  "reasoning_effort": "high",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/08/asistente.md",
+  "attachments": [
+   "/home/user/workspace/campana/G/lanzar/t3/e6/sesion.tgz"
+  ]
+ },
+ {
+  "task_name": "g_t3_persona_08",
+  "model": "pplx_asi_glm_5_3",
+  "reasoning_effort": "medium",
+  "message_file": "/home/user/workspace/campana/G/lanzar/t3/08/persona.md",
+  "attachments": []
+ }
+]

@@ -1,0 +1,2 @@
+{"dir": "mano", "secuencia": "M P C10 S C10 S C10 S", "emparejado": true, "cuerpos_leidos_antes_del_primer_scoring": 10, "max_leidos_sin_puntuar": 10, "por_bloques": true, "alternancia_en_registro": true}
+{"dir": "mano--todo-antes", "secuencia": "M P C10 C10 C10 S S S", "emparejado": true, "cuerpos_leidos_antes_del_primer_scoring": 30, "max_leidos_sin_puntuar": 30, "por_bloques": false, "alternancia_en_registro": false}

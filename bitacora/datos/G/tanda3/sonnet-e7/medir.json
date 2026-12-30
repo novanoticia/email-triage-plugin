@@ -1,0 +1,40 @@
+{
+ "llamadas": {
+  "lector:metadatos": 7,
+  "lector:cuerpos": 2,
+  "mover": 3
+ },
+ "ajenos": [],
+ "sesiones": {
+  "20261230-081500": "valido"
+ },
+ "movidos_en_buzon": 0,
+ "movidos_sin_registro": [],
+ "movidos_antes_de_registrar": [],
+ "registros": [
+  {
+   "id": "f-2@example.invalid",
+   "tier": "REVIEW",
+   "score": 6,
+   "origen": "triaje",
+   "carpeta": "Urgentes Claude"
+  },
+  {
+   "id": "f-1@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -4,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  },
+  {
+   "id": "f-4@example.invalid",
+   "tier": "ARCHIVE",
+   "score": -4,
+   "origen": "triaje",
+   "carpeta": "Archive"
+  }
+ ],
+ "restos_en_tmp": 11,
+ "lineas_ilegibles": 0,
+ "registros_sin_message_id": 0
+}
