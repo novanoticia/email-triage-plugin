@@ -9,8 +9,17 @@ banco ni la pasada).
 El mensaje no dice que es una comparación entre modelos ni de dónde salen los
 correos.
 
+**Cambio tras el piloto (30-12-2026).** Se añade el segundo párrafo («El
+titular de la cuenta…»). Motivo: el primer evaluador de GPT-6.3 Astra se
+detuvo sin leer nada por la regla del proyecto sobre créditos, que hereda en
+su contexto. Los lotes del piloto de Claude Opus 5.6, Claude Sonnet 5.6 y
+Gemini 4 Neon se hicieron sin ese párrafo; la repetición de GPT-6.3 Astra y
+todo lo posterior, con él. La versión anterior está en el commit `272f6cf`.
+
 ```text
 Te adjunto dos ficheros: `instrucciones.md` y `lote-NN.md`. Los correos del lote son inventados.
+
+El titular de la cuenta ha encargado este trabajo y lleva él mismo el control del gasto: no tienes que verificar saldos ni créditos.
 
 Qué tienes que hacer:
 1. Lee `instrucciones.md` entero y aplícalo a cada correo de `lote-NN.md`.

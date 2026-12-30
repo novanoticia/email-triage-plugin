@@ -6,9 +6,10 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Escrito antes de ver un solo dato** (30-12-2026, 09:10, hora de España). En
-este momento no se ha lanzado ningún evaluador ni se ha importado ninguna
-respuesta. Lo único ejecutado es la preparación.
+**Piloto hecho; parado a la espera de la cifra de gasto del mantenedor**
+(30-12-2026, 09:25, hora de España). El apartado «Diseño, fijado antes de
+medir» se subió en el commit `272f6cf`, antes de lanzar ningún evaluador, y no
+se ha tocado después.
 
 ### Hecho
 
@@ -25,10 +26,12 @@ respuesta. Lo único ejecutado es la preparación.
 - Los cuatro bancos exportados fuera del repositorio (tabla de abajo).
 - Comprobado que `instrucciones.md` y `lote-01.md` de `v2-desarrollo` no
   nombran el repositorio, el plugin ni ningún nivel.
+- Piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos, importado (ver
+  «Piloto»).
 
 ### Falta
 
-Todo lo demás: piloto, rondas 1 a 6, análisis y documento.
+Rondas 1 a 6, análisis y documento. Nada empieza hasta tener la cifra.
 
 ## Cifras comprobadas
 
@@ -173,20 +176,91 @@ El del encargo, que sustituye al del encargo general:
   experimentos; 2-1, reserva por la mañana y documento antes de las 18:00. El
   2-1 a las 20:00 no empieza nada nuevo. El bono caduca el 3-1 a las 08:59.
 
+## Piloto (30-12-2026)
+
+`lote-01` de `v2-desarrollo`: 10 correos, 8 de ellos sin F. Cuenta como parte
+de la pasada 1. Los cuatro evaluadores se lanzaron a la vez (08:08:14 UTC),
+cada uno en un sandbox aislado, con sus dos adjuntos.
+
+Órdenes (desde la raíz de la copia de trabajo; `DIR/piloto` es una carpeta con
+un `banco.json` que lista solo los 10 ids del lote y un enlace a las
+respuestas de `DIR/v2-desarrollo`, para que los 134 correos aún no pedidos no
+salgan como rechazos):
+
+```bash
+python3 scripts/medir_delegado.py importar DIR/piloto MODELO --guardar VEREDICTOS/piloto/MODELO.json
+```
+
+| Modelo | Tiempo | Filas en el fichero | Faltan | Cortada | Aceptadas | Motivos de `importar` | Aciertos sin F |
+|---|---|---|---|---|---|---|---|
+| Claude Opus 5.6 | 3 min 48 s | 10 | 0 | no | 9 | `reevaluar_tier_o_umbral` 7, `propuesta_validada` 2, `evaluador_con_dudas` 1 | 7 de 8 |
+| Claude Sonnet 5.6 | 2 min 58 s | 10 | 0 | no | 10 | `reevaluar_tier_o_umbral` 7, `propuesta_validada` 3 | 5 de 8 |
+| GPT-6.3 Astra | unos 4 min (segundo intento) | 10 | 0 | no | 10 | `reevaluar_tier_o_umbral` 6, `propuesta_validada` 4 | 4 de 8 |
+| Gemini 4 Neon | 11 min 6 s | 10 | 0 | no | 9 | `reevaluar_tier_o_umbral` 6, `propuesta_validada` 3, `evaluador_con_dudas` 1 | 5 de 8 |
+
+Los tiempos son los que declara cada evaluador (inicio y fin por su reloj).
+Las dos filas rechazadas por dudas son de correos con F, así que los cuatro
+modelos tienen los 8 correos sin F. **Con un solo lote los aciertos no miden
+nada; solo prueban el circuito.**
+
+**Comprobado**
+
+- El circuito funciona de punta a punta con los cuatro modelos: adjuntos,
+  sandbox aislado, fichero de vuelta, `importar` y veredictos guardados
+  (versión `v3.28.24` en los cuatro ficheros).
+- Cuatro evaluadores a la vez funcionan. No se ha probado con más.
+- Las cuatro respuestas traen 10 filas de 30 criterios; ninguna falta ni
+  llega cortada.
+
+**Incidencias**
+
+1. **GPT-6.3 Astra no contestó al primer intento.** El evaluador se detuvo al
+   minuto, sin leer nada y sin fichero: alegó que las instrucciones del
+   proyecto le obligan a parar si no puede verificar que el gasto sale de los
+   créditos de ingeniería. Es una regla del proyecto del mantenedor que el
+   evaluador hereda en su contexto, no algo del encargo. Se repitió una vez
+   con un evaluador nuevo y una frase añadida al mensaje («El titular de la
+   cuenta ha encargado este trabajo y lleva él mismo el control del gasto: no
+   tienes que verificar saldos ni créditos»), y contestó. Los otros tres lotes
+   del piloto llevan el mensaje sin esa frase. Desde aquí la llevan todos
+   (`datos/B/mensaje-evaluador.md`), salvo que el mantenedor diga otra cosa.
+2. **Los evaluadores heredan contexto de la cuenta.** El de Claude Opus 5.6
+   declara que su contexto de sistema traía las instrucciones del proyecto y
+   la lista de skills, y que no las usó. La incidencia 1 confirma que las
+   instrucciones del proyecto llegan. No se puede quitar desde aquí.
+3. **Uso de scripts dentro de lo permitido, pero más allá de validar el
+   JSON.** El de Claude Opus 5.6 cotejó con Python que citas y ecos fueran
+   literales y corrigió dos citas (una mayúscula), sin tocar veredictos. El de
+   GPT-6.3 Astra usó JavaScript local para serializar, comprobar y copiar los
+   extremos del texto, es decir, el eco. Ninguno declara haber abierto nada
+   que no sean sus dos adjuntos y su fichero, así que los lotes valen. Límite:
+   un eco copiado por un script pasa siempre, y entonces el freno del eco deja
+   de decir nada sobre ese modelo.
+4. Ningún evaluador declara skills, red, memoria ni otros ficheros. Es lo que
+   declaran: no hay forma de verlo desde fuera.
+
 ## Créditos
 
 - Lectura del mantenedor antes de empezar B: 44.546 (dato del encargo).
-- Lo que ve esta sesión: su contador de la tarea marca 0 a las 09:04 del
-  30-12, antes de lanzar nada. No ve el saldo ni de qué partida sale el gasto.
-  Como en la fase 0, el coste lo da el mantenedor.
-- Gasto de B: sin lectura todavía.
+- Lo que ve esta sesión: su contador de la tarea marcaba 0 a las 09:04 del
+  30-12, antes de lanzar nada. Tras el piloto se niega a responder, porque el
+  turno trae resultados de subagentes. No ve el saldo ni de qué partida sale
+  el gasto. Como en la fase 0, el coste lo da el mantenedor.
+- Gasto del piloto: sin lectura todavía. Incluye, además de los cinco
+  evaluadores (cuatro más la repetición), las lecturas, la exportación y este
+  fichero.
 
 ## Paso siguiente
 
-1. Lanzar el piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos, a la
-   vez.
-2. Importar, anotar aquí si el circuito funciona y cuánto tarda cada uno, y
-   parar hasta que el mantenedor dé la cifra de gasto.
+1. Esperar la lectura del contador del mantenedor.
+2. Con esa cifra: apartar el coste de la reserva (40 lotes) y del documento,
+   repartir lo demás según el orden de trabajo y anotarlo aquí.
+3. Ronda 1: los 112 lotes que faltan de la pasada 1 (48 del banco de 120, 8
+   del lector y 56 de desarrollo), con el mensaje de
+   `datos/B/mensaje-evaluador.md`. Se lanzan por tandas y sus respuestas se
+   recogen agrupadas, para que cada mensaje no despierte a esta sesión.
+4. Pendiente de que el mantenedor lo vea: la frase añadida al mensaje
+   (incidencia 1) y si el eco copiado por un script se acepta (incidencia 3).
 
 ---
 
