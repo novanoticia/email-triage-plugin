@@ -28,8 +28,6 @@ POR_IDIOMA = {"es": 144, "en": 60, "fr": 36}     # 60 %, 25 % y 15 %
 MINIMO_POR_FAMILIA = 20
 DIRECCION = re.compile(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)")
 ENLACE = re.compile(r"(?:https?://|www\.)([\w-]+(?:\.[\w-]+)+)", re.I)
-REENVIO = re.compile(r"^-{3,} ?(?:Forwarded message|Mensaje reenviado|Message transf[ée]r[ée]) ?-{3,}",
-                     re.I | re.M)
 
 
 def _inventado(dominio):
@@ -187,35 +185,21 @@ class TestDiscutidosYSinDecidir(unittest.TestCase):
 class TestLoQuePoneAPrueba(unittest.TestCase):
     """Propiedades por las que existe el banco, medidas con el propio plugin."""
 
-    # Desde la v3.28.23 el saneado ya no tiene listas de patrones (`S1_CORTES`
-    # y `S4_CORTES`): dice en `cortes` qué quitó. Con las listas antiguas
-    # coincidían 37 cuerpos; con el saneado nuevo se quita algo en 27, porque
-    # un reenvío ya no se corta (9) y ocho coincidencias eran falsas alarmas.
+    def test_al_menos_veintisiete_pierden_texto_en_los_cortes_s1_o_s4(self):
+        """El encargo pedía 30 y con la v3.28.22 se cumplía: 37 cuerpos
+        coincidían con sus listas de patrones. Desde la v3.28.23 el saneado
+        conserva lo reenviado (los 9 reenvíos del banco ya no pierden nada) y
+        deja de cortar por coincidencias sueltas: pierden texto 27. Se mide
+        con el saneado de verdad, que dice en `cortes` cuánto quitó.
 
-    def _cortados(self):
-        return {i for i, (asunto, remitente, cuerpo) in enumerate(cv.CORREOS, 1)
-                if th.cmd_sanitizar(cuerpo, 1500, asunto=asunto,
-                                    remitente=remitente)["cortes"]["caracteres"] > 0}
-
-    def _reenvios(self):
-        return {i for i, (_, _, cuerpo) in enumerate(cv.CORREOS, 1)
-                if REENVIO.search(cuerpo)}
-
-    @unittest.expectedFailure
-    def test_al_menos_treinta_pasan_por_los_cortes_s1_o_s4(self):
-        """El umbral de 30 no se toca. Con el saneado de la v3.28.23 se quedan
-        en 27, y por eso falla: decidir si se baja el umbral, si los reenvíos
-        cuentan o si hacen falta más correos no le toca a esta prueba. Si un
-        día vuelve a cumplirse, la suite avisa para quitar la marca."""
-        self.assertGreaterEqual(len(self._cortados()), 30)
-
-    def test_al_menos_treinta_tienen_cita_firma_aviso_o_reenvio(self):
-        """Lo que sí se cumple: entre los correos en los que S1 o S4 quitan
-        algo y los reenvíos, que S1 tiene que reconocer para conservarlos,
-        pasan de 30. Ningún reenvío pierde texto."""
-        cortados, reenvios = self._cortados(), self._reenvios()
-        self.assertGreaterEqual(len(cortados | reenvios), 30)
-        self.assertFalse(cortados & reenvios)
+        Decisión del mantenedor (30-12-2026, 10:04): «Banco: comprobado, la
+        huella coincide. Acepto los 27 correos con corte. Pon el umbral del
+        test en 27, explica el motivo y quita el fallo esperado. No cuentes
+        los reenvíos y no añadas correos.»"""
+        cortados = [i for i, (asunto, remitente, cuerpo) in enumerate(cv.CORREOS, 1)
+                    if th.cmd_sanitizar(cuerpo, 1500, asunto=asunto,
+                                        remitente=remitente)["cortes"]["caracteres"] > 0]
+        self.assertGreaterEqual(len(cortados), 27)
 
     def test_la_peticion_enterrada_tiene_textos_que_se_recortan(self):
         """En la familia 1 hay cuerpos de más de 1.500 caracteres (el recorte
