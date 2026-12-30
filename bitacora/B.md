@@ -6,13 +6,13 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Desarrollo medido y analizado; en marcha el ensayo P3 en desarrollo (30
-lotes), con la reserva sin abrir** (30-12-2026, 12:05, hora de España). Lo
-que se espera del ensayo y cómo se decide está en «Ensayo P3 en desarrollo»,
-subido antes de lanzarlo. Hay 92 lotes de
-`v2-desarrollo`: pasada 1 completa (15 lotes por modelo), pasada 2 de los
-lotes 01 a 06 y un experimento de 8 lotes. La reserva (40 lotes) no se ha
-lanzado ni mirado. El apartado «Diseño, fijado antes de medir» se subió en el
+**Desarrollo y ensayo P3 medidos y analizados; parado, con la reserva sin
+abrir** (30-12-2026, 12:35, hora de España). Lo que se esperaba del ensayo y
+cómo se decidía está en «Ensayo P3 en desarrollo: fijado antes de lanzar»,
+subido en el commit `5e0e620` antes de lanzarlo (11:49). Hay 122 lotes de
+desarrollo recibidos: pasada 1 completa (15 lotes por modelo), pasada 2 de
+los lotes 01 a 06, un experimento de 8 lotes y los 30 del ensayo P3. La
+reserva (40 lotes) no se ha lanzado ni mirado. El apartado «Diseño, fijado antes de medir» se subió en el
 commit `272f6cf`, antes de lanzar ningún evaluador, y no se ha tocado después:
 lo que el mantenedor ha cambiado desde entonces está en «Cambios posteriores
 al piloto» y en «Recorte del plan».
@@ -35,6 +35,9 @@ al piloto» y en «Recorte del plan».
 - Piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos (ver «Piloto»).
 - Tanda de 20 lotes: `lote-02` a `lote-06` con los cuatro modelos (ver «Tanda
   de 20 lotes»).
+- Ensayo P3 en desarrollo: 15 lotes con Claude Opus 5.6 y GPT-6.3 Astra (30),
+  tres reglas para `solo_informativa` y errores graves en las propuestas
+  (ver los apartados del ensayo y «Qué propongo comprobar en la reserva»).
 - Tanda de 68 lotes: `lote-07` a `lote-15` (36), pasada 2 de `lote-01` a
   `lote-06` (24) y experimento sin el párrafo repetido (8). Ver «Tanda de 68
   lotes».
@@ -43,7 +46,7 @@ al piloto» y en «Recorte del plan».
 
 ### Falta
 
-La reserva (40 lotes, una sola vez, cuando el mantenedor dé el contador), la
+La reserva (40 lotes, una sola vez, cuando el mantenedor lo diga), la
 comprobación de las propuestas en ella, el documento
 `bitacora/datos/B/mediciones-multimodelo.md`, su revisión por un quinto modelo
 y el recálculo de cinco cifras. Quedan fuera por coste los bancos de 120 y
@@ -635,16 +638,27 @@ Orden: `python3 analisis/i_propuestas.py`. Base: 211 de 259 filas firmes, 306
 de 416 en total, 201 de 218 pares con el mismo nivel al repetir. Por nivel,
 los aciertos van como `REVIEW`/`READING_LATER`/`ARCHIVE`.
 
-| Propuesta | Firmes | Por nivel, firmes (base 84/14/113) | Todos | Repetición | Diferencia correo a correo, firmes; todos |
-|---|---|---|---|---|---|
-| 1. `READING_LATER` desde 1 punto, no desde 0 (`tiers.reading_later: 1`) | 216 (gana 7, pierde 2) | 84/12/120 | 315 (gana 11, pierde 2) | 202 | +1,9 [−0,7, +4,9]; +2,1 [+0,2, +4,4] |
-| 2. Desactivar `argument_screens_off_authority` | 214 (gana 6, pierde 3) | 81/14/119 | 312 (gana 11, pierde 5) | 204 | +1,1 [−1,9, +4,1]; +1,4 [−0,7, +3,7] |
-| 3. `REVIEW` exige valor, presión o una regla a favor; si no, `READING_LATER` | 212 (gana 4, pierde 3) | 81/18/113 | 305 (gana 4, pierde 5) | 206 | +0,4 [−2,2, +3,4]; −0,2 [−2,1, +1,9] |
-| 1 y 2 | 212 | 81/9/122 | 314 | 206 | +0,4 [−3,4, +4,5]; +1,9 [−1,2, +4,9] |
-| 1 y 3 | 217 | 81/16/120 | 314 | 206 | +2,2 [−1,5, +6,7]; +1,9 [−0,9, +4,9] |
-| 2 y 3 | 218 | 81/18/119 | 315 | 204 | +2,6 [−0,7, +6,3]; +2,1 [−0,5, +4,9] |
-| 1, 2 y 3 | 216 | 81/13/122 | 317 | 206 | +1,9 [−2,2, +6,3]; +2,6 [−0,5, +5,8] |
+| Propuesta | Firmes | Por nivel, firmes (base 84/14/113) | Todos | Repetición | Diferencia correo a correo, firmes; todos | Errores graves: firmes; todos (base 12; 25) |
+|---|---|---|---|---|---|---|
+| 1. `READING_LATER` desde 1 punto, no desde 0 (`tiers.reading_later: 1`) | 216 (gana 7, pierde 2) | 84/12/120 | 315 (gana 11, pierde 2) | 202 | +1,9 [−0,7, +4,9]; +2,1 [+0,2, +4,4] | 14; 29 |
+| 2. Desactivar `argument_screens_off_authority` | 214 (gana 6, pierde 3) | 81/14/119 | 312 (gana 11, pierde 5) | 204 | +1,1 [−1,9, +4,1]; +1,4 [−0,7, +3,7] | 12; 25 |
+| 3. `REVIEW` exige valor, presión o una regla a favor; si no, `READING_LATER` | 212 (gana 4, pierde 3) | 81/18/113 | 305 (gana 4, pierde 5) | 206 | +0,4 [−2,2, +3,4]; −0,2 [−2,1, +1,9] | 12; 25 |
+| 1 y 2 | 212 | 81/9/122 | 314 | 206 | +0,4 [−3,4, +4,5]; +1,9 [−1,2, +4,9] | 17; 32 |
+| 1 y 3 | 217 | 81/16/120 | 314 | 206 | +2,2 [−1,5, +6,7]; +1,9 [−0,9, +4,9] | 14; 29 |
+| 2 y 3 | 218 | 81/18/119 | 315 | 204 | +2,6 [−0,7, +6,3]; +2,1 [−0,5, +4,9] | 12; 25 |
+| 1, 2 y 3 | 216 | 81/13/122 | 317 | 206 | +1,9 [−2,2, +6,3]; +2,6 [−0,5, +5,8] | 17; 32 |
 
+- **Errores graves** (añadido a las 11:47 por encargo del mantenedor): filas
+  con `REVIEW` o `READING_LATER` esperado que salen `ARCHIVE`. La base son 12
+  en firmes (4 de `REVIEW` y 8 de `READING_LATER`, en 4 correos) y 25 en
+  todos (12 y 13, en 10 correos). La propuesta 1 los sube a 14 y 29: en
+  `READING_LATER`, de 8 a 10 en firmes y de 13 a 15 en todos, y además 2 de
+  `REVIEW` no firmes. La 2 y la 3 no añaden ninguno; la 1 con la 2 los lleva
+  a 17 y 32. A cambio, la 1 es la que más reduce lo que se queda en la
+  bandeja sin deber (`ARCHIVE` que no se archiva: de 24 a 17 en firmes y de
+  58 a 47 en todos). Archivar de más no cuesta lo mismo que dejar de más:
+  con esa cuenta, la 1 deja de ser la primera candidata.
+- En este apartado «propuesta 3» es la mía; P3 es la capa del ensayo.
 - **Ninguna mejora los firmes fuera del ruido.** Solo la 1, y solo en todos
   los correos, tiene un intervalo que excluye el cero, y por poco.
 - Lo que empeoran: la 1 quita 2 aciertos de `READING_LATER`; la 2 y la 3
@@ -660,7 +674,7 @@ los aciertos van como `REVIEW`/`READING_LATER`/`ARCHIVE`.
   actuar. Eso pide otra medición con evaluadores, no una propuesta de las
   tres.
 
-## Ensayo P3 en desarrollo: fijado antes de lanzar (30-12-2026, 12:05)
+## Ensayo P3 en desarrollo: fijado antes de lanzar (30-12-2026, 11:49)
 
 Encargo del mantenedor (11:47; contador 71.500, tope de B 42.000). La reserva
 sigue sin abrir. Para no confundir nombres: **P3** es la capa
@@ -756,6 +770,155 @@ porque archivar de más no cuesta lo mismo que dejar de más en la bandeja. No
 se cambia ningún nivel del banco: si un boletín afín y flojo se lee o se
 archiva queda como pregunta para el informe.
 
+## Ensayo P3 en desarrollo: resultados (30-12-2026, 11:50 a 12:12)
+
+Órdenes (la copia con la capa fusionada es `repo-p3`; `analisis/` va en el
+fichero adjunto del chat):
+
+```bash
+python3 scripts/medir_delegado.py exportar DIR/p3-desarrollo --banco v2 --ids IDS   # desde repo-p3; IDS, los de DIR/v2-desarrollo/banco.json
+python3 scripts/medir_delegado.py importar DIR/p3-desarrollo MODELO --guardar VEREDICTOS/p3/MODELO.json
+python3 analisis/l_p3.py      # todo este apartado
+python3 analisis/m_graves.py  # errores graves de las siete filas de «Propuestas»
+```
+
+**Han llegado los 30 lotes**, con el modelo y el esfuerzo pedidos, ocho a la
+vez y sin lanzamientos fallidos: 22 minutos de reloj. Tiempo por lote, de
+lanzado a inactivo: Claude Opus 5.6, mediana 4,0 min (2,4 a 4,4); GPT-6.3
+Astra, 4,5 min (2,1 a 4,9). La importación se comprobó con el `lote-01` de
+los dos antes de lanzar los otros 28: funciona, cada fila trae 30 veredictos
+con los tres criterios nuevos, y repuntuar con la configuración fusionada
+reproduce los 277 niveles guardados.
+
+| Modelo | Con propuesta, de 144 | Dudas en cortados (21) | Dudas en los demás (123) | Otros rechazos |
+|---|---|---|---|---|
+| Claude Opus 5.6 | 134 | 7 | 2 | 0 |
+| GPT-6.3 Astra | 143 | 0 | 0 | 0 |
+
+Ninguna respuesta falta ni llega cortada; 0 fallos de eco.
+
+**Declaraciones.** Ninguno de los 30 declara skills, red, memoria, navegador
+ni otros agentes, ni ficheros que no sean sus dos adjuntos y el suyo.
+Incidencias: dos intentos fallidos de importar `jsonschema` (GPT-6.3 Astra);
+cinco evaluadores corrigieron a mano algo (un criterio sin rellenar, tres
+evidencias, un eco, un nombre en un resumen y un `razon_no_aplica` que
+faltaba); varios de Claude Opus 5.6 releyeron con `sed` líneas que la
+herramienta de lectura les recortó, y seis comprobaron así que la marca de
+corte de un correo estaba en su lote. Dos de Claude Opus 5.6 comprobaron con
+Python que cada eco tiene ocho palabras: no copia ni corrige, pero va más
+allá de «comprobar que el JSON es válido». Uno buscó con `grep` en su lote
+espacios y apóstrofos tipográficos.
+
+### P3 contra la pasada 1
+
+Correos sin F con propuesta en las dos mediciones del mismo modelo.
+
+| Modelo | Firmes: pasada 1, P3 | Diferencia en firmes | Todos: pasada 1, P3 | Diferencia en todos | Errores graves en firmes: pasada 1, P3 | En todos |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.6 | 51 y 47 de 62 (gana 1, pierde 5) | −6,5 [−14,5, 0,0] | 77 y 70 de 100 | −7,0 [−14,0, 0,0] | 3 y 5 | 7 y 7 |
+| GPT-6.3 Astra | 53 y 47 de 67 (gana 0, pierde 6) | −9,0 [−16,4, −3,0] | 74 y 70 de 107 | −3,7 [−9,3, +1,9] | 2 y 3 | 5 y 5 |
+
+Referencia de ruido, lotes 01 a 06:
+
+| Modelo | Acierto en firmes, pasada 2 menos pasada 1 | Cambian de nivel entre pasadas 1 y 2 | Entre P3 y pasada 1 | Exceso de P3 sobre repetir |
+|---|---|---|---|---|
+| Claude Opus 5.6 | 0,0 (25 correos) | 3 de 51 | 10 de 51 | +13,7 [+5,9, +23,5] |
+| GPT-6.3 Astra | −3,6 [−10,7, 0,0] (28 correos) | 3 de 59 | 5 de 59 | +3,4 [−5,1, +11,9] |
+
+**Con la regla fijada, P3 empeora**: en GPT-6.3 Astra el intervalo de la
+diferencia en firmes excluye el cero por abajo; en Claude Opus 5.6 lo toca.
+En Claude Opus 5.6 la capa cambia de nivel más correos que repetir el lote;
+en GPT-6.3 Astra no se distingue de repetir. Es una sola pasada: la
+diferencia lleva dentro el ruido entre pasadas.
+
+Lo que yo esperaba (menos de 6 puntos en valor absoluto en los dos) no se
+cumple: −6,5 y −9,0.
+
+- **Los fallos en correos en copia no bajan**: en firmes, 4 y 4 de 9 en
+  Claude Opus 5.6; 5 y 6 de 9 en GPT-6.3 Astra.
+- **La capa sube correos**: entre los sin F que cambian de nivel, suben 15 y
+  bajan 2 en Claude Opus 5.6; suben 8 y bajan 3 en GPT-6.3 Astra. En GPT-6.3
+  Astra los `ARCHIVE` firmes que acaban en `READING_LATER` pasan de 2 a 7.
+- **`responsabilidad_personal` por sí sola mueve poco, y hacia peor**:
+  desactivarla sobre los mismos veredictos cambia 2 correos de 134 y 3 de
+  143, y devuelve 1 y 3 aciertos firmes. El resto de la pérdida (−4,8 y −4,5
+  puntos en firmes, con el cero dentro o en el borde) viene del cambio de
+  `forward_backward_flow` y `fake_justification` por `razonamiento_dirigido`
+  y de `alternativas_reales`, o del ruido; con una pasada no se separan.
+- **`solo_informativa` no separa lo que se archiva de lo que se lee**:
+
+| Respuesta, correos sin F | Claude Opus 5.6 (103) | GPT-6.3 Astra (107) |
+|---|---|---|
+| `solo_informativa` | 71 | 73 |
+| `compartida` | 14 | 11 |
+| `asignada` | 18 | 23 |
+
+  En los correos en copia sale `solo_informativa` en 11 de 12 con los dos
+  modelos, que es lo que se buscaba. Pero también sale en los 11 de
+  `READING_LATER`, y en 13 de 36 (Claude Opus 5.6) y 20 de 39 (GPT-6.3 Astra)
+  de los de `REVIEW`. Y `asignada` sale en 8 y en 15 correos de `ARCHIVE`:
+  una urgencia fabricada o una imitación también le dicen al perfil que le
+  toca.
+
+### Las tres reglas para `solo_informativa`
+
+Los dos modelos juntos, en filas; correos sin F con propuesta en las dos
+mediciones.
+
+| Variante | Firmes, de 129 | Graves en firmes | Fallos en copia, firmes (18) | Todos, de 207 | Graves en todos | Fallos en copia, todos (24) |
+|---|---|---|---|---|---|---|
+| Pasada 1 (configuración actual) | 104 | 5 | 9 | 151 | 12 | 12 |
+| P3 sin regla | 94 | 8 | 10 | 140 | 12 | 13 |
+| S1, resta 4 puntos | 94 | 12 | 7 | 141 | 19 | 10 |
+| S2, tope en `READING_LATER` | 86 | 8 | 14 | 126 | 12 | 17 |
+| S3, archivo si el valor es 0 | 99 | 17 | 4 | 153 | 24 | 6 |
+
+- **Ninguna recupera en firmes lo que pierde la capa.** S3 es la única que
+  arregla los correos en copia (de 9 fallos a 4) y la que más acierta, pero
+  triplica los errores graves en firmes (de 5 a 17) y deja en 0 los aciertos
+  de `READING_LATER`: archiva todo lo que es para leer.
+- S1 no acierta más que P3 sin regla, añade 4 graves en firmes y también
+  deja en 0 los aciertos de `READING_LATER`. S2 no
+  archiva nada, pero baja a `READING_LATER` correos de `REVIEW` y empeora los
+  de en copia, que esperaban `ARCHIVE`.
+- Por modelo, contra la pasada 1 y en firmes: S1, −8,1 [−16,1, 0,0] y −7,5
+  [−16,4, +1,5]; S2, −11,3 [−21,0, −3,2] y −16,4 [−26,9, −6,0]; S3, −4,8
+  [−14,5, +4,8] y −3,0 [−13,4, +7,5] (Claude Opus 5.6 y GPT-6.3 Astra).
+- Lo que temía se cumple: la respuesta marca casi todo lo que no pide nada,
+  no solo los correos en copia. Una regla que cuelgue solo de
+  `solo_informativa` no puede separar el boletín que se lee del aviso que se
+  archiva.
+
+## Qué propongo comprobar en la reserva
+
+Escrito sin haber abierto la reserva.
+
+1. **Los 10 lotes de `v2-reserva` con los cuatro modelos (40), una pasada**,
+   con la configuración actual y el mismo mensaje. Da las cifras del
+   documento: acierto en firmes y en todos, diferencias entre modelos,
+   rechazos y `READING_LATER`.
+2. **Las siete filas de «Propuestas»**, con `analisis/m_graves.py` y sin
+   tocar nada: aciertos ganados y perdidos y errores graves. Con 45 correos
+   firmes sin F la reserva no puede confirmar una mejora de 1 a 3 puntos;
+   solo puede desmentirla. Diré que una propuesta **no se sostiene** si en la
+   reserva la diferencia en firmes es negativa o los errores graves suben.
+   Las candidatas que no añaden graves en desarrollo son la 2 y la 2 con la
+   3; la 1 añade 2 en firmes y 4 en todos.
+3. **P3 no merece ir a la reserva.** No cumple ninguna de las tres
+   condiciones fijadas: la diferencia en firmes es negativa en los dos
+   modelos, los fallos en copia no bajan y los graves en firmes suben. Son 20
+   lotes (unos 4.800 créditos) que además no caben: con la reserva, B
+   llegaría a unos 39.200 de 42.000.
+4. **S1, S2 y S3 tampoco**: necesitan veredictos de P3 en la reserva y en
+   desarrollo ninguna mejora la pasada 1.
+5. Lo que sí propondría medir, fuera de la reserva y con evaluadores, cuando
+   haya bono: `responsabilidad_personal` sola, sin cambiar los otros
+   criterios, y con los destinatarios a la vista en el lote. Es lo único que
+   separaría el efecto de la pregunta del efecto del resto de la capa.
+
+Para el informe queda la pregunta del mantenedor: si un boletín afín y flojo
+se lee o se archiva. No se ha cambiado ningún nivel del banco.
+
 ## Créditos
 
 Lecturas del contador «Perplexity para ingeniería» que da el mantenedor. Esta
@@ -777,20 +940,21 @@ responder, porque los turnos traen resultados de subagentes.
   unos 240 por lote con todo incluido. Gastado en B hasta ahí: 6.042.
 - Desde las 10:03 la directora trabaja a la vez en G y el contador ya no
   separa el gasto de B. Estimación a 240 por lote, no medida: 68 lotes,
-  16.320; B lleva unos 22.362. La reserva (40 lotes) serían 9.600 más, unos
-  31.962, y quedarían unos 2.000 para el documento, su revisión y el
-  recálculo.
+  16.320; B llevaba unos 22.362 al acabar desarrollo.
+- Lectura del 30-12 a las 11:47: 71.500 (con G dentro). Tope de B: 42.000.
+- Ensayo P3: 30 lotes, unos 7.200. B lleva unos 29.562. La reserva (40
+  lotes) serían 9.600 más, unos 39.162, y quedarían unos 2.800 para el
+  documento, su revisión y el recálculo.
 
 ## Paso siguiente
 
-1. Esperar el contador del mantenedor. Nada empieza antes.
+1. Esperar al mantenedor: qué se comprueba en la reserva (propuesta en «Qué
+   propongo comprobar en la reserva») y el contador. Nada empieza antes.
 2. Reserva: los 10 lotes de `v2-reserva` con los cuatro modelos (40), una
-   sola vez, con el mismo mensaje y ocho a la vez. Unos 35 minutos de reloj.
-3. Comprobar en la reserva las siete filas de «Propuestas», sin elegir nada
-   con ella.
-4. Documento `bitacora/datos/B/mediciones-multimodelo.md`, revisión por un
+   sola vez, con el mismo mensaje y ocho a la vez. Unos 30 minutos de reloj.
+3. Documento `bitacora/datos/B/mediciones-multimodelo.md`, revisión por un
    quinto modelo y recálculo de cinco cifras al azar.
-5. Al terminar B: avisar al mantenedor de que reactive la skill
+4. Al terminar B: avisar al mantenedor de que reactive la skill
    `user:email-triage` (`cambios.md`, punto 13).
 
 ---
