@@ -72,6 +72,12 @@ class TestTextosInstrucciones(unittest.TestCase):
         self.assertIn("los correos sin cuerpo evaluable", self.p)
         self.assertNotIn("13 criterios core", self.d)
 
+    def test_el_comentario_del_config_dice_la_misma_regla(self):
+        cfg = plano(leer("config.yaml").replace("\n#", "\n"))
+        self.assertNotIn("contexto lo amerita", cfg)
+        self.assertIn('Se evalúan todos los que tengan "activo: true"', cfg)
+        self.assertIn("en modo veloz, solo los 13", cfg)
+
     def test_reply_needed_siempre_con_ficha_completa(self):
         ref = plano(leer("references", "interfaz-revision.md"))
         self.assertIn("Cada `REPLY_NEEDED` se muestra siempre con la ficha completa de 4.F", ref)

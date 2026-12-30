@@ -393,8 +393,8 @@ resiliencia:
 # - valores posibles con sus puntuaciones
 # - activo: true/false para activar/desactivar
 #
-# Los 13 criterios marcados como "core: true" se evalúan SIEMPRE.
-# Los demás se evalúan solo cuando el contexto lo amerita.
+# Se evalúan todos los que tengan "activo: true"; en modo veloz, solo los 13
+# marcados como "core: true" (regla de cobertura, SKILL.md 4.B).
 #
 # ═══════════════════════════════════════════════════════════════
 
