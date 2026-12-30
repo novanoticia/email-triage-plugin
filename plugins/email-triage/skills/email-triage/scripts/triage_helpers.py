@@ -1396,12 +1396,15 @@ def cmd_sanitizar(texto: str, max_chars: int = 1500,
     utiles = len(texto.strip())
     especiales = sum(1 for c in texto if not (c.isalnum() or c.isspace()))
     ratio = (especiales / len(texto)) if texto else 0.0
+    # v3.28.25: palabra con letras = trozo entre espacios con algún `isalpha()`
+    # (vale con tildes). «¿Puedes llamarme hoy?» se lee; «Ok, gracias», no.
+    con_letras = sum(any(c.isalpha() for c in p) for p in texto.split())
 
     if injection:
         etiqueta, texto = "[⚠️ posible inyección detectada]", ""
     elif base64_block:
         etiqueta, texto = "[contenido codificado Base64]", ""
-    elif utiles < 30:
+    elif utiles < 30 and (html_detectado or con_letras < 3):
         etiqueta = ("[cuerpo no legible — HTML sin texto plano]"
                     if html_detectado else "[cuerpo no legible]")
         texto = ""
