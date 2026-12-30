@@ -39,9 +39,20 @@ class TestTextosInstrucciones(unittest.TestCase):
         self.assertIn("**Opcional**: `gate-cuerpo`", self.d)
         self.assertNotIn("Vía preferente", self.d)
         self.assertIn('triage_helpers.py" gate-cuerpo <', self.d)
+        self.assertIn("`umbral_min_cuerpo` es informativo", self.d)
+        self.assertNotIn("Pasa `umbral_review`", self.d)
 
     def test_no_se_lee_el_cuerpo_de_los_ignorados(self):
         self.assertIn("**Remitente en `remitentes_ignorar`**: no leas su cuerpo", self.d)
+
+    def test_el_cuerpo_solo_se_lee_si_la_config_lo_permite(self):
+        self.assertIn("**Qué cuerpos se leen:**", self.d)
+        demas = self.d[self.d.index("- **Los demás**"):self.d.index("**Opcional**")]
+        condicion, orden = demas.split("léelo", 1)
+        self.assertIn("si `puntuacion.leer_cuerpo: true` y hay extracto saneado", condicion)
+        self.assertIn("4.H", orden)
+        self.assertIn("Si no, usa solo asunto y remitente", orden)
+        self.assertIn("no mira `puntuacion.leer_cuerpo`", self.d)
 
     def test_una_sola_regla_de_cobertura(self):
         self.assertIn("en cada correo, evalúa todos los que tengan `activo: true`", self.p)
@@ -49,13 +60,18 @@ class TestTextosInstrucciones(unittest.TestCase):
         for t in (self.p, plano(leer("references", "criterios-catalogo.md"))):
             self.assertNotIn("cuando el correo lo amerita", t)
         self.assertNotIn("el resto contextual", self.p)
+        self.assertNotIn("Evaluar todos los que tengan", self.p)
+        self.assertIn("Excepciones: el modo veloz", self.p)
+        self.assertIn("los correos sin cuerpo evaluable", self.p)
         self.assertNotIn("13 criterios core", self.d)
 
     def test_reply_needed_siempre_con_ficha_completa(self):
         ref = plano(leer("references", "interfaz-revision.md"))
         self.assertIn("Cada `REPLY_NEEDED` se muestra siempre con la ficha completa de 4.F", ref)
         self.assertNotIn("se reserva para `REPLY_NEEDED`", ref)
-        self.assertIn("cada `REPLY_NEEDED` la lleva siempre", self.p)
+        self.assertIn("única excepción: el modo veloz", ref)
+        self.assertNotIn("formato de **detalle**", ref)
+        self.assertIn("cada `REPLY_NEEDED` la lleva siempre (salvo en modo veloz)", self.p)
 
     def test_reading_later_no_se_mueve(self):
         fila = self.fila("| **READING_LATER** |")
@@ -64,21 +80,37 @@ class TestTextosInstrucciones(unittest.TestCase):
 
     def test_cuerpo_no_legible_incluye_los_textos_cortos(self):
         fila = self.fila("| `[cuerpo no legible]` |")
-        self.assertIn("Menos de 30 caracteres útiles", fila)
+        self.assertIn("Menos de 30 caracteres útiles, salvo tres o más palabras", fila)
+        self.assertIn("sin HTML ni etiquetas", fila)
         self.assertIn("`[cuerpo no legible — HTML sin texto plano]`", fila)
 
     def test_ruta_del_desglose_con_su_condicion(self):
         i = self.skill.index("**Ruta del desglose**")
         regla = plano(self.skill[i:self.skill.index("**Bloques**", i)])
-        conservado, temporal, resto = regla.split(" - ")[1:]
+        cabecera, conservado, temporal, resto = regla.split(" - ")
+        self.assertIn("siempre con `--desglose-append`", cabecera)
+        self.assertIn("también en simulación", conservado)
+        self.assertIn("en ejecución real", temporal)
         self.assertIn("`telemetria.guardar_desglose: true` o `scoring.bloques: true`", conservado)
         self.assertIn("~/.email-triage/desgloses/<session_id>.jsonl", conservado)
         self.assertIn("Solo `telemetria.guardar_vector: true`", temporal)
         self.assertIn("~/.email-triage/tmp/desglose-<session_id>.jsonl", temporal)
         self.assertIn("lo barre `limpiar-tmp`", temporal)
         self.assertIn("no hace falta", resto)
-        self.assertIn("Vale solo cuando el PASO 4 no pide desglose; si lo pide, la ruta es la del PASO 4.",
-                      plano(leer("references", "paso-5b-telemetria.md")))
+
+    def test_las_referencias_remiten_a_la_regla_del_desglose(self):
+        ref = plano(leer("references", "paso-5b-telemetria.md"))
+        self.assertIn("Vale solo cuando el PASO 4 no pide desglose", ref)
+        self.assertIn("en la ruta que fija el PASO 4", ref)
+        self.assertIn("lo barre `limpiar-tmp`", ref)
+        self.assertNotIn("desglose-<session_id>", ref)
+        self.assertNotIn("desgloses/<session_id>", ref)
+
+    def test_la_excepcion_de_simulacion_nombra_los_dos_casos(self):
+        linea = self.fila("- En modo simulación, NUNCA")
+        self.assertIn("`guardar_desglose` o `bloques`", linea)
+        self.assertIn("`telemetria.guardar_desglose` o `scoring.bloques`",
+                      plano(leer("references", "modo-simulacion.md")))
 
     def test_nadie_manda_borrar_el_desglose_a_mano(self):
         rutas = [os.path.join(SKILL, "SKILL.md")]

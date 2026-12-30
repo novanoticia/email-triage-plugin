@@ -8,9 +8,10 @@ por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estruct
 
 Solo cambian instrucciones; los scripts hacen lo mismo que antes.
 
-- **`gate-cuerpo` es opcional.** Se leen los cuerpos de todos los correos menos
-  los de remitentes ignorados, y se evalúan todos los criterios activos (en modo
-  veloz, solo los core).
+- **`gate-cuerpo` es opcional.** Con `leer_cuerpo: true` se leen los cuerpos de
+  todos los correos menos los de remitentes ignorados; con `false`, solo asunto y
+  remitente, como antes. Se evalúan todos los criterios activos (en modo veloz,
+  solo los core).
 - **Los `REPLY_NEEDED` se muestran siempre con la ficha completa**, salvo en modo
   veloz.
 - **Los `READING_LATER` no se mueven:** se quedan donde están.

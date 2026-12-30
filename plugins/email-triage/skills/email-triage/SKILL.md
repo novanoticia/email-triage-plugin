@@ -696,11 +696,12 @@ aplicar siempre este principio:
 
 - **Remitente en `remitentes_ignorar`**: no leas su cuerpo; el correo se
   descarta antes del scoring.
-- **Los demás**: lee el extracto saneado, aunque el asunto sea vago (salvo el
-  pase rápido de 4.H), y aplica la regla de cobertura de 4.B.
+- **Los demás**: si `puntuacion.leer_cuerpo: true` y hay extracto saneado, léelo
+  aunque el asunto sea vago (salvo el pase rápido de 4.H) y aplica la regla de
+  cobertura de 4.B. Si no, usa solo asunto y remitente.
 
-**Opcional**: `gate-cuerpo` aplica la regla de los ignorados. No es
-obligatorio ejecutarlo:
+**Opcional**: `gate-cuerpo` aplica solo la regla de los ignorados; no mira
+`puntuacion.leer_cuerpo`:
 
 ```bash
 # gate-cuerpo.json:
