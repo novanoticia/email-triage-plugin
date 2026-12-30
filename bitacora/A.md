@@ -242,3 +242,11 @@ Incidencias:
 - **Una condición del encargo que ya no se cumple tal cual:** «al menos 30 correos pasan por los cortes S1 o S4». Se cumplía con 37 en la 3.28.22. Con el saneado de la 3.28.23, que conserva lo reenviado (los 9 reenvíos del banco ya no pierden nada), pierden texto 27; contando los reenvíos, que siguen pasando por S1, son 36. El umbral no se ha bajado: el test original queda como fallo esperado y hay otro que cuenta cortes o reenvíos. Lo decide el mantenedor.
 - Comprobado por quien dirige el paquete: suite en `bbe63a9` con Python 3.13 y 3.9, 1.939 pruebas, 3 omitidas y 1 fallo esperado; i18n válido.
 - **Decidido por el mantenedor el 30-12 a las 10:04:** acepta los 27. El test pide 27, cita su decisión y ya no es un fallo esperado; la prueba que contaba reenvíos está quitada (commit local `f075679`, solo cambia el test; `correos_v2.py` y la huella no cambian). Se reproduce desde la rama con `python -c "import sys; sys.path[:0]=['scripts','plugins/email-triage/skills/email-triage/scripts']; import correos_v2 as cv, triage_helpers as th; print(sum(th.cmd_sanitizar(c, 1500, asunto=a, remitente=r)['cortes']['caracteres'] > 0 for a, r, c in cv.CORREOS))"`, que da 27. Repetido por la dirección de la campaña: 27, y las 38 pruebas del banco pasan.
+
+## PR del banco (30-12-2026)
+
+- **Abierto en borrador como PR 251,** rama `perplexity/banco-v2` sobre `main` v3.28.25 (`8f0259f`), punta `35b7aa3`, con un solo push, cuando B ya había terminado. No sube versión.
+- **Comprobado por la dirección de la campaña:** `./comprobar_rama.sh wt-banco banco-pr` da 1.960 pruebas y 3 omitidas con Python 3.13, 3.9 y 3.12, i18n válido y el anexo A con la huella de siempre; en `main` son 1.922. El sha256 de `correos_v2.py` no cambia con el rebase (`9b088896…f36e8d0`).
+- **Sin datos reales,** repasado con un guion sobre el fichero entero: las 298 direcciones y las 73 URL acaban en `example.invalid`; ningún otro dominio, IBAN, tarjeta, teléfono ni DNI. Un guion no detecta un nombre propio real escrito por casualidad.
+- **Dicho en el PR:** parte de los niveles se decidió con ayuda de Claude Opus 5.6, que es uno de los modelos medidos; por eso existe la segunda cifra de acierto sobre 160 correos. No lleva corpus de ataques.
+

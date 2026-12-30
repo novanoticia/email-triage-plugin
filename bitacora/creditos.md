@@ -16,6 +16,7 @@ mantenedor. Nada de aquí es una estimación.
 | 30-12, 10:04 (B en marcha en otra sesión: piloto y primera tanda) | 50.588 de 105.000 | 6.042 | 34.000 (B) | 54.412 |
 | 30-12, 11:47 (segunda tanda de G cerrada; B sigue en su sesión) | 71.500 de 105.000 | 20.912 | ver «Situación» de las 11:47 | 33.500 |
 | 30-12, 12:51 (tercera tanda de G cerrada; B abre la reserva) | 80.417 de 105.000 | 8.917 | sin reparto del mantenedor entre B y G | 24.583 |
+| 30-12, 13:52 (B terminado; PR 250 fusionado; G cerrado) | 90.063 de 105.000 | 9.646 | 4.000 para el PR 250 y el cierre de G; el resto es de B | 14.937 |
 
 - **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
   segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
@@ -116,4 +117,20 @@ a 14.083 créditos.
   el mantenedor no ha dado reparto de este tramo.
 - Las ocho sesiones de prueba del borrador del `SKILL.md` no tienen
   permiso: se harán solo si sobra saldo cuando B termine.
+
+## Situación el 30 de diciembre a las 13:52
+
+Lectura del mantenedor: 90.063 de 105.000, el 85,8 % del bono. Quedan 14.937.
+El aviso del 90 % son 94.500, a 4.437 créditos: se cruzará en este tramo.
+
+| Trabajo con permiso | Tope |
+|---|---|
+| PR de textos (`perplexity/textos`, 3.28.26) y ocho sesiones con esa rama | 5.500 |
+| PR del banco (`perplexity/banco-v2`) | 1.000 |
+| **Comprometido** | **6.500** |
+| Quedaría para el informe final y el PR de documentos | 8.437 |
+
+- B está terminado; esta sesión no sabe su gasto final. El tramo de 12:51 a
+  13:52 son 9.646 créditos entre B y esta sesión, sin reparto.
+- El informe final y el PR de documentos van después, con otra lectura.
 

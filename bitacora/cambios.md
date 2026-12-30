@@ -272,6 +272,37 @@ tests de los arneses y A, con estos cambios:
 56. **B abre la reserva.** Esta sesión no toca sus ficheros. El informe final
     espera a B. Tope de este tramo: 4.000 créditos para los puntos 53 y 55.
 
+## 30 de diciembre, 13:52 — B terminado; PR 250 fusionado; PR de textos y PR del banco
+
+57. **PR 250 fusionado por el mantenedor:** `main` es la v3.28.25 (`8f0259f`).
+    En el lector se queda la vía actual, sin leer la salida de error. El
+    efecto del correo corto no se mide más.
+58. **Borrador adelgazado del `SKILL.md`: descartado.** Ahorra un 2,5 % y
+    rompe 10 pruebas. Sus ocho sesiones no se hacen.
+59. **Número de PR: el mantenedor autoriza nueve** (el encargo decía ocho).
+60. **Boletín afín y flojo** (hallazgo de B): no cambian ni el banco ni el
+    scoring. Se resuelve en la configuración, con `remitentes_lectura`.
+61. **PR de textos,** en borrador, desde `main`, en `perplexity/textos`,
+    versión 3.28.26. Solo instrucciones, sin tocar `triage_helpers.py`:
+    `gate-cuerpo` deja de ser un paso obligatorio y se conserva la regla de
+    no leer a remitentes ignorados; `REPLY_NEEDED` se muestra siempre con la
+    ficha completa; una sola ruta para el desglose, sin borrarlo a mano;
+    `READING_LATER` no se mueve; la etiqueta `[cuerpo no legible]` de la
+    tabla recoge también los textos cortos; `agrupar-hilos` y `calibrar` son
+    incumplimiento y no se añade texto. Revisión de Astra, suite, i18n y un
+    solo push. Es la autorización del mantenedor para tocar el `SKILL.md`
+    más allá de una línea, que el encargo le reservaba.
+62. **Después, ocho sesiones con esa rama:** escenarios 1 y 6, una por
+    modelo. Antes se escribe qué cuenta como cumplir cada texto. El 6 se
+    compara con la tanda 3; el 1 cambió de montaje y no se compara. Tope de
+    los puntos 61 y 62: 5.500 créditos.
+63. **PR del banco,** en borrador, desde `main`, en `perplexity/banco-v2`,
+    sin subir versión, con tope de 1.000: abierto como PR 251. Lleva
+    `correos_v2.py`, sus tests y el registro en `medir_delegado.py`. Los
+    ataques que S0 no detecta siguen sin publicarse.
+64. **El informe final y el PR de documentos van después,** con otra
+    lectura del contador. No se fusiona nada.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
