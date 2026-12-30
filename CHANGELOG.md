@@ -16,6 +16,8 @@ Solo cambian instrucciones; los scripts hacen lo mismo que antes.
   ▲/▼. La ficha completa sale solo con `detalle #N`.
 - **Los remitentes ignorados se quedan donde están.** Se nombran en una línea
   aparte y un «sí a todo» no los mueve; solo se mueven si lo pides expresamente.
+- **En rutina, un correo con `lectura_aplicada` no se mueve**, aunque supere
+  `umbral_mover`.
 - **Los `READING_LATER` no se mueven:** se quedan donde están.
 - **`[cuerpo no legible]`** se describe como funciona: también sale con textos de
   menos de 30 caracteres que no llegan a tres palabras.

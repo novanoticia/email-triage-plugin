@@ -94,6 +94,13 @@ class TestTextosInstrucciones(unittest.TestCase):
             self.assertNotIn("modo veloz", t)
             self.assertNotIn("se reserva para `REPLY_NEEDED`", t)
 
+    def test_en_rutina_lectura_aplicada_no_se_mueve(self):
+        t = leer("references", "modo-rutina.md")
+        i = t.index("- **Mover**")
+        mover = plano(t[i:t.index("**Nota de diseño**", i)])
+        self.assertIn("`score_final >= rutina.umbral_mover`", mover)
+        self.assertIn("con `lectura_aplicada` no se mueve, aunque lo supere", mover)
+
     def test_reading_later_no_se_mueve(self):
         fila = self.fila("| **READING_LATER** |")
         self.assertIn("**No se mueve**: se queda donde está", fila)
