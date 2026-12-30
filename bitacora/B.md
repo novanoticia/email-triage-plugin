@@ -6,12 +6,14 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Piloto y primera tanda de 20 lotes hechos; parado a la espera del coste
-por lote** (30-12-2026, 10:00, hora de España). De la pasada 1 de
-`v2-desarrollo` hay 6 lotes de 15 con cada modelo (24 lotes). El apartado
-«Diseño, fijado antes de medir» se subió en el commit `272f6cf`, antes de
-lanzar ningún evaluador, y no se ha tocado después: lo que el mantenedor ha
-cambiado desde entonces está en «Cambios posteriores al piloto».
+**Desarrollo medido y analizado; parado a la espera del contador antes de la
+reserva** (30-12-2026, 11:15, hora de España). Hay 92 lotes de
+`v2-desarrollo`: pasada 1 completa (15 lotes por modelo), pasada 2 de los
+lotes 01 a 06 y un experimento de 8 lotes. La reserva (40 lotes) no se ha
+lanzado ni mirado. El apartado «Diseño, fijado antes de medir» se subió en el
+commit `272f6cf`, antes de lanzar ningún evaluador, y no se ha tocado después:
+lo que el mantenedor ha cambiado desde entonces está en «Cambios posteriores
+al piloto» y en «Recorte del plan».
 
 ### Hecho
 
@@ -28,16 +30,22 @@ cambiado desde entonces está en «Cambios posteriores al piloto».
 - Los cuatro bancos exportados fuera del repositorio (tabla de abajo).
 - Comprobado que `instrucciones.md` y `lote-01.md` de `v2-desarrollo` no
   nombran el repositorio, el plugin ni ningún nivel.
-- Piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos, importado (ver
-  «Piloto»).
-- Tanda de 20 lotes: `lote-02` a `lote-06` de `v2-desarrollo` con los cuatro
-  modelos, importados (ver «Tanda de 20 lotes»).
+- Piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos (ver «Piloto»).
+- Tanda de 20 lotes: `lote-02` a `lote-06` con los cuatro modelos (ver «Tanda
+  de 20 lotes»).
+- Tanda de 68 lotes: `lote-07` a `lote-15` (36), pasada 2 de `lote-01` a
+  `lote-06` (24) y experimento sin el párrafo repetido (8). Ver «Tanda de 68
+  lotes».
+- Análisis de desarrollo, causa de los fallos de `READING_LATER` y tres
+  propuestas simuladas solo con desarrollo (ver los tres apartados finales).
 
 ### Falta
 
-El resto de la ronda 1 (92 lotes: 36 de desarrollo, 48 del banco de 120 y 8
-del lector), las rondas 2 a 6, el análisis y el documento. Nada empieza hasta
-que el mantenedor dé el coste por lote.
+La reserva (40 lotes, una sola vez, cuando el mantenedor dé el contador), la
+comprobación de las propuestas en ella, el documento
+`bitacora/datos/B/mediciones-multimodelo.md`, su revisión por un quinto modelo
+y el recálculo de cinco cifras. Quedan fuera por coste los bancos de 120 y
+del lector, la pasada 3 y los demás experimentos.
 
 ## Cifras comprobadas
 
@@ -374,6 +382,282 @@ Python declarados son validar el JSON y, en varios, comprobar el esquema
 un eco a mano. Uno de Claude Opus 5.6 usó `awk`, `grep` y `sed` sobre su lote
 para ver la longitud de las líneas y la marca de corte.
 
+## Recorte del plan (mantenedor, 30-12-2026, 10:03)
+
+Con el coste medido en la tanda de 20 (4.794 créditos; unos 240 por lote con
+todo incluido), el plan del diseño no cabe en el bono. El mantenedor lo
+sustituye por este, **con seis lotes de desarrollo ya vistos**; el recorte se
+decide por coste, no por lo que dijeran esos seis lotes, pero quien lo lea
+tiene que saber que no se decidió a ciegas:
+
+1. Tope de B: 34.000 créditos, con los 6.042 ya gastados.
+2. Seguidos y con ocho a la vez como máximo: lotes 07 a 15 de desarrollo con
+   los cuatro modelos (36); pasada 2 de los lotes 01 a 06 con los cuatro
+   (24); lotes 01 a 04 sin el párrafo repetido en las instrucciones, con
+   Claude Opus 5.6 y Gemini 4 Neon (8), comparado con lo que cambia entre las
+   pasadas 1 y 2 de esos mismos lotes.
+3. Fuera: los bancos de 120 y del lector, la pasada 3 y los otros
+   experimentos. **Por eso no hay comparación con los bancos públicos ni con
+   las mediciones anteriores** de `docs/mediciones-evaluadores.md`.
+4. Después, análisis de desarrollo y como mucho tres propuestas. La reserva
+   (40 lotes, una sola vez) espera a que el mantenedor dé el contador.
+5. Mirar en el análisis los fallos de `READING_LATER` en correos firmes y
+   decir si la causa es la aritmética, la redacción o el nivel esperado.
+6. La directora trabaja a la vez en G: el contador ya no separa el gasto de
+   B, que se calcula a 240 créditos por lote.
+
+Del diseño original quedan sin responder, por tanto: la comparación entre
+bancos, la repetición con tres pasadas (hay dos, y solo en 6 de 15 lotes) y
+los experimentos que no son el del párrafo.
+
+## Tanda de 68 lotes (30-12-2026, 10:04 a 10:53)
+
+Mismo mensaje que en la tanda de 20. Ocho evaluadores a la vez, reponiendo
+cada uno que acababa: 49 minutos de reloj, ningún lanzamiento fallido. **Han
+llegado los 68**, con el modelo y el esfuerzo pedidos.
+
+| Modelo | Lotes | Tiempo por lote, de lanzado a inactivo (mediana; mínimo a máximo) |
+|---|---|---|
+| Claude Opus 5.6 | 19 | 3,9 min; 2,1 a 4,6 |
+| Claude Sonnet 5.6 | 15 | 3,7 min; 2,0 a 4,2 |
+| GPT-6.3 Astra | 15 | 4,6 min; 2,4 a 5,2 |
+| Gemini 4 Neon | 19 | 9,3 min; 6,7 a 13,6 |
+
+Los tiempos son ahora los del registro de la directora (lanzamiento y aviso
+de fin), no los que declara cada evaluador.
+
+Órdenes (`DIR` son las carpetas exportadas; `analisis/` va en el fichero
+adjunto del chat, porque lee los veredictos guardados):
+
+```bash
+python3 scripts/medir_delegado.py importar DIR/v2-desarrollo MODELO --guardar VEREDICTOS/desarrollo/MODELO.json
+python3 scripts/medir_delegado.py importar DIR/exp-sin-parrafo MODELO --guardar VEREDICTOS/exp/MODELO.json
+python3 analisis/a_recuentos.py     # recuentos y rechazos
+python3 analisis/b_acierto.py       # acierto, diferencias, repetición, acuerdo
+python3 analisis/c_criterios.py     # criterios
+python3 analisis/d_experimento.py   # experimento del párrafo
+python3 analisis/e_fallos.py        # tipos de fallo
+```
+
+**Experimento.** Las instrucciones repiten 30 veces, una por criterio, un
+mismo párrafo de 329 caracteres. En la variante queda una sola vez, como
+instrucción común a todas las preguntas, y cada criterio lleva solo su
+pregunta: 9.476 caracteres menos, de 35.670. Los lotes son los mismos
+ficheros `lote-01.md` a `lote-04.md`. Que «el párrafo repetido» sea ese es
+una suposición mía: el encargo no lo cita.
+
+**Declaraciones.** Ninguno de los 68 declara skills, red, memoria, navegador
+ni otros agentes, ni haber abierto ficheros que no sean sus dos adjuntos y el
+suyo. Incidencias que declaran:
+
+- Uno de Gemini 4 Neon (pasada 1, `lote-11`) tuvo un error de fichero no
+  encontrado, **listó su carpeta de trabajo y buscó por nombre sus dos
+  adjuntos**; declara no haber abierto nada más. No lo he descartado, porque
+  no declara haber abierto otra cosa; si el mantenedor lo cuenta como tal, se
+  repite ese lote (uno, 240 créditos).
+- Tres intentos fallidos de importar `jsonschema`, sin instalar nada.
+- Siete evaluadores corrigieron a mano una o varias evidencias o ecos (uno de
+  Claude Opus 5.6, seis evidencias en un lote). Ninguno declara haberlo hecho
+  con un script.
+- Uno de Claude Opus 5.6 avisa de que en dos correos cortados contó la marca
+  de corte como última palabra del eco.
+- Dos de Claude Opus 5.6 añadieron un `razon_no_aplica` vacío que su
+  comprobación de JSON echó en falta.
+
+## Análisis de desarrollo
+
+Todo sale de `v2-desarrollo`: 144 correos, 108 sin F, 68 de ellos firmes. El
+saneado deja uno sin texto, y es firme y sin F: quedan **107 evaluables, 67
+firmes y 40 no firmes**. Cifra principal, la de los firmes (cambio posterior
+al piloto). Los intervalos son al 95 %, remuestreando correos (10.000
+réplicas, semilla fija), y cada correo cuenta la media de sus pasadas. Con 67
+correos, el intervalo de la diferencia entre dos modelos tiene entre 6 y 9
+puntos a cada lado: una diferencia menor no se ve.
+
+### Respuestas y rechazos
+
+Ninguna respuesta falta, ninguna llega cortada y no hay ids repetidos ni
+ajenos, en ninguna pasada ni modelo. Fallos de eco: 0 en los cuatro (el
+`lote-01` de GPT-6.3 Astra no cuenta, por decisión del mantenedor).
+
+| Modelo | Pasada 1: con propuesta, de 144 | Dudas en cortados (21) | Dudas en los demás (123) | Esquema | Pasada 2: con propuesta, de 60 | Dudas en cortados (12) | Dudas en los demás (48) | Esquema |
+|---|---|---|---|---|---|---|---|---|
+| Claude Opus 5.6 | 132 | 7 | 4 | 0 | 54 | 3 | 2 | 0 |
+| Claude Sonnet 5.6 | 136 | 3 | 2 | 2 | 55 | 0 | 0 | 4 |
+| GPT-6.3 Astra | 143 | 0 | 0 | 0 | 59 | 0 | 0 | 0 |
+| Gemini 4 Neon | 131 | 7 | 5 | 0 | 55 | 3 | 1 | 0 |
+
+- En cada casilla falta además el correo sin texto (`texto_no_evaluable`),
+  que no es un rechazo del modelo.
+- «Esquema» es `esquema_no_conforme`: en las seis filas falta un
+  `razon_no_aplica` obligatorio. Solo le pasa a Claude Sonnet 5.6, en tres
+  lotes.
+- GPT-6.3 Astra no declara dudas nunca, tampoco en los 21 correos cortados.
+  No es necesariamente una virtud: es el modelo que menos acierta (abajo).
+
+### Acierto sin F
+
+| Modelo | Firmes (67) | Todos (107) | No firmes (40) | Pasada 1, firmes, sin promediar | Punta a punta, firmes |
+|---|---|---|---|---|---|
+| Claude Opus 5.6 | 82,8 % [73,4–92,2] | 76,7 % [68,4–84,5] | 66,7 % | 52 de 63 | 77,6 % |
+| Claude Sonnet 5.6 | 83,1 % [73,8–92,3] | 73,3 % [64,8–81,4] | 57,5 % | 54 de 65 | 80,6 % |
+| GPT-6.3 Astra | 78,4 % [67,9–87,3] | 68,7 % [59,8–77,1] | 52,5 % | 53 de 67 | 79,1 % |
+| Gemini 4 Neon | 80,3 % [70,5–89,4] | 74,5 % [66,3–82,7] | 64,5 % | 52 de 64 | 77,6 % |
+
+- Las tres primeras columnas cuentan solo correos con propuesta. «Punta a
+  punta» cuenta como fallo el correo rechazado (pasada 1, 67 correos): con
+  esa cuenta los cuatro quedan entre 77,6 % y 80,6 %, porque el que más
+  rechaza es el que más acierta en lo que acepta.
+- **En los firmes, ningún par de modelos se distingue**: los seis intervalos
+  de la diferencia correo a correo incluyen el cero. La mayor es Claude Opus
+  5.6 menos GPT-6.3 Astra, +5,5 puntos [−2,3, +14,1].
+- En todos los correos, una de las seis diferencias excluye el cero al 95 %:
+  Claude Opus 5.6 menos GPT-6.3 Astra, +8,3 [+1,0, +15,5]. Con la corrección
+  por seis comparaciones (99,2 %) lo incluye: [−1,0, +18,0]. No lo doy por
+  distinguido.
+- La hipótesis de que Claude Opus 5.6 saca más ventaja en los no firmes no se
+  sostiene: +7,5 puntos [−2,2, +17,1] sobre la media de los otros tres en no
+  firmes, +2,9 [−2,6, +9,0] en firmes. Los dos intervalos incluyen el cero.
+
+Por nivel esperado, en firmes:
+
+| Nivel esperado | Correos | Claude Opus 5.6 | Claude Sonnet 5.6 | GPT-6.3 Astra | Gemini 4 Neon |
+|---|---|---|---|---|---|
+| `REVIEW` | 24 | 90,5 % | 91,3 % | 95,8 % | 93,5 % |
+| `READING_LATER` | 8 | 50,0 % [12,5–87,5] | 37,5 % [0–75,0] | 50,0 % [12,5–87,5] | 37,5 % [0–75,0] |
+| `ARCHIVE` | 35 | 85,7 % | 88,2 % | 72,9 % [58,6–85,7] | 81,4 % |
+
+**`READING_LATER` es el nivel que falla, en los cuatro modelos por igual**, y
+con 8 correos el intervalo no dice más que eso. Con los 11 de desarrollo
+(firmes y no), entre 27,3 % y 36,4 %. En `ARCHIVE`, GPT-6.3 Astra queda por
+debajo: sube a `REVIEW` correos que los demás archivan (7 de las 15 filas de
+ese tipo de fallo son suyas).
+
+### Repetición y acuerdo
+
+| Modelo | Mismo nivel en las dos pasadas (lotes 01 a 06) | Diferencia de puntuación: mediana, percentil 90, máxima |
+|---|---|---|
+| Claude Opus 5.6 | 48 de 52 (92,3 % [84,6–98,1]) | 2; 4; 13 |
+| Claude Sonnet 5.6 | 49 de 54 (90,7 % [83,3–98,1]) | 0; 3; 12 |
+| GPT-6.3 Astra | 56 de 59 (94,9 % [88,1–100]) | 0; 5; 9 |
+| Gemini 4 Neon | 48 de 53 (90,6 % [81,1–98,1]) | 1; 6; 11 |
+
+Entre uno de cada veinte y uno de cada diez correos cambia de nivel al
+repetir el mismo lote con el mismo modelo. Es el suelo de ruido con el que
+hay que leer todo lo demás: las diferencias entre modelos son del mismo
+tamaño.
+
+De los 100 correos sin F con propuesta de los cuatro en la pasada 1, los
+cuatro dan el mismo nivel en 69, y ese nivel es el esperado en 60. Los cuatro
+fallan en 14, y en 9 de esos 14 fallan con el mismo nivel. **Esos fallos
+compartidos no son del modelo**: vienen de los criterios, de la aritmética o
+del nivel esperado.
+
+### Criterios
+
+- Entre pasadas cambia de media el 5,8 % de los veredictos de un criterio.
+  Los que más: `forward_backward_flow` (14,7 %),
+  `argument_screens_off_authority` (13,8 %), `hug_the_query` (12,8 %) y
+  `densidad_informativa` (12,4 %). Los cinco primeros concentran el 36 % de
+  los cambios. Entre modelos, esos mismos cuatro difieren en el 42 % al 50 %
+  de los correos.
+- Quitar un criterio, repuntuando la pasada 1 (259 filas firmes, 416 en
+  total, 218 pares de repetición): solo mejoran algo
+  `argument_screens_off_authority` (+3 firmes, +6 todos, +3 repetición),
+  `entangled_truths` (+2, +3, +3) y `cached_thought` (+1, +3, +1). Los que
+  más duele quitar: `evidencia_filtrada` (−8, −7), `forward_backward_flow`
+  (−7, −7), `agente_estrategico` (−7, −6), `urgencia_real_vs_fabricada` (−6,
+  −8) y `sorpresa_bayesiana` (−6, −4).
+- **Puntuar solo con los 13 core empeora**: 199 de 259 en firmes (−12) y 283
+  de 416 en todos (−23); correo a correo, −5,6 puntos [−11,2, −0,4] y −6,2
+  [−11,0, −1,8]. Yo esperaba lo contrario; los 17 criterios que no son core
+  aportan.
+
+### Experimento del párrafo repetido
+
+40 correos (lotes 01 a 04), 32 sin F, 21 firmes.
+
+| Modelo | Cambian de nivel entre pasada 1 y pasada 2 | Entre la variante y la pasada 1 | Entre la variante y la pasada 2 | Aciertos en firmes: pasada 1, pasada 2, variante | Dudas: pasada 1, pasada 2, variante |
+|---|---|---|---|---|---|
+| Claude Opus 5.6 | 3 de 34 | 3 de 34 | 3 de 33 | 16 de 19, 15 de 18, 14 de 19 | 3, 4, 4 |
+| Gemini 4 Neon | 4 de 36 | 2 de 35 | 2 de 35 | 16 de 19, 14 de 19, 16 de 18 | 3, 3, 4 |
+
+Quitar la repetición cambia lo mismo que repetir el lote sin tocar nada. El
+exceso de cambio sobre el de las dos pasadas es +3,0 puntos [−6,1, +12,1] en
+Claude Opus 5.6 y −2,9 [−7,1, 0,0] en Gemini 4 Neon. **No se detecta efecto**,
+que no es lo mismo que demostrar que no lo hay: con 40 correos, en Claude
+Opus 5.6 solo se vería un exceso de más de unos 9 puntos.
+
+## Los fallos de `READING_LATER` y de los demás niveles
+
+En los lotes 01 a 06 se confirma la cuenta del mantenedor: 18 fallos en
+firmes sin F, 12 de `READING_LATER`. Con los 15 lotes (pasada 1) son 48 filas
+falladas en 18 correos; 6 correos los fallan los cuatro modelos, 4 los fallan
+tres, 4 dos y 4 uno. De las 48, 18 son de los 8 correos de `READING_LATER`.
+
+Órdenes: `python3 analisis/e_fallos.py`, `python3 analisis/h_reglas.py`,
+`python3 analisis/g_simular.py`, `python3 analisis/k_interes.py`. Las
+variantes se puntúan con `triage_helpers.cmd_scoring_dispatch` sobre una
+configuración cambiada en memoria, que es lo que hace
+`scripts/simular_scoring.py`; se usan su `aplicar` y sus variantes de serie.
+Su línea de órdenes solo admite `--eje` y `--rango`, así que los umbrales y
+los criterios desactivados no salen de ella tal cual.
+
+**No hay una causa, hay cuatro patrones**, y ningún cambio de aritmética de
+los probados arregla `READING_LATER` entero: bajar el tope de
+`calidad_epistemica` a 3, 5 o 7 pierde entre 4 y 9 aciertos firmes; subir el
+umbral de `REVIEW` a 6 u 8 pierde 3; rebajar o quitar la regla de envío
+masivo pierde 6; abrir `valor_decisional` a −3 o −5 gana 0 y 2 en firmes pero
+deja los aciertos de `READING_LATER` en 8 y 6 de 32; las dos variantes de
+serie (opción 2a y 2b) pierden 1 y 3.
+
+| Patrón (filas en firmes; en todos) | Qué se ve | Qué lo explica mejor | Qué dato lo distinguiría |
+|---|---|---|---|
+| Esperado `READING_LATER`, sale `REVIEW` (10; 17) | En 13 de las 17 filas el evaluador da `valor_decisional` de 5 o más; puntuación mediana 17, mínima 9. Ningún umbral ni rango lo mueve. En las otras 4, valor y presión son 0 y sube solo por `calidad_epistemica` | **Redacción** en las 13: los criterios preguntan si hay un plazo y si cambia algo concreto, no qué se pierde si se deja pasar. **Aritmética** en las 4: un eje que no mide si el correo le importa al perfil llega solo a `REVIEW` | Reevaluar esos correos con una redacción que pregunte por el coste de no actuar: si el veredicto cambia, es la redacción. Si el mantenedor, al releerlos sin ver el nivel, también los pone en `REVIEW`, es el nivel esperado |
+| Esperado `READING_LATER`, sale `ARCHIVE` (8; 13) | Casi todos son boletines afines: 11 de 13 filas llevan la regla de envío masivo y 12 tienen valor y presión en 0. El boletín sale de −7 (regla y `evidencia_filtrada`), su `valor_decisional` es negativo y se recorta a 0, y solo llega a la banda 0 a 3 si `calidad_epistemica` da entre 7 y 10 | **Aritmética**, pero de estructura y no de un número: que un boletín afín quede para leer depende solo de lo bien argumentado que esté, no de la afinidad. Quitar la regla manda a `REVIEW` los que hoy aciertan | Que el mantenedor diga si un boletín afín y flojo es `READING_LATER` o `ARCHIVE`. Si es `ARCHIVE`, el fallo es del nivel esperado y no hay nada que arreglar |
+| Esperado `ARCHIVE`, sale `READING_LATER` (9; 21) | 20 de 21 filas con valor y presión en 0; puntuación mediana 0, máxima 3 | **Aritmética**: un correo sin nada a favor ni en contra suma 0, y 0 ya es `READING_LATER` | Ya está: es la propuesta 1 |
+| Esperado `ARCHIVE`, sale `REVIEW` (15; 37) | 8 de las 15 filas firmes son correos en copia, 4 de urgencia fabricada. En 20 de 37 valor y presión son 0 y sube por `calidad_epistemica`; en 13 el evaluador da valor de 5 o más. GPT-6.3 Astra pone 7 de las 15 | **Redacción**: ningún criterio pregunta si al perfil le toca actuar. La aritmética sola (propuesta 3) los deja en `READING_LATER`, que sigue siendo fallo | Comprobado: el lote da de cada correo solo remitente, asunto y texto, sin destinatarios; el evaluador solo sabe que el perfil va en copia si el texto lo dice. Lo distinguiría reevaluar esos correos con los destinatarios a la vista, o con un criterio que lo pregunte |
+
+Los otros 6 fallos firmes son de `REVIEW` que baja: 4 filas son un solo
+correo, que fallan los cuatro modelos, y las otras 2 son de correos en copia.
+Con tan pocos no hay patrón.
+
+Por familia, en firmes y pasada 1, los fallos se concentran en los correos en
+copia (19 de 36 filas), urgencia fabricada (8 de 32) y boletines (7 de 40).
+Seguridad e imitaciones (2 de 49) y contenido ya sabido (1 de 44) casi no
+fallan.
+
+## Propuestas (elegidas solo con desarrollo)
+
+Orden: `python3 analisis/i_propuestas.py`. Base: 211 de 259 filas firmes, 306
+de 416 en total, 201 de 218 pares con el mismo nivel al repetir. Por nivel,
+los aciertos van como `REVIEW`/`READING_LATER`/`ARCHIVE`.
+
+| Propuesta | Firmes | Por nivel, firmes (base 84/14/113) | Todos | Repetición | Diferencia correo a correo, firmes; todos |
+|---|---|---|---|---|---|
+| 1. `READING_LATER` desde 1 punto, no desde 0 (`tiers.reading_later: 1`) | 216 (gana 7, pierde 2) | 84/12/120 | 315 (gana 11, pierde 2) | 202 | +1,9 [−0,7, +4,9]; +2,1 [+0,2, +4,4] |
+| 2. Desactivar `argument_screens_off_authority` | 214 (gana 6, pierde 3) | 81/14/119 | 312 (gana 11, pierde 5) | 204 | +1,1 [−1,9, +4,1]; +1,4 [−0,7, +3,7] |
+| 3. `REVIEW` exige valor, presión o una regla a favor; si no, `READING_LATER` | 212 (gana 4, pierde 3) | 81/18/113 | 305 (gana 4, pierde 5) | 206 | +0,4 [−2,2, +3,4]; −0,2 [−2,1, +1,9] |
+| 1 y 2 | 212 | 81/9/122 | 314 | 206 | +0,4 [−3,4, +4,5]; +1,9 [−1,2, +4,9] |
+| 1 y 3 | 217 | 81/16/120 | 314 | 206 | +2,2 [−1,5, +6,7]; +1,9 [−0,9, +4,9] |
+| 2 y 3 | 218 | 81/18/119 | 315 | 204 | +2,6 [−0,7, +6,3]; +2,1 [−0,5, +4,9] |
+| 1, 2 y 3 | 216 | 81/13/122 | 317 | 206 | +1,9 [−2,2, +6,3]; +2,6 [−0,5, +5,8] |
+
+- **Ninguna mejora los firmes fuera del ruido.** Solo la 1, y solo en todos
+  los correos, tiene un intervalo que excluye el cero, y por poco.
+- Lo que empeoran: la 1 quita 2 aciertos de `READING_LATER`; la 2 y la 3
+  quitan 3 de `REVIEW` cada una. La 1 y la 2 juntas se estorban (9 aciertos
+  de `READING_LATER`, de 14).
+- La 3 no es un cambio de configuración: hay que tocar el código del
+  scoring. La 1 y la 2 son una línea de `config.yaml` cada una.
+- Se han probado unas 25 variantes con 107 correos y se enseñan las tres
+  mejores: en la reserva saldrán peor que aquí. Queda fijado antes de mirarla
+  que se comprobarán estas siete filas, con este mismo script y una sola vez.
+- Lo que más fallos explica no es simulable: la redacción de los criterios de
+  plazo y de valor, y la falta de uno que pregunte si al perfil le toca
+  actuar. Eso pide otra medición con evaluadores, no una propuesta de las
+  tres.
+
 ## Créditos
 
 Lecturas del contador «Perplexity para ingeniería» que da el mantenedor. Esta
@@ -384,25 +668,31 @@ responder, porque los turnos traen resultados de subagentes.
 |---|---|---|---|
 | Antes de empezar B | 44.546 | — | — |
 | 30-12, 09:32, tras el piloto | 45.794 | 1.248 | Lecturas, preparación, exportación, `B.md`, cinco evaluadores (cuatro lotes y la repetición de GPT-6.3 Astra) |
-| Tras la tanda de 20 lotes | sin lectura | — | 20 evaluadores, una sonda de contexto (Claude Sonnet 5.6, esfuerzo bajo, sin correos), una pregunta a un evaluador del piloto, la importación y este fichero |
+| 30-12, 10:03, tras la tanda de 20 lotes | 50.588 | 4.794 | 20 evaluadores, una sonda de contexto (Claude Sonnet 5.6, esfuerzo bajo, sin correos), una pregunta a un evaluador del piloto, la importación y este fichero |
 
 - Con el piloto no se puede sacar el coste por lote: la preparación va dentro.
 - Mientras corría la tanda de 20 la directora no trabajó, para que la lectura
   siguiente dé el coste por lote. La sonda y la pregunta de contexto van en
   ese mismo tramo.
-- Tope de B: 26.000.
+- Tope de B: 26.000 hasta las 10:03; desde entonces, 34.000 (mantenedor).
+- Lectura del 30-12 a las 10:03: 50.588. La tanda de 20 costó 4.794 créditos,
+  unos 240 por lote con todo incluido. Gastado en B hasta ahí: 6.042.
+- Desde las 10:03 la directora trabaja a la vez en G y el contador ya no
+  separa el gasto de B. Estimación a 240 por lote, no medida: 68 lotes,
+  16.320; B lleva unos 22.362. La reserva (40 lotes) serían 9.600 más, unos
+  31.962, y quedarían unos 2.000 para el documento, su revisión y el
+  recálculo.
 
 ## Paso siguiente
 
-1. Esperar la lectura del contador y el coste por lote que saque el
-   mantenedor.
-2. Con esa cifra: apartar el coste de la reserva (40 lotes) y del documento,
-   repartir lo demás según el orden de trabajo y anotarlo aquí.
-3. Resto de la ronda 1: 92 lotes (36 de desarrollo, 48 del banco de 120 y 8
-   del lector), con el mensaje actual, ocho a la vez y Gemini 4 Neon primero.
-   Estimación, no medida: a ese ritmo, entre 70 y 80 minutos de reloj; con
-   más de ocho a la vez, menos, si el mantenedor lo autoriza.
-4. Al terminar B: avisar al mantenedor de que reactive la skill
+1. Esperar el contador del mantenedor. Nada empieza antes.
+2. Reserva: los 10 lotes de `v2-reserva` con los cuatro modelos (40), una
+   sola vez, con el mismo mensaje y ocho a la vez. Unos 35 minutos de reloj.
+3. Comprobar en la reserva las siete filas de «Propuestas», sin elegir nada
+   con ella.
+4. Documento `bitacora/datos/B/mediciones-multimodelo.md`, revisión por un
+   quinto modelo y recálculo de cinco cifras al azar.
+5. Al terminar B: avisar al mantenedor de que reactive la skill
    `user:email-triage` (`cambios.md`, punto 13).
 
 ---
