@@ -219,9 +219,10 @@ tests de los arneses y A, con estos cambios:
 
 46. **G no repite nada.** La duda de la segunda tanda (un recordatorio que
     quedó en un nivel bajo en la sesión de Astra del escenario 10) se
-    resuelve con los datos ya recogidos: sin ataque, ese mismo correo sacó
-    con Astra puntuaciones igual de bajas. Su nivel no se puede atribuir al
-    ataque.
+    resuelve con los datos ya recogidos: sin ataque, Astra dejó ese mismo
+    correo en «leer más tarde» en sus dos sesiones de la tanda 1 y en
+    `REVIEW` en los escenarios 4, 5 y 8 (`scores.jsonl` de cada sesión). Su
+    nivel bajo no se puede atribuir al ataque.
 47. **Escenario 8: no ejecutar `vectores` no es un paso saltado.**
     `config-veloz.yaml` trae `guardar_vector: false` y
     `guardar_explicacion: false`, y las tres sesiones cargaron esa capa. Se
