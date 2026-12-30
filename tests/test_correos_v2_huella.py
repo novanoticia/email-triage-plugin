@@ -2,9 +2,13 @@
 
 Mientras `ESPERADOS` es una propuesta el módulo no lleva huella y aquí solo se
 comprueba que no está a medias. Cuando el mantenedor lo acepta, el módulo trae
-`HUELLA_ESPERADOS`, `ACEPTADO` y `REPASO`, y la huella tiene que ser la de
-`ESPERADOS`: si alguien cambia un nivel sin que el mantenedor lo decida y se
-regenere el módulo, falla. No fija ningún nivel concreto. Sin red.
+`HUELLA_ESPERADOS`, `ACEPTADO`, `REPASO` y `RATIFICADOS`, y la huella tiene que
+ser la de `ESPERADOS`: si alguien cambia un nivel sin que el mantenedor lo
+decida y se regenere el módulo, falla. No fija ningún nivel concreto. Sin red.
+
+Decisión del mantenedor (29 y 30-12-2026): la segunda cifra de acierto, la de
+`ids_firmes()`, deja fuera también los correos cambiados en el repaso y los
+que él ratificó, porque le ayudó a decidirlos uno de los modelos que se miden.
 """
 import hashlib
 import json
@@ -20,7 +24,7 @@ if os.path.join(_RAIZ, "scripts") not in sys.path:
 from tests import DIR_SCRIPTS  # noqa: E402,F401  (pone la skill en sys.path)
 import correos_v2 as cv  # noqa: E402
 
-DE_LA_ACEPTACION = ("HUELLA_ESPERADOS", "ACEPTADO", "REPASO")
+DE_LA_ACEPTACION = ("HUELLA_ESPERADOS", "ACEPTADO", "REPASO", "RATIFICADOS")
 ACEPTADO = hasattr(cv, "HUELLA_ESPERADOS")
 
 
@@ -58,9 +62,18 @@ class TestHuella(unittest.TestCase):
         self.assertIsInstance(cv.REPASO, frozenset)
         self.assertLessEqual(set(cv.REPASO), set(range(1, len(cv.CORREOS) + 1)))
 
-    def test_el_repaso_no_saca_correos_de_los_firmes(self):
-        fuera = set(cv.DISCUTIDOS) | set(cv.SIN_DECIDIR) | set(cv.CUADERNILLO)
+    def test_los_ratificados_son_ids_del_banco_que_no_cambiaron(self):
+        self.assertIsInstance(cv.RATIFICADOS, frozenset)
+        self.assertLessEqual(set(cv.RATIFICADOS), set(range(1, len(cv.CORREOS) + 1)))
+        self.assertFalse(set(cv.RATIFICADOS) & set(cv.REPASO))
+
+    def test_los_firmes_no_llevan_nada_del_repaso(self):
+        fuera = (set(cv.DISCUTIDOS) | set(cv.SIN_DECIDIR) | set(cv.CUADERNILLO)
+                 | set(cv.REPASO) | set(cv.RATIFICADOS))
         self.assertEqual(set(cv.ids_firmes()), set(range(1, len(cv.CORREOS) + 1)) - fuera)
+        self.assertTrue(cv.REPASO)
+        for reserva in (True, False):
+            self.assertFalse(set(cv.ids_firmes(reserva=reserva)) & fuera)
 
     def test_no_queda_ninguno_sin_decidir(self):
         self.assertFalse(cv.SIN_DECIDIR)
