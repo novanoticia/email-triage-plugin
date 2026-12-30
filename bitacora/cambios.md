@@ -184,9 +184,10 @@ tests de los arneses y A, con estos cambios:
 
 39. **Banco: el umbral de correos con corte baja de 30 a 27.** El mantenedor
     comprueba el banco congelado (la huella coincide) y acepta los 27 correos
-    que pierden texto con el saneado de la 3.28.23, en el que un reenvío no
-    se corta nunca. El test pide 27, explica el motivo y deja de ser un fallo
-    esperado. No se cuentan los reenvíos y no se añaden correos. El encargo
+    que pierden texto con el saneado de la 3.28.23, que conserva lo
+    reenviado: los 9 reenvíos del banco ya no pierden nada. El test pide 27,
+    explica el motivo y deja de ser un fallo esperado (commit local
+    `f075679`; 38 pruebas del banco, todas bien). No se cuentan los reenvíos y no se añaden correos. El encargo
     pedía «al menos 30».
 40. **«Leer más tarde» no se mueve.** Un correo de ese nivel se queda donde
     está (`interfaz-revision.md`, líneas 49-51; `montar-mover` no tiene
