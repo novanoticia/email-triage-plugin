@@ -303,6 +303,22 @@ tests de los arneses y A, con estos cambios:
 64. **El informe final y el PR de documentos van después,** con otra
     lectura del contador. No se fusiona nada.
 
+## 30 de diciembre, 14:53 — dos decisiones sobre el PR de textos
+
+65. **Desglose: dos rutas, sin borrado a mano y sin código.** Al preparar el
+    PR se vio que la ruta única en `desgloses/` conservaría el desglose
+    aunque `guardar_desglose` sea `false`, que es el valor por defecto: hoy
+    va a `tmp/`, que se barre a las 12 horas, y `desgloses/` no lo limpia
+    nadie. Se le preguntó al mantenedor y decidió: con `guardar_desglose:
+    true` o `bloques: true`, `desgloses/<session_id>.jsonl`; con solo
+    `guardar_vector: true`, `tmp/desglose-<session_id>.jsonl`, que barre
+    `limpiar-tmp`. Se quita de `paso-5b-telemetria.md` la orden de borrarlo a
+    mano. La ruta única con limpieza automática pide código y va como
+    propuesta al informe final. Sustituye a lo dicho sobre el desglose en el
+    punto 61.
+66. **Ficha completa: el modo veloz queda como excepción,** nombrada en la
+    regla; `modo-veloz.md` no se toca.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
