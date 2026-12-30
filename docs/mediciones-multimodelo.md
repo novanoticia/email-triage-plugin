@@ -523,6 +523,9 @@ como firmes; todos.
 - **Para el mantenedor:** si un boletín afín y flojo se lee o se archiva. De
   la respuesta depende que el segundo patrón de error sea un fallo del
   scoring o del nivel esperado. No se ha cambiado ningún nivel del banco.
+  **Respondida después de esta medición (30-12):** no cambian ni el banco
+  ni el scoring; se resuelve en la configuración de cada persona, con
+  `remitentes_lectura`.
 - **Prueba futura, no hecha:** medir `responsabilidad_personal` sola, sin
   cambiar los otros criterios de la capa P3. Y, por separado, dar los
   destinatarios en el lote sin tocar los criterios. Hacer las dos cosas a la
