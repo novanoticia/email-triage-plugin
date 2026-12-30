@@ -8,11 +8,13 @@ por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estruct
 
 - **Un correo corto se lee.** «¿Puedes llamarme hoy?» salía como cuerpo no
   legible y sin texto. Ahora, con menos de 30 caracteres, se lee si no viene de
-  HTML y tiene al menos tres palabras con letras. «Ok, gracias» sigue sin leerse.
+  HTML ni lleva etiquetas y tiene al menos tres palabras con letras. «Ok,
+  gracias» sigue sin leerse.
 - **El lector distingue la falta de permiso.** Si macOS no deja controlar Mail,
-  devuelve `permiso_automatizacion_denegado`; cualquier otro fallo sigue siendo
-  `mailapp_inaccesible`. El texto del error no se muestra ni se guarda. Falta
-  probarlo con un Mail real.
+  devuelve `permiso_automatizacion_denegado`. Si `osascript` sale con otro error o
+  no se puede ejecutar, sigue siendo `mailapp_inaccesible`; el tiempo agotado, la
+  respuesta no válida y los errores de cuenta o buzón conservan su código. El
+  texto del error no se muestra ni se guarda. Falta probarlo con un Mail real.
 - **Herramienta de desarrollo `sesion_ficticia.py medir`:** repetir un movimiento
   en otro lote ya no da `incompleto`. Una fila duplicada en el mismo lote sigue
   sin ser válida.

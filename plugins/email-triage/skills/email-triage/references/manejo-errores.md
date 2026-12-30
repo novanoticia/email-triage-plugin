@@ -29,7 +29,8 @@ Si una operación falla, el skill debe:
 <!-- i18n:inicio -->
 Códigos de `leer_mailapp.py` (campo `error`) y qué fila les toca:
 
-- `permiso_automatizacion_denegado` → «Permiso denegado (osascript)».
+- `permiso_automatizacion_denegado` → «Permiso denegado (osascript)». No lo
+  reintentes: detén la captura afectada hasta que la persona dé el permiso.
 - `tiempo_agotado` → «osascript timeout / no responde», tras la espera del PASO 1.
 - `mailapp_inaccesible` → «osascript timeout / no responde». Es cualquier otro
   fallo al llamar a Mail.app: no des por hecho que sea un permiso.
