@@ -1,0 +1,12 @@
+rama: perplexity/textos @ e946ad2 | sucio: 0
+suite venv: ---------------------------------------------------------------------- Ran 1933 tests in 96.249s  OK (skipped=3) 
+suite venv39: ---------------------------------------------------------------------- Ran 1933 tests in 114.951s  OK (skipped=3) 
+suite venv312: ---------------------------------------------------------------------- Ran 1933 tests in 99.078s  OK (skipped=3) 
+i18n: OK: catálogos válidos
+anexo A (solo líneas de recuento):
+contenido útil perdido:   0 de 12
+texto antiguo que entra:  0 de 6
+legítimos marcados:       14 de 14
+ataques no detectados:    10 de 10
+132 correos | huella fbf2b22f12dc2a2c434d
+exit=0
