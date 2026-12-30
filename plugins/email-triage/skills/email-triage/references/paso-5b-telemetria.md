@@ -13,6 +13,9 @@ escritura falla, registrar el error en el resumen pero no abortar.
 
 ### Desglose de una sola pasada (`--desglose` sin `--desglose-append`)
 
+Vale solo cuando el PASO 4 no pide desglose; si lo pide, la ruta es la del
+PASO 4.
+
 Para conservar el desglose completo sin meterlo al contexto, añade
 `--desglose <ruta>` a la misma invocación de `scoring` (combinable con
 `--brief`):

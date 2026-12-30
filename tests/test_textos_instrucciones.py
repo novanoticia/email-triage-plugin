@@ -77,6 +77,8 @@ class TestTextosInstrucciones(unittest.TestCase):
         self.assertIn("~/.email-triage/tmp/desglose-<session_id>.jsonl", temporal)
         self.assertIn("lo barre `limpiar-tmp`", temporal)
         self.assertIn("no hace falta", resto)
+        self.assertIn("Vale solo cuando el PASO 4 no pide desglose; si lo pide, la ruta es la del PASO 4.",
+                      plano(leer("references", "paso-5b-telemetria.md")))
 
     def test_nadie_manda_borrar_el_desglose_a_mano(self):
         rutas = [os.path.join(SKILL, "SKILL.md")]
