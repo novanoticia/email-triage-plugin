@@ -6,8 +6,10 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Desarrollo medido y analizado; parado a la espera del contador antes de la
-reserva** (30-12-2026, 11:15, hora de España). Hay 92 lotes de
+**Desarrollo medido y analizado; en marcha el ensayo P3 en desarrollo (30
+lotes), con la reserva sin abrir** (30-12-2026, 12:05, hora de España). Lo
+que se espera del ensayo y cómo se decide está en «Ensayo P3 en desarrollo»,
+subido antes de lanzarlo. Hay 92 lotes de
 `v2-desarrollo`: pasada 1 completa (15 lotes por modelo), pasada 2 de los
 lotes 01 a 06 y un experimento de 8 lotes. La reserva (40 lotes) no se ha
 lanzado ni mirado. El apartado «Diseño, fijado antes de medir» se subió en el
@@ -657,6 +659,102 @@ los aciertos van como `REVIEW`/`READING_LATER`/`ARCHIVE`.
   plazo y de valor, y la falta de uno que pregunte si al perfil le toca
   actuar. Eso pide otra medición con evaluadores, no una propuesta de las
   tres.
+
+## Ensayo P3 en desarrollo: fijado antes de lanzar (30-12-2026, 12:05)
+
+Encargo del mantenedor (11:47; contador 71.500, tope de B 42.000). La reserva
+sigue sin abrir. Para no confundir nombres: **P3** es la capa
+`config-ensayo-p3.yaml` del repositorio; **propuesta 3** es la mía del
+apartado «Propuestas». El lote 11 de Gemini 4 Neon vale y no se repite
+(mantenedor).
+
+### Qué se mide
+
+- Copia del repositorio en `1b4d5f4` con la capa fusionada en su
+  `config.yaml` mediante `triage_helpers._fusiona_config_ensayo`. Comprobado:
+  30 criterios activos y 13 core; `banco.json` y los 15 lotes, idénticos a
+  los de `v2-desarrollo` (`cmp`); `instrucciones.md` cambia (35.670 a 36.104
+  caracteres; sha256 `0d78820e3793eb0e…`) y sigue sin nombrar niveles, el
+  plugin ni el repositorio.
+- 15 lotes con Claude Opus 5.6 y GPT-6.3 Astra (30), una pasada, el mismo
+  mensaje y ocho a la vez. Primero el `lote-01` de los dos, para comprobar la
+  importación; después, el resto.
+- La capa cambia tres cosas a la vez: desactiva `forward_backward_flow`,
+  `fake_justification` y `third_alternative`, y añade
+  `razonamiento_dirigido`, `alternativas_reales` y
+  `responsabilidad_personal`. **Lo que se mida es de la capa entera, no de la
+  pregunta por la responsabilidad.** Para acercarse a esa pregunta se
+  repuntuarán los mismos veredictos con `responsabilidad_personal`
+  desactivado: eso da su efecto en la aritmética, no el que tenga sobre las
+  demás respuestas del evaluador.
+
+### Cómo se decide
+
+Medida: acierto en correos firmes sin F, **correo a correo contra la pasada 1
+del mismo modelo** (solo correos con propuesta en las dos), con intervalo al
+95 % remuestreando correos (10.000 réplicas, la misma semilla). Después, lo
+mismo con todos los correos.
+
+Referencia de ruido: lo que cambia entre las pasadas 1 y 2 en los lotes 01 a
+06, en los mismos correos. Dos números por modelo: la diferencia de acierto
+en firmes entre pasada 2 y pasada 1, y la proporción de correos que cambian
+de nivel (ya medida: 4 de 52 en Claude Opus 5.6 y 3 de 59 en GPT-6.3 Astra).
+
+- **P3 mejora** si en los dos modelos el intervalo de la diferencia en firmes
+  excluye el cero por arriba.
+- **P3 empeora** si en alguno lo excluye por abajo.
+- En otro caso, **no se distingue**. Además, si la proporción de correos que
+  cambian de nivel entre P3 y la pasada 1 no supera a la de las dos pasadas
+  (intervalo del exceso con el cero dentro, en los lotes 01 a 06), diré que
+  la capa cambia lo mismo que repetir.
+
+Se dan también, sin que decidan: los fallos en correos en copia (en la
+pasada 1, con los cuatro modelos, 19 de 36 filas firmes), los errores graves
+(esperado `REVIEW` o `READING_LATER` y sale `ARCHIVE`), los rechazos y el
+reparto de respuestas de `responsabilidad_personal`.
+
+Propondré llevar P3 a la reserva solo si, en los dos modelos, la diferencia
+en firmes es positiva, los fallos en correos en copia bajan y los errores
+graves no suben. Llevarla son 20 lotes más.
+
+### Qué espero
+
+- Que no se distinga. `solo_informativa` vale 0 puntos, y los correos en
+  copia que hoy suben lo hacen por `calidad_epistemica` con valor y presión
+  en 0: la respuesta nueva no les quita nada. Espero una diferencia en firmes
+  de menos de 6 puntos en valor absoluto en los dos modelos.
+- Que `asignada` y `compartida` suban algún correo que ya estaba bien
+  arriba, sin cambiarlo de nivel.
+- Sobre el cambio de `forward_backward_flow` y `fake_justification` por
+  `razonamiento_dirigido` no tengo previsión: el primero es el criterio que
+  más cambia entre pasadas (14,7 %) y a la vez uno de los que más duele
+  quitar (−7 filas firmes).
+- Me haría cambiar de opinión: que los fallos firmes en correos en copia
+  bajen a la mitad o menos en los dos modelos.
+
+### Tres reglas para `solo_informativa`, fijadas antes de ver los veredictos
+
+Se simulan sobre los veredictos de P3, sin más evaluadores. «Regla a favor»
+es una regla fija del scoring con puntos positivos.
+
+| Regla | Qué hace cuando el veredicto es `solo_informativa` |
+|---|---|
+| S1, penalización | Resta 4 puntos a la puntuación (lo mismo que la regla de envío masivo) |
+| S2, tope | El nivel no pasa de `READING_LATER`, salvo regla a favor. Nunca archiva |
+| S3, archivo | Si además `valor_decisional` es 0, el nivel es `ARCHIVE`, salvo regla a favor |
+
+De cada una se dará, por modelo y en firmes y en todos: aciertos ganados y
+perdidos contra P3 sin regla y contra la pasada 1, aciertos por nivel y
+errores graves. Lo que temo: que muchos boletines y avisos que hay que leer
+salgan también como `solo_informativa`, y que S1 y S3 los archiven.
+
+### Errores graves en las propuestas
+
+A las siete filas de «Propuestas» se les añadirá la cuenta de errores graves
+(esperado `REVIEW` o `READING_LATER`, sale `ARCHIVE`), en firmes y en todos,
+porque archivar de más no cuesta lo mismo que dejar de más en la bandeja. No
+se cambia ningún nivel del banco: si un boletín afín y flojo se lee o se
+archiva queda como pregunta para el informe.
 
 ## Créditos
 
