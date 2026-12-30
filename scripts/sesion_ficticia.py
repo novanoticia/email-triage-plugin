@@ -114,7 +114,9 @@ def medir(a):
     fuera = {m["mid"]: nombre for nombre, v in buzon["buzones"].items() if nombre != "INBOX" for m in v}
     sesiones = {}
     for sid in sorted({str(f["session_id"]) for f in movidos}):
-        n = len({f["message_id"] for f in con_id if f["session_id"] == sid})
+        # Intentos distintos: repetir un movimiento en otro lote añade una fila legítima; duplicarla, no.
+        n = len({(str(f.get("lote_id")), f["message_id"], str(f.get("mail_id")))
+                 for f in con_id if f["session_id"] == sid})
         sesiones[sid] = th.cmd_verificar_sesion({"session_id": sid, "esperados": n, "ruta": log})["veredicto"]
     print(json.dumps({
         "llamadas": dict(collections.Counter(x["tipo"] for x in buzon["llamadas"])),
