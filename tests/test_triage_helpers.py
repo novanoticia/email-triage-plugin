@@ -225,6 +225,20 @@ class TestAjustes(unittest.TestCase):
         self.assertEqual(out["ajustes_dominio"].get("@x.com"), 1)
         self.assertEqual(out["ajustes_keyword"].get("presupuesto"), 1)
 
+    def test_no_aprende_palabras_de_funcion(self):
+        # Misma lista que la calibración: tres correcciones que solo comparten
+        # «más» y «como» no enseñan nada; «beca» sí.
+        def aprende(asuntos):
+            return self._con_jsonl(
+                [{"ts": self._ts(5), "from": "u%d@example.invalid" % i,
+                  "subject": a, "tier_asignado": "ARCHIVE",
+                  "tier_corregido": "REVIEW"}
+                 for i, a in enumerate(asuntos)])["ajustes_keyword"]
+        self.assertEqual(aprende(["Más pan como antes", "Leer más, como ayer",
+                                  "Más o como sea"]), {})
+        self.assertEqual(aprende(["Más beca", "La beca como opción",
+                                  "Otra beca más"]), {"beca": 1})
+
     def test_simulacion_pesa_la_mitad(self):
         # 3 correcciones ARCHIVE->REVIEW (+2) recientes hechas en dry-run:
         # ponderada = 2 * 1.0(decay) * 0.5(simulacion) = 1.0 cada una
@@ -2588,6 +2602,31 @@ class TestCalibrarCM2(unittest.TestCase):
         self.assertIn("edición", kws)          # el token conserva la tilde
         for stop in ("de", "la", "re", "the"):
             self.assertNotIn(stop, kws)        # stopwords ES/EN excluidas
+
+    def test_palabras_de_funcion_no_son_keywords(self):
+        # Prueba real 2026-12-30: «más», «como» y «así» estaban entre las
+        # palabras del historial y dieron +1 a un correo que no tenía nada
+        # que ver. Con tilde y sin ella, y también en inglés.
+        asuntos = ["Más memoria para tu Mac", "Cómo escribir así",
+                   "Como decíamos: qué hay sobre la lectura",
+                   "Pero cuando todo esto era nuestro",
+                   "TAMBIEN MAS ASI, SEGUN ELLOS",
+                   "How this works with you, and why",
+                   "What you get from our newsletter"]
+        out = th.cmd_calibrar({"correos": [
+            {"remitente": "a@example.invalid", "asunto": a} for a in asuntos]})
+        self.assertEqual({k["keyword"] for k in out["top_keywords"]},
+                         {"memoria", "mac", "escribir", "decíamos", "lectura",
+                          "works", "get", "newsletter"})
+
+    def test_palabras_con_contenido_siguen_contando(self):
+        # La lista solo lleva palabras de función: lo que dice algo del
+        # correo («hoy», «urgente», «nuevo», «gratis») se sigue aprendiendo.
+        out = th.cmd_calibrar({"correos": [
+            {"remitente": "a@example.invalid",
+             "asunto": "Hoy, urgente: nuevo libro gratis"}]})
+        self.assertEqual({k["keyword"] for k in out["top_keywords"]},
+                         {"hoy", "urgente", "nuevo", "libro", "gratis"})
 
     def test_determinista_misma_entrada_mismo_perfil(self):
         a, b = (th.cmd_calibrar(_FIXTURE_CALIBRAR) for _ in range(2))
