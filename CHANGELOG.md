@@ -16,6 +16,9 @@ Solo cambian instrucciones; los scripts hacen lo mismo que antes.
 - **Los `READING_LATER` no se mueven:** se quedan donde están.
 - **`[cuerpo no legible]`** se describe como funciona: también sale con textos de
   menos de 30 caracteres que no llegan a tres palabras.
+- **Una regla para la ruta del desglose.** Con `guardar_desglose` o `bloques` va
+  a `desgloses/` y se conserva; solo con `guardar_vector`, a `tmp/`, y lo barre
+  `limpiar-tmp`. Ya no se borra a mano.
 
 ## Novedades en v3.28.25
 

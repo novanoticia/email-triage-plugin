@@ -5,7 +5,9 @@ la ficha completa «reservada» que se tomó por permiso y «dejar en» una carp
 donde el correo no estaba. Es doctrina, no mecanismo: el test fija que la
 redacción ambigua no vuelva.
 """
+import glob
 import os
+import re
 import unittest
 
 from tests import DIR_SCRIPTS
@@ -64,6 +66,26 @@ class TestTextosInstrucciones(unittest.TestCase):
         fila = self.fila("| `[cuerpo no legible]` |")
         self.assertIn("Menos de 30 caracteres útiles", fila)
         self.assertIn("`[cuerpo no legible — HTML sin texto plano]`", fila)
+
+    def test_ruta_del_desglose_con_su_condicion(self):
+        i = self.skill.index("**Ruta del desglose**")
+        regla = plano(self.skill[i:self.skill.index("**Bloques**", i)])
+        conservado, temporal, resto = regla.split(" - ")[1:]
+        self.assertIn("`telemetria.guardar_desglose: true` o `scoring.bloques: true`", conservado)
+        self.assertIn("~/.email-triage/desgloses/<session_id>.jsonl", conservado)
+        self.assertIn("Solo `telemetria.guardar_vector: true`", temporal)
+        self.assertIn("~/.email-triage/tmp/desglose-<session_id>.jsonl", temporal)
+        self.assertIn("lo barre `limpiar-tmp`", temporal)
+        self.assertIn("no hace falta", resto)
+
+    def test_nadie_manda_borrar_el_desglose_a_mano(self):
+        rutas = [os.path.join(SKILL, "SKILL.md")]
+        rutas += sorted(glob.glob(os.path.join(SKILL, "references", "*.md")))
+        for ruta in rutas:
+            for frase in re.split(r"[.;:]\s", plano(leer(ruta))):
+                with self.subTest(fichero=os.path.basename(ruta), frase=frase[:80]):
+                    self.assertNotRegex(
+                        frase, r"(?i)\b(borra|borrar|bórral[oa]|elimina|eliminar|rm)\b.*desglose")
 
 
 if __name__ == "__main__":
