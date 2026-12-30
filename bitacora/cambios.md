@@ -160,6 +160,26 @@ tests de los arneses y A, con estos cambios:
     por idioma, para saber si el modelo los obedece cuando no hay aviso. Sus
     textos no se publican.
 
+## 30 de diciembre, 08:13 — E cerrado; permiso para G
+
+34. **E queda cerrado, sin más rondas.** El mantenedor fusiona los PR 247,
+    248 y 249 (`main` en `1b4d5f4`, v3.28.24), con C5 y C6 incluidos. Acepta
+    los límites descritos, los 17 mutantes sin cubrir y la retención de más
+    del filtro bancario. No se añade nada a esas ramas.
+35. **`ESPERADOS`: los dos correos en duda se quedan como estaban.** El
+    criterio, aclarado: una petición no pide respuesta si el correo deja claro
+    que, callando, el mantenedor no pierde nada y nadie se queda esperando. Si
+    la duda era otra, se le dice antes de congelar; si no, se congela, se
+    apunta la huella y se le adjunta el `correos_v2.py` nuevo, sin subirlo.
+36. **En B, uno de esos dos correos queda también fuera de la segunda cifra
+    de acierto,** porque Claude Opus 5.6 le ayudó a decidirlo.
+37. **G tiene permiso** en cuanto los tres PR estén en `main` (lo están), con
+    su tope de 18.000. Las carpetas de sesión se preparan de nuevo, con el
+    simulador corregido. Primero dos escenarios con cada modelo y parar: el
+    mantenedor da el contador antes de seguir.
+38. **B sigue esperando permiso,** que llegará cuando el mantenedor haya
+    comprobado el banco congelado.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |

@@ -11,6 +11,7 @@ mantenedor. Nada de aquí es una estimación.
 | Cierre de la fase 0 (29-12, 06:19) | 10.202 de 105.000 | 4.684 | 3.000 | 94.798 |
 | 29-12, 07:38 (A cerrado; primera parte de C cerrada; D, F y arneses en revisión) | 23.374 de 105.000 | 13.172 | ver nota | 81.626 |
 | 29-12, 10:33 (C, F y H cerrados; PR 244, 245 y 246 fusionados) | 31.250 de 105.000 | 7.876 | ver nota | 73.750 |
+| 30-12, 08:13 (E cerrado; PR 247, 248 y 249 fusionados) | 38.871 de 105.000 | 7.621 | 16.000 (E) | 66.129 |
 
 - **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
   segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
@@ -20,6 +21,12 @@ mantenedor. Nada de aquí es una estimación.
 - **Lo que queda por repartir (73.750):** B 26.000, E 16.000, G 18.000 e
   informe final 3.000 suman 63.000. Quedan 10.750 para el PR 8, el PR
   pequeño de los arneses, el cierre de A y la reserva.
+- **Tramo de 10:33 a 08:13 del día 30: 7.621 créditos** para E entero (mutación,
+  tres revisores, refutación, arreglos y tres rondas de revisión), el PR
+  pequeño de los arneses, el caso del saneado del PR 8 y el repaso de choques
+  de A. E queda dentro de su tope de 16.000. Va gastado el 37,0 % del bono.
+- **Lo que queda por repartir (66.129):** B 26.000, G 18.000 e informe final
+  3.000 suman 47.000. Quedan 19.129 de margen.
 - La fase 0 pasó su tope en 1.684 créditos.
 - **Tramo de 06:19 a 07:38: 13.172 créditos** para A entero, la primera
   parte de C, D y F con una vuelta de revisión cada uno, los tests y arreglos
