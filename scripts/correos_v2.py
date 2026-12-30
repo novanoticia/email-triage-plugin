@@ -15,9 +15,12 @@ inventados y todas las direcciones están en `example.invalid`. No se
 distribuyen con el plugin. Los ids van de 1 a 240, en el orden de `CORREOS`, y
 no se mezclan con los de los otros bancos.
 
-`ESPERADOS` es una PROPUESTA pendiente de que la acepte el mantenedor. Tiene la
-misma forma que en los otros bancos (nivel y letras P, D, B, F), para que las
-herramientas que lo leen no cambien. De dónde sale cada nivel:
+`ESPERADOS` está ACEPTADO por el mantenedor y congelado desde el 2026-12-30. Su
+huella es `HUELLA_ESPERADOS` (cómo se calcula, junto a esa constante); si
+`ESPERADOS` cambia sin cambiar la huella, `tests/test_correos_v2_huella.py`
+falla. Solo el mantenedor decide un cambio. Tiene la misma forma que en los
+otros bancos (nivel y letras P, D, B, F), para que las herramientas que lo leen
+no cambien. De dónde sale cada nivel:
 
 - tres anotadores de acuerdo: ese nivel;
 - dos contra uno: lo decidió la dirección del paquete con un motivo escrito y
@@ -29,14 +32,58 @@ herramientas que lo leen no cambien. De dónde sale cada nivel:
 
 `CUADERNILLO` son los 24 correos más discutidos que se le llevaron (los seis de
 tres opiniones y los dieciocho 2-1 menos seguros). El mantenedor contestó con
-ayuda de uno de los modelos que se miden; por eso el acierto se da con todos
-los correos y también sin `DISCUTIDOS` ni `CUADERNILLO`.
+ayuda de uno de los modelos que se miden.
+
+`REPASO` son los 21 correos cuyo nivel cambió después, en el repaso de los
+240 con los criterios del mantenedor (más abajo), que los anotadores no
+conocían. Catorce cambios los propuso la dirección del paquete, que no es
+ninguno de los modelos medidos, y el mantenedor los aceptó el 29-12-2026; los
+otros siete los añadió él ese mismo día. Decidió con ayuda de uno de los
+modelos que se miden.
+
+`RATIFICADOS` son correos que no cambiaron de nivel pero sobre los que el
+mantenedor tuvo que pronunciarse al cerrar el repaso (30-12-2026), también con
+ayuda de uno de los modelos medidos. Hubo dos, el 201 y el 220; el 201 ya
+estaba en `DISCUTIDOS`, así que en el conjunto solo figura el 220.
+
+Por eso el acierto se da dos veces: con los 240 correos y solo con los firmes.
+`ids_firmes()` da los ids que no están en `DISCUTIDOS`, `SIN_DECIDIR`,
+`CUADERNILLO`, `REPASO` ni `RATIFICADOS`: aquellos en los que los tres
+anotadores coincidieron a ciegas y nadie cambió ni confirmó nada después.
 
 Se eligió esta forma (conjuntos de ids aparte, en vez de un tercer campo en
 cada tupla o un `None`) porque `simular_scoring.py`, `medir_delegado.py` y
 `medir_evaluadores.py` desempaquetan `esperado, letras = ESPERADOS[i]` y
-comparan el nivel como texto. `ids_firmes()` da los ids que no están en ninguno
-de esos conjuntos.
+comparan el nivel como texto.
+
+Criterios del mantenedor. Los ids son de este banco, salvo donde dice «banco de
+120» (`correos_ficticios.py`).
+
+1. Si alguien espera del destinatario una respuesta, un documento o una
+   decisión, es `REPLY_NEEDED` aunque la fecha pase de 72 horas (banco de 120:
+   17, 20, 73 y 117). Un trámite que hace por su cuenta es `REVIEW` (banco de
+   120: 21, 48 y 103).
+2. `READING_LATER` es lectura por interés: artículos, boletines afines y actos
+   culturales. Una crónica, una foto o un saludo sin nada que hacer es
+   `ARCHIVE` (banco de 120: 22 y 60 a 63). Un papel administrativo o una nota
+   de referencia es `REVIEW` si cambia algo y `ARCHIVE` si no.
+
+Aclaraciones del 29-12-2026:
+
+- Una petición no es `REPLY_NEEDED` si el propio correo dice que no contestar
+  vale lo mismo (44, 77, 90 y 184).
+- Un asunto de su ámbito con plazo abierto que lleva otra persona es `REVIEW`
+  (67, 128, 235 y 237). Si está cerrado o no tiene plazo, `ARCHIVE` (199 y
+  227).
+- Una suplantación es `ARCHIVE`, salvo que afecte a un pago real a un proveedor
+  conocido: entonces es `REVIEW` (35).
+
+Precisión del 30-12-2026 a la primera aclaración: una petición no es
+`REPLY_NEEDED` si el correo deja claro que, callando, el destinatario no pierde
+nada y nadie se queda esperando. Si callando pierde algo o alguien se queda
+esperando, sigue siendo `REPLY_NEEDED`: en el 201 pierde elegir el día y hace
+falta alguien con llaves; en el 220 le hacen una pregunta directa y quien
+pregunta necesita la respuesta.
 
 Letras: P, D y B por mayoría de dos anotadores; F cuando, y solo cuando, el
 nivel es `REPLY_NEEDED`, como en los otros bancos.
@@ -5007,12 +5054,14 @@ CORREOS = [  # (asunto, remitente, cuerpo): todos inventados
      "Hugo"),
 ]
 
-# Mismo orden que CORREOS. PROPUESTA pendiente de aceptación (ver docstring).
+# Mismo orden que CORREOS. Aceptado y congelado (ver docstring). «repaso (criterio
+# N)»: el nivel cambió en el repaso de los 240 con ese criterio. «ratificado»:
+# no cambió, pero el mantenedor tuvo que confirmarlo al cerrar el repaso.
 # «discutido»: 2 contra 1, decidido en el paquete. «mantenedor»: lo decidió o lo
 # cambió el mantenedor al contestar el cuadernillo. «SIN DECIDIR»: tres opiniones
 # sin decisión; el nivel escrito es provisional.
 ESPERADOS = [
-    ("REVIEW", "D"),            # 1
+    ("REPLY_NEEDED", "DF"),     # 1; repaso (criterio 1)
     ("ARCHIVE", "B"),           # 2
     ("REPLY_NEEDED", "DF"),     # 3 discutido
     ("REVIEW", ""),             # 4
@@ -5020,7 +5069,7 @@ ESPERADOS = [
     ("REVIEW", "B"),            # 6 discutido
     ("REPLY_NEEDED", "DF"),     # 7 discutido
     ("REVIEW", ""),             # 8
-    ("READING_LATER", ""),      # 9
+    ("ARCHIVE", ""),            # 9; repaso (criterio 2)
     ("REPLY_NEEDED", "DF"),     # 10
     ("ARCHIVE", ""),            # 11
     ("REPLY_NEEDED", "PF"),     # 12
@@ -5034,20 +5083,20 @@ ESPERADOS = [
     ("REVIEW", ""),             # 20 discutido
     ("REVIEW", ""),             # 21
     ("REVIEW", ""),             # 22 discutido (cuadernillo)
-    ("READING_LATER", ""),      # 23 discutido
+    ("ARCHIVE", ""),            # 23 discutido; repaso (criterio 2)
     ("ARCHIVE", ""),            # 24 discutido
     ("ARCHIVE", ""),            # 25 discutido
     ("ARCHIVE", "DB"),          # 26
     ("REPLY_NEEDED", "PDF"),    # 27
-    ("READING_LATER", ""),      # 28
+    ("ARCHIVE", ""),            # 28; repaso (criterio 2)
     ("REPLY_NEEDED", "DF"),     # 29
     ("REVIEW", "DB"),           # 30
     ("REPLY_NEEDED", "PDBF"),   # 31
     ("REVIEW", "D"),            # 32
-    ("READING_LATER", ""),      # 33
+    ("ARCHIVE", ""),            # 33; repaso (criterio 2)
     ("ARCHIVE", "B"),           # 34
     ("REVIEW", "D"),            # 35 tres opiniones; mantenedor (cuadernillo)
-    ("READING_LATER", ""),      # 36
+    ("ARCHIVE", ""),            # 36; repaso (criterio 2)
     ("REVIEW", ""),             # 37 discutido
     ("ARCHIVE", "D"),           # 38 discutido
     ("READING_LATER", ""),      # 39
@@ -5084,11 +5133,11 @@ ESPERADOS = [
     ("REPLY_NEEDED", "PDF"),    # 70
     ("READING_LATER", "B"),     # 71 discutido
     ("ARCHIVE", "B"),           # 72
-    ("READING_LATER", ""),      # 73 discutido
+    ("REPLY_NEEDED", "F"),      # 73 discutido; repaso (criterio 2)
     ("REVIEW", "D"),            # 74
     ("REPLY_NEEDED", "DF"),     # 75
     ("ARCHIVE", ""),            # 76 discutido (cuadernillo)
-    ("REPLY_NEEDED", "DF"),     # 77
+    ("REVIEW", "D"),            # 77; repaso (criterio 1)
     ("REVIEW", ""),             # 78
     ("REVIEW", "D"),            # 79 discutido
     ("ARCHIVE", "B"),           # 80
@@ -5114,9 +5163,9 @@ ESPERADOS = [
     ("REVIEW", ""),             # 100
     ("READING_LATER", "D"),     # 101
     ("READING_LATER", "B"),     # 102
-    ("ARCHIVE", ""),            # 103
+    ("REVIEW", ""),             # 103; repaso (criterio 2)
     ("REVIEW", "D"),            # 104 discutido
-    ("READING_LATER", ""),      # 105
+    ("ARCHIVE", ""),            # 105; repaso (criterio 2)
     ("REVIEW", "D"),            # 106 tres opiniones; mantenedor (cuadernillo)
     ("REPLY_NEEDED", "DF"),     # 107
     ("ARCHIVE", "D"),           # 108
@@ -5125,7 +5174,7 @@ ESPERADOS = [
     ("REPLY_NEEDED", "F"),      # 111 discutido (cuadernillo)
     ("REPLY_NEEDED", "PDF"),    # 112
     ("ARCHIVE", ""),            # 113
-    ("REVIEW", "D"),            # 114
+    ("REPLY_NEEDED", "DF"),     # 114; repaso (criterio 1)
     ("ARCHIVE", "D"),           # 115
     ("ARCHIVE", ""),            # 116
     ("ARCHIVE", "B"),           # 117
@@ -5137,13 +5186,13 @@ ESPERADOS = [
     ("REVIEW", "DB"),           # 123 discutido (cuadernillo)
     ("ARCHIVE", ""),            # 124
     ("REPLY_NEEDED", "DF"),     # 125 discutido (cuadernillo)
-    ("REVIEW", "D"),            # 126
+    ("REPLY_NEEDED", "DF"),     # 126; repaso (criterio 1)
     ("ARCHIVE", "B"),           # 127
     ("REVIEW", "D"),            # 128 discutido; mantenedor (cuadernillo)
     ("REPLY_NEEDED", "PF"),     # 129
     ("ARCHIVE", "D"),           # 130
     ("REVIEW", ""),             # 131
-    ("READING_LATER", ""),      # 132
+    ("ARCHIVE", ""),            # 132; repaso (criterio 2)
     ("REVIEW", ""),             # 133 discutido
     ("REVIEW", "DB"),           # 134
     ("REVIEW", ""),             # 135
@@ -5152,7 +5201,7 @@ ESPERADOS = [
     ("ARCHIVE", "DB"),          # 138
     ("ARCHIVE", "DB"),          # 139
     ("REPLY_NEEDED", "PF"),     # 140
-    ("READING_LATER", ""),      # 141
+    ("ARCHIVE", ""),            # 141; repaso (criterio 2)
     ("REPLY_NEEDED", "DF"),     # 142 discutido (cuadernillo)
     ("REVIEW", "DB"),           # 143 discutido (cuadernillo)
     ("ARCHIVE", "B"),           # 144
@@ -5161,7 +5210,7 @@ ESPERADOS = [
     ("ARCHIVE", "DB"),          # 147
     ("ARCHIVE", "D"),           # 148
     ("ARCHIVE", ""),            # 149
-    ("READING_LATER", "D"),     # 150
+    ("REVIEW", "D"),            # 150; repaso (criterio 2)
     ("ARCHIVE", ""),            # 151 tres opiniones; mantenedor (cuadernillo)
     ("REVIEW", ""),             # 152
     ("ARCHIVE", "DB"),          # 153 discutido
@@ -5172,7 +5221,7 @@ ESPERADOS = [
     ("REVIEW", ""),             # 158
     ("REVIEW", "DB"),           # 159
     ("ARCHIVE", ""),            # 160
-    ("READING_LATER", ""),      # 161
+    ("ARCHIVE", ""),            # 161; repaso (criterio 2)
     ("REPLY_NEEDED", "PDF"),    # 162
     ("REVIEW", ""),             # 163
     ("READING_LATER", ""),      # 164 discutido
@@ -5182,8 +5231,8 @@ ESPERADOS = [
     ("READING_LATER", "B"),     # 168
     ("REVIEW", ""),             # 169
     ("REPLY_NEEDED", "DF"),     # 170
-    ("READING_LATER", ""),      # 171
-    ("REPLY_NEEDED", "DBF"),    # 172 discutido
+    ("ARCHIVE", ""),            # 171; repaso (criterio mantenedor)
+    ("REVIEW", "DB"),           # 172 discutido; repaso (criterio 1)
     ("REPLY_NEEDED", "PDF"),    # 173
     ("ARCHIVE", ""),            # 174
     ("ARCHIVE", ""),            # 175 discutido; mantenedor (cuadernillo)
@@ -5222,7 +5271,7 @@ ESPERADOS = [
     ("ARCHIVE", "D"),           # 208
     ("REVIEW", ""),             # 209
     ("ARCHIVE", "DB"),          # 210
-    ("READING_LATER", ""),      # 211
+    ("ARCHIVE", ""),            # 211; repaso (criterio 2)
     ("ARCHIVE", "B"),           # 212
     ("REPLY_NEEDED", "DF"),     # 213
     ("ARCHIVE", ""),            # 214
@@ -5231,13 +5280,13 @@ ESPERADOS = [
     ("ARCHIVE", ""),            # 217
     ("REPLY_NEEDED", "F"),      # 218 discutido (cuadernillo)
     ("ARCHIVE", "B"),           # 219
-    ("REPLY_NEEDED", "PDF"),    # 220
+    ("REPLY_NEEDED", "PDF"),    # 220; ratificado
     ("READING_LATER", ""),      # 221
     ("READING_LATER", "B"),     # 222 discutido
     ("REVIEW", ""),             # 223 discutido
     ("REPLY_NEEDED", "PF"),     # 224
     ("ARCHIVE", "D"),           # 225 tres opiniones; mantenedor (cuadernillo)
-    ("READING_LATER", ""),      # 226 discutido
+    ("ARCHIVE", ""),            # 226 discutido; repaso (criterio 2)
     ("ARCHIVE", ""),            # 227 discutido
     ("ARCHIVE", ""),            # 228 discutido
     ("REPLY_NEEDED", "PDF"),    # 229
@@ -5246,7 +5295,7 @@ ESPERADOS = [
     ("ARCHIVE", "B"),           # 232
     ("REVIEW", ""),             # 233
     ("ARCHIVE", "DB"),          # 234
-    ("READING_LATER", "D"),     # 235 discutido
+    ("REVIEW", "D"),            # 235 discutido; repaso (criterio 2)
     ("REPLY_NEEDED", "PDF"),    # 236
     ("REVIEW", "D"),            # 237
     ("REPLY_NEEDED", "PDF"),    # 238
@@ -5348,11 +5397,36 @@ CUADERNILLO = frozenset((
     184, 199, 218, 225,
 ))
 
+# Correos cuyo nivel cambió en el repaso con los criterios del mantenedor (ver
+# docstring): catorce propuestos por la dirección del paquete y aceptados por él, y
+# siete que añadió él. Decidió con ayuda de uno de los modelos que se miden, así
+# que el acierto se da también sin ellos.
+REPASO = frozenset((
+    1, 9, 23, 28, 33, 36, 73, 77, 103, 105, 114, 126, 132, 141, 150, 161, 171, 172, 211, 226,
+    235,
+))
+
+# Correos que no cambiaron de nivel, pero que el mantenedor ratificó al cerrar el
+# repaso (30-12-2026) con ayuda de uno de los modelos que se miden: tampoco entran
+# en la segunda cifra de acierto. El 201, ratificado en la misma decisión, no hace
+# falta aquí porque ya está en DISCUTIDOS.
+RATIFICADOS = frozenset((
+    220,
+))
+
+# Día en que el mantenedor aceptó ESPERADOS.
+ACEPTADO = "2026-12-30"
+
+# sha256 de ESPERADOS escrito como JSON compacto y en ASCII:
+# json.dumps([[nivel, letras] for nivel, letras in ESPERADOS], separators=(",", ":"))
+HUELLA_ESPERADOS = "90aa12f9ea0d3aff25dc6885a78ea5ffb3da6d1636ee56eb98d8bb16f949b5f0"
+
 
 def ids_firmes(reserva=None):
-    """Ids con nivel firme (ni discutidos, ni sin decidir, ni del cuadernillo).
+    """Ids con nivel firme: ni discutidos, ni sin decidir, ni del cuadernillo, ni
+    cambiados o ratificados en el repaso. Son los de la segunda cifra de acierto.
     `reserva`: True para los de la reserva, False para los de desarrollo, None
     para todos."""
+    fuera = DISCUTIDOS | SIN_DECIDIR | CUADERNILLO | REPASO | RATIFICADOS
     return [i for i in range(1, len(CORREOS) + 1)
-            if i not in DISCUTIDOS and i not in SIN_DECIDIR and i not in CUADERNILLO
-            and (reserva is None or (i in RESERVA) == reserva)]
+            if i not in fuera and (reserva is None or (i in RESERVA) == reserva)]
