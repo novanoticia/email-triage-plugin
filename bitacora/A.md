@@ -232,3 +232,12 @@ Incidencias:
 - **Pendiente del mantenedor:** aceptar los niveles propuestos y contestar el
   cuadernillo.
 - **Créditos:** sin lectura; ver `creditos.md`.
+
+## `ESPERADOS` aceptado y congelado (30-12-2026)
+
+- **Aceptado por el mantenedor** tras tres pasos: sus nueve decisiones sobre el cuadernillo (29-12, 07:38), los 14 cambios del repaso con sus dos criterios más siete que añadió él (29-12, 10:33) y su decisión sobre los dos choques que se le señalaron antes de congelar (30-12, 08:13). Antes de congelar se repasaron otra vez los siete correos del mismo caso: ningún choque claro.
+- **Huella (sha256 de `ESPERADOS`):** `90aa12f9ea0d3aff25dc6885a78ea5ffb3da6d1636ee56eb98d8bb16f949b5f0`. La comprueba un test del banco. Sha256 del fichero `correos_v2.py` entregado: `9b0888962c4617d664eaf0338bba08c89a6041a6379b70cdf3c8ace60f36e8d0`.
+- **Los niveles no están en GitHub.** El módulo se entregó al mantenedor en el chat. La rama `perplexity/banco-v2` sigue en local (cinco commits sobre `main` `1b4d5f4`, punta `bbe63a9`) y el PR 4 se abre cuando termine B.
+- **Segunda cifra de acierto de B:** el módulo lleva las listas de correos que se excluyen (discutidos, cuadernillo, cambiados en el repaso y uno ratificado con ayuda de un modelo medido) y una función que da los que quedan: 160 de 240, 100 en desarrollo y 60 en la reserva.
+- **Una condición del encargo que ya no se cumple tal cual:** «al menos 30 correos pasan por los cortes S1 o S4». Se cumplía con 37 en la 3.28.22. Con el saneado de la 3.28.23, en el que un reenvío no se corta nunca, pierden texto 27; contando los reenvíos, que siguen pasando por S1, son 36. El umbral no se ha bajado: el test original queda como fallo esperado y hay otro que cuenta cortes o reenvíos. Lo decide el mantenedor.
+- Comprobado por quien dirige el paquete: suite en `bbe63a9` con Python 3.13 y 3.9, 1.939 pruebas, 3 omitidas y 1 fallo esperado; i18n válido.
