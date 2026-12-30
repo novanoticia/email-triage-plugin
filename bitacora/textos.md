@@ -20,3 +20,18 @@ Cinco textos que las sesiones simuladas mostraron que se leían de dos maneras o
 ## Sin comprobar
 
 Que los modelos cumplan mejor estos textos. Para eso van ocho sesiones con esta rama (escenarios 1 y 6), cuyos criterios se escribieron antes (`G.md`).
+
+## Retoques pedidos por el mantenedor (30-12, 16:01)
+
+Cuatro órdenes tras revisar el PR, en un solo push (`9260ed5` a `2a6dbbc`), sin sesiones nuevas. Sigue siendo la 3.28.26.
+
+1. **Remitente ignorado (4.D):** se queda donde está; se nombra en una línea aparte, fuera de las preguntas por nivel; un «sí a todo» no lo mueve, solo una petición expresa, como regla manual.
+2. **Regla de cobertura (4.B):** aceptada. El comentario de `config.yaml` (396-397) dice ya lo mismo. En la descripción del PR consta que `registrar` rechaza como triaje un movimiento con `criterios_sin_evaluar` (comprobado con un registro inventado: `ok: false`, nada escrito).
+3. **Ficha completa:** cambio de criterio. `REPLY_NEEDED` va en la tabla como los demás y la ficha de 4.F sale solo con `detalle #N`. Cambian 4.G, 4.K, `interfaz-revision.md`, la prueba y el CHANGELOG.
+4. **Rutina:** un correo con `lectura_aplicada` no se mueve, aunque supere `umbral_mover`.
+
+- Escribió Claude Opus 5.6, con la prueba antes que el texto; revisó GPT-6.3 Astra: «se puede publicar», sin bloqueos. Límite que señala: son pruebas de texto y dejan pasar una negación antepuesta.
+- Comprobado por la dirección sobre `2a6dbbc` (`datos/textos/comprobar-retoques.txt`): 1.936 pruebas, 3 omitidas, ningún fallo, con Python 3.13, 3.9 y 3.12; i18n válido; anexo A con la huella de siempre.
+- `SKILL.md`: 8.456 palabras (8.426 antes de los retoques; 8.472 en `main`).
+- Dudas de quien escribió, en las notas del PR: `lectura_aplicada` solo sale cuando cambia el nivel; con `contrato_p2` la confianza y los supuestos van en la ficha; `paso-1c-hilos.md` conserva un formato largo.
+- Sin probar: ninguna sesión ha ejercitado estos cuatro retoques.

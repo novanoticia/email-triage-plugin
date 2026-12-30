@@ -17,6 +17,7 @@ mantenedor. Nada de aquí es una estimación.
 | 30-12, 11:47 (segunda tanda de G cerrada; B sigue en su sesión) | 71.500 de 105.000 | 20.912 | ver «Situación» de las 11:47 | 33.500 |
 | 30-12, 12:51 (tercera tanda de G cerrada; B abre la reserva) | 80.417 de 105.000 | 8.917 | sin reparto del mantenedor entre B y G | 24.583 |
 | 30-12, 13:52 (B terminado; PR 250 fusionado; G cerrado) | 90.063 de 105.000 | 9.646 | 4.000 para el PR 250 y el cierre de G; el resto es de B | 14.937 |
+| 30-12, 16:01 (PR 251 fusionado; PR 252 abierto y sus ocho sesiones medidas) | 96.003 de 105.000 | 5.940 | 6.500 (5.500 para el PR 252 y las sesiones; 1.000 para el PR 251) | 8.997 |
 
 - **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
   segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
@@ -134,3 +135,19 @@ El aviso del 90 % son 94.500, a 4.437 créditos: se cruzará en este tramo.
   13:52 son 9.646 créditos entre B y esta sesión, sin reparto.
 - El informe final y el PR de documentos van después, con otra lectura.
 
+
+## Situación el 30 de diciembre a las 16:01
+
+Lectura del mantenedor: 96.003 de 105.000, el 91,4 % del contador. Quedan 8.997.
+El aviso del 90 % (94.500) quedó atrás en el tramo de 13:52 a 16:01.
+
+| Trabajo con permiso | Tope |
+|---|---|
+| Retoques del PR 252, en un solo push y sin sesiones | 800 |
+| Informe final y PR de documentos | 3.000 |
+| **Comprometido** | **3.800** |
+| Quedaría sin gastar, por orden del mantenedor | 5.197 |
+
+- Gastado del bono a las 16:01: 90.485 (96.003 menos los 5.518 de antes de
+  empezar). Es la suma de los diez tramos de la tabla.
+- Lo gastado desde las 16:01 no tiene lectura todavía.
