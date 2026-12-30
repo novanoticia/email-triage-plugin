@@ -4,6 +4,27 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.26
+
+Solo cambian instrucciones; los scripts hacen lo mismo que antes.
+
+- **`gate-cuerpo` es opcional.** Con `leer_cuerpo: true` se leen los cuerpos de
+  todos los correos menos los de remitentes ignorados; con `false`, solo asunto y
+  remitente, como antes. Se evalúan todos los criterios activos (en modo veloz,
+  solo los core).
+- **Los `REPLY_NEEDED` van en la tabla como los demás**, con qué es y las razones
+  ▲/▼. La ficha completa sale solo con `detalle #N`.
+- **Los remitentes ignorados se quedan donde están.** Se nombran en una línea
+  aparte y un «sí a todo» no los mueve; solo se mueven si lo pides expresamente.
+- **En rutina, un correo con `lectura_aplicada` no se mueve**, aunque supere
+  `umbral_mover`.
+- **Los `READING_LATER` no se mueven:** se quedan donde están.
+- **`[cuerpo no legible]`** se describe como funciona: también sale con textos de
+  menos de 30 caracteres que no llegan a tres palabras.
+- **Una regla para la ruta del desglose.** Con `guardar_desglose` o `bloques` va
+  a `desgloses/` y se conserva; solo con `guardar_vector`, a `tmp/`, y lo barre
+  `limpiar-tmp`. Ya no se borra a mano.
+
 ## Novedades en v3.28.25
 
 - **Un correo corto se lee.** «¿Puedes llamarme hoy?» salía como cuerpo no

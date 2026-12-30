@@ -13,6 +13,9 @@ escritura falla, registrar el error en el resumen pero no abortar.
 
 ### Desglose de una sola pasada (`--desglose` sin `--desglose-append`)
 
+Vale solo cuando el PASO 4 no pide desglose; si lo pide, la ruta es la del
+PASO 4.
+
 Para conservar el desglose completo sin meterlo al contexto, añade
 `--desglose <ruta>` a la misma invocación de `scoring` (combinable con
 `--brief`):
@@ -42,15 +45,14 @@ Una línea JSON por correo con el rationale completo:
 #### `guardar_vector: true` → `vectors.jsonl`
 
 **No lo escribas tú** (desde v3.21.19 `registrar` lo rechaza): lo deriva
-`vectores` del desglose del scoring de esta sesión, el de
-`desgloses/<session_id>.jsonl` o el de `tmp/desglose-<session_id>.jsonl`
-(ver PASO 4). Pásale el mapa `id` del scoring → message-id(s) por fichero:
+`vectores` del desglose del scoring de esta sesión, en la ruta que fija el
+PASO 4. Pásale el mapa `id` del scoring → message-id(s) por fichero:
 
 ```bash
 # ~/.email-triage/tmp/vectores.json:
 #   {"session_id": "YYYYMMDD-HHMMSS", "message_ids": {"1": "<mid>", "2": ["<mid-a>", "<mid-b>"]}}
 python3 "<ruta-del-skill>/scripts/triage_helpers.py" vectores \
-  --desglose ~/.email-triage/tmp/desglose-<session_id>.jsonl \
+  --desglose <ruta-del-desglose-del-PASO-4> \
   --config ~/.email-triage/config.yaml < ~/.email-triage/tmp/vectores.json
 ```
 
@@ -62,7 +64,7 @@ Escribe una línea por correo (manda la última puntuación de cada id) con
 y `veredictos`. Omite, con motivo en `omitidos`, los ids sin desglose
 determinista, de plantilla o sin todos los criterios core, y no duplica lo
 ya registrado. Di en el resumen cuántos escribió y cuántos omitió, con el
-número; borra después el desglose de `tmp/`.
+número. El desglose de `tmp/` lo barre `limpiar-tmp`.
 
 ```json
 {"session_id":"YYYYMMDD-HHMMSS","message_id":"<id>","tier":"REVIEW","score_final":7,"criterios":{"cambia_algo_concreto":1,"sorpresa_bayesiana":0},"veredictos":{"cambia_algo_concreto":"si"},"origen":"vectores","ts_registro":"..."}

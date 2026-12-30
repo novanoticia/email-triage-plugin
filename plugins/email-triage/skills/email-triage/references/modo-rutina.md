@@ -55,6 +55,7 @@ lo pide), se hace dry-run notificando los movimientos hipotéticos.
   este modo debe evitar: **fail-closed, no fail-open**. (En sesión manual sí
   es aceptable el fallback a mental de PASO 4.B, porque hay un humano revisando.)
 - **Mover** (a `carpetas.destino`): correos con `score_final >= rutina.umbral_mover`.
+  Un correo con `lectura_aplicada` no se mueve, aunque lo supere.
   **Nota de diseño**: en rutina TODO lo movido va a `carpetas.destino`,
   incluidos los correos que en sesión manual irían a
   `carpetas.destino_reply_needed` (por defecto INBOX). Es deliberado: sin
