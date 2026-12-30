@@ -587,6 +587,22 @@ STOPWORDS = {
     "para", "por", "con", "sin", "que", "tu", "su", "al", "se", "es",
     "the", "a", "an", "and", "or", "in", "of", "for", "to", "your",
     "on", "at", "is", "are", "re", "fwd", "fw", "rv",
+    # Solo palabras de función: las que dicen algo del correo («hoy», «nuevo»,
+    # «gratis») se aprenden. Los asuntos llegan con tilde y sin ella.
+    "unos", "unas", "desde", "entre", "hacia", "hasta", "según", "segun",
+    "sobre", "tras", "ante", "como", "cómo", "pero", "sino", "porque",
+    "aunque", "cuando", "cuándo", "donde", "dónde", "mientras", "pues",
+    "qué", "quien", "quién", "cual", "cuál", "este", "esta", "esto", "estos",
+    "estas", "ese", "esa", "eso", "esos", "esas", "ella", "ellos", "ellas",
+    "nos", "les", "mis", "tus", "sus", "nuestro", "nuestra", "nuestros",
+    "nuestras", "todo", "toda", "todos", "todas", "otro", "otra", "otros",
+    "otras", "cada", "más", "mas", "muy", "tan", "así", "asi", "también",
+    "tambien", "solo", "sólo", "aún", "aun", "ser", "son", "está", "están",
+    "estan", "hay", "han", "has", "fue", "era",
+    "with", "from", "into", "about", "than", "but", "not", "this", "that",
+    "these", "those", "you", "our", "their", "its", "how", "what", "when",
+    "where", "why", "who", "which", "was", "were", "have", "will", "can",
+    "all", "more",
 }
 
 # Tokenización de keywords de asuntos: fuente ÚNICA para el PASO 0.B
