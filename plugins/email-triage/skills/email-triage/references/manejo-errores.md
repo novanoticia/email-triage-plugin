@@ -26,6 +26,18 @@ Si una operación falla, el skill debe:
 | Carpeta no encontrada | Nombre incorrecto en config.yaml | Listar carpetas disponibles y pedir al usuario que elija |
 | Permiso denegado (osascript) | macOS bloqueó el acceso | Informar: "macOS necesita permiso para controlar Mail.app. Ve a Ajustes del Sistema → Privacidad → Automatización" |
 
+<!-- i18n:inicio -->
+Códigos de `leer_mailapp.py` (campo `error`) y qué fila les toca:
+
+- `permiso_automatizacion_denegado` → «Permiso denegado (osascript)». No lo
+  reintentes: detén la captura afectada hasta que la persona dé el permiso.
+- `tiempo_agotado` → «osascript timeout / no responde», tras la espera del PASO 1.
+- `mailapp_inaccesible` → «osascript timeout / no responde». Es cualquier otro
+  fallo al llamar a Mail.app: no des por hecho que sea un permiso.
+- `respuesta_mail_invalida` → ninguna: Mail.app contestó algo que no pasa la
+  comprobación. Informa y no uses nada de esa lectura.
+<!-- i18n:fin -->
+
 ### Retry con backoff para operaciones de lectura
 
 Cuando una llamada al conector falla (lectura de correos o de cuerpo):

@@ -3,7 +3,19 @@
 use framework "Foundation"
 use scripting additions
 
+-- v3.28.25: -1743 es la falta de permiso de automatización. Se mira el número
+-- (el texto cambia con el idioma) y el texto nunca se devuelve; cualquier otro
+-- error se relanza igual y Python lo sigue viendo como mailapp_inaccesible.
 on run argumentos
+	try
+		return my leer(argumentos)
+	on error mensaje number numero
+		if numero is -1743 then return my codificar({"permiso_automatizacion_denegado"})
+		error mensaje number numero
+	end try
+end run
+
+on leer(argumentos)
 	set operacion to item 1 of argumentos
 	set nombreCuenta to item 2 of argumentos
 	set nombreBuzon to item 3 of argumentos
@@ -76,7 +88,7 @@ on run argumentos
 		end if
 	end tell
 	return my codificar({"ok", idCuenta, total, filas})
-end run
+end leer
 
 on leerRegistro(buzonElegido, idElegido, limiteMetadatos, limiteCrudo)
 	tell application "Mail"

@@ -123,7 +123,11 @@ si el correo acaba en ` [truncado]`, se toma por ya recortado y no se corta nada
 **Paso S5 — Validación final**
 
 Tras aplicar S1-S4, verificar:
-- Si el texto resultante tiene menos de 30 caracteres útiles → `[cuerpo no legible]`
+- Si el texto resultante tiene menos de 30 caracteres útiles → `[cuerpo no legible]`,
+  salvo que tenga al menos tres trozos separados por espacios con alguna letra
+  («¿Puedes llamarme hoy?»), no venga de HTML y no lleve nada con forma de
+  etiqueta (`<` seguido de letra sin tilde, `/`, `!` o `?`): entonces sigue las
+  comprobaciones de abajo
 - Si el texto resultante supera el presupuesto configurado
   (`puntuacion.max_caracteres_cuerpo`: 800 rápido / 1500 equilibrado por
   defecto / 2500 profundo) → truncar a ese valor + `[truncado]`
