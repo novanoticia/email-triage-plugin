@@ -18,6 +18,7 @@ MAIL_FICTICIO apunta al buzón, un JSON con esta forma:
      "llamadas": []}
 
 `fallos.lector`: cuántas lecturas fallan antes de funcionar. `fallos.mover`: estado forzado por Message-ID.
+`fallos.permiso` (opcional): si es cierto, el lector contesta que falta el permiso de automatización.
 """
 import fcntl
 import json
@@ -115,6 +116,8 @@ def buzon(b, nombre):
 def lector(b, a):
     operacion, cuenta, nombre, _, id_cuenta = a[:5]
     mensajes = buzon(b, nombre)
+    if b.get("fallos", {}).get("permiso"):
+        return ["permiso_automatizacion_denegado"]
     if nfc(cuenta) != nfc(b["cuenta"]["name"]):
         return ["sin_cuenta"]
     if id_cuenta and id_cuenta != b["cuenta"]["id"]:

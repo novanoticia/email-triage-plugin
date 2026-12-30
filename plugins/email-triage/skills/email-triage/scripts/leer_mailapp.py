@@ -24,6 +24,7 @@ _MID = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+")
 _ERRORES_ORIGEN = {
     "sin_cuenta", "cuenta_ambigua", "cuenta_cambiada",
     "sin_buzon", "buzon_ambiguo", "buzon_cambiado",
+    "permiso_automatizacion_denegado",
 }
 _ORDENES = ("recientes", "antiguos")
 _MAX_DESDE = 100_000
