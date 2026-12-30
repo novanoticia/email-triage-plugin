@@ -752,7 +752,7 @@ Los colores de tier en el formato de presentación:
   se comporta como `confirmacion`
 
 **Modo `confirmacion`**:
-- Un correo a la vez, espera Sí/No antes de mover
+- Un correo a la vez, con su fila de 4.K; espera Sí/No antes de mover
 - Si el usuario corrige el tier, registrar como `user_override`
 
 **Modo `lote`**:
@@ -778,8 +778,8 @@ con `"simulacion": true`.
 En toda sesión con una persona delante (no en rutina), **lee
 `references/interfaz-revision.md` al empezar**: progreso, numeración `#N`, formato
 compacto por tier, confirmación por tier y respuestas aceptadas. Prevalece sobre el
-«uno a uno» de 4.G y sobre 4.F, que queda como ficha completa: cada `REPLY_NEEDED`
-la lleva siempre (salvo en modo veloz); los demás, con `detalle #N`.
+«uno a uno» de 4.G y sobre 4.F: esa ficha sale solo con `detalle #N`, también en
+`REPLY_NEEDED`.
 
 **Respuesta segura (no negociable, rige aunque no leas la referencia).** Solo un sí
 explícito mueve correo. Una respuesta vacía, sin opción elegida o ambigua **no mueve

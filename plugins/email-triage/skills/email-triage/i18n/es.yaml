@@ -246,21 +246,21 @@ frases:
   confirmar.opciones:
     texto: Sí, los [N] / Sí, excepto… / No
     origen: original
-    fuente: references/interfaz-revision.md:62
+    fuente: references/interfaz-revision.md:61
     riesgo: alto
     lista: true
     invariable: false
   confirmar.tier:
     texto: '¿Muevo [N] correos de [tier] a [destino]? Responde sí, no o una corrección: #N se queda, #N → otro tier.'
     origen: original
-    fuente: references/interfaz-revision.md:64
+    fuente: references/interfaz-revision.md:63
     riesgo: alto
     lista: false
     invariable: false
   confirmar.reintento:
     texto: 'No he movido nada: necesito un sí explícito o una corrección (#N se queda, #N → otro tier).'
     origen: original
-    fuente: references/interfaz-revision.md:79
+    fuente: references/interfaz-revision.md:78
     riesgo: alto
     lista: false
     invariable: false

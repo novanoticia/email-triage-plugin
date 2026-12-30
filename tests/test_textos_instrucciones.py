@@ -78,13 +78,21 @@ class TestTextosInstrucciones(unittest.TestCase):
         self.assertIn('Se evalúan todos los que tengan "activo: true"', cfg)
         self.assertIn("en modo veloz, solo los 13", cfg)
 
-    def test_reply_needed_siempre_con_ficha_completa(self):
+    # Criterio del mantenedor (PR 252): la ficha no sale sola en ningún tier.
+    def test_la_ficha_completa_solo_con_detalle(self):
         ref = plano(leer("references", "interfaz-revision.md"))
-        self.assertIn("Cada `REPLY_NEEDED` se muestra siempre con la ficha completa de 4.F", ref)
-        self.assertNotIn("se reserva para `REPLY_NEEDED`", ref)
-        self.assertIn("única excepción: el modo veloz", ref)
-        self.assertNotIn("formato de **detalle**", ref)
-        self.assertIn("cada `REPLY_NEEDED` la lleva siempre (salvo en modo veloz)", self.p)
+        self.assertIn("`REPLY_NEEDED` va en la tabla como los demás", ref)
+        self.assertIn("la ficha completa de 4.F sale solo si la persona pide `detalle #N`", ref)
+        self.assertIn("**ficha completa**, solo con `detalle #N`", ref)
+        k = plano(self.skill[self.skill.index("### 4.K"):self.skill.index("### 4.J")])
+        self.assertIn("4.F: esa ficha sale solo con `detalle #N`, también en `REPLY_NEEDED`", k)
+        g = plano(self.skill[self.skill.index("### 4.G"):self.skill.index("### 4.K")])
+        self.assertIn("Un correo a la vez, con su fila de 4.K", g)
+        for t in (ref, k):
+            self.assertNotIn("siempre con la ficha", t)
+            self.assertNotIn("la lleva siempre", t)
+            self.assertNotIn("modo veloz", t)
+            self.assertNotIn("se reserva para `REPLY_NEEDED`", t)
 
     def test_reading_later_no_se_mueve(self):
         fila = self.fila("| **READING_LATER** |")

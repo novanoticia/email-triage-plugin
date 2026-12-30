@@ -5,7 +5,7 @@ entrada y la regla de respuesta segura, que debe estar siempre en contexto. -->
 
 Rige la presentación y las confirmaciones de toda sesión con una persona delante
 (no la rutina). Prevalece sobre 4.F y sobre el «uno a uno» de 4.G; 4.F queda como
-**ficha completa**.
+**ficha completa**, solo con `detalle #N`.
 
 **Progreso.** Cada lectura de Mail puede tardar 60-180 s. Emite un hito de una línea
 al empezar y al terminar cada fase de lectura, nunca más de uno por paso:
@@ -42,9 +42,8 @@ persona necesita para decidir sin abrirlo. Prueba real 2026-11-29: la tabla solo
 daba asunto, remitente y criterios, y la persona no podía decidir. No copies frases
 del correo ni enlaces; un correo sin cuerpo dice que solo se leyó el asunto.
 
-Cada `REPLY_NEEDED` se muestra siempre con la ficha completa de 4.F, además de su fila
-en la tabla (única excepción: el modo veloz). Los demás, solo si la persona pide
-`detalle #N`. Con más de 10 unidades en `READING_LATER` o `ARCHIVE`, agrupa por
+`REPLY_NEEDED` va en la tabla como los demás: la ficha completa de 4.F sale solo si la
+persona pide `detalle #N`. Con más de 10 unidades en `READING_LATER` o `ARCHIVE`, agrupa por
 remitente en una línea por grupo.
 
 **Confirmación por tier.** Una sola pregunta por cada tier que se mueve (`REVIEW`,
