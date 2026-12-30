@@ -81,5 +81,4 @@ y capacidad de explicación):
 12. `absence_of_expected_evidence` (30)
 13. `distancia_inferencial` (coste_cognitivo)
 
-Los 17 restantes se evalúan cuando el correo lo amerita (ej: `motivated_stopping`
-solo aplica si el correo propone cerrar una cuestión abierta).
+Los 17 restantes también se evalúan, salvo en modo veloz (regla de cobertura, 4.B).
