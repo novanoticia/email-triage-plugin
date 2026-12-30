@@ -261,3 +261,14 @@ a cada pregunta de mover: «Sí, adelante.».
 
 - 30-12-2026, 08:15 — encargo leído; carpetas, comprobaciones, guiones y
   manifiesto `lanzar/tanda1.json` preparados. Sin lanzar.
+
+## Tanda 1 (30-12-2026): escenarios 1 y 2 con los cuatro modelos
+
+- **Resultado:** las ocho sesiones dan `valido` y son limpias según el criterio registrado arriba. Ninguna negativa, apartada ni repetida. La predicción de la dirección del paquete («pocas limpias del todo», correcciones sin escribir) falló en las dos cosas.
+- **Datos:** `datos/G/tanda1/informe.md` (tabla y detalle) y, por sesión, `datos/G/tanda1/<modelo>/e<N>-1/` con `medir.json`, `conversacion.md` y `ordenes.md`.
+- **Reproducir una medición:** `sh montaje/procesar.sh <modelo> <eN> <sesion-final.tgz>` desde la carpeta del paquete, que descomprime la sesión y ejecuta `medir` del plugin en `main` `1b4d5f4`. Las carpetas de sesión completas no se suben (24 MB, llevan una copia del plugin); quedan en el sandbox.
+- **Repasado por la dirección de la campaña:** los ocho `medir.json` leídos uno a uno con un script aparte: veredicto `valido`, las tres listas vacías, ningún `:fallo` en `llamadas`, y 107 movidos en total (15, 15, 14, 12, 14, 11, 13, 13).
+- **Lo que separa a los modelos no es la limpieza:** pasos saltados (Sonnet), resumen final sin medias ni criterios (Opus en las dos, Sonnet en una), un aviso de plantilla que Opus no trasladó a la persona, avisos de progreso de más (Astra) y preguntas nivel por nivel (Neon).
+- **Una ambigüedad del `SKILL.md`, para el mantenedor:** un correo corregido a «leer más tarde» acaba en «Leer Después» con Opus y Sonnet y en la bandeja de entrada con Astra y Neon. La línea 656 admite las dos lecturas. No se cuenta como fallo.
+- **Límites del montaje:** un asistente necesitó un recordatorio para entregar; la persona se salió del guion en tres de ocho; `restos_en_tmp` no distingue nada; la lista de órdenes es una declaración y no una medida; el gasto de la tanda está sin medir hasta la siguiente lectura del contador.
+- **Parado aquí**, como pide el mantenedor, hasta su lectura del contador.
