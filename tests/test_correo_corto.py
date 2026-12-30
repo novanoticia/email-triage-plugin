@@ -36,8 +36,10 @@ class TestCorreoCorto(unittest.TestCase):
                 self.assertEqual((r["etiqueta"], r["texto"]), (NO_LEGIBLE, ""))
 
     def test_un_texto_corto_de_html_sigue_sin_leerse(self):
-        r = th.cmd_sanitizar("<p>¿Puedes llamarme hoy?</p>")
-        self.assertEqual((r["etiqueta"], r["texto"]), ("[cuerpo no legible — HTML sin texto plano]", ""))
+        for texto in ("<p>¿Puedes llamarme hoy?</p>", "<p>Nos vemos hoy</p>"):
+            with self.subTest(texto):
+                r = th.cmd_sanitizar(texto)
+                self.assertEqual((r["etiqueta"], r["texto"]), ("[cuerpo no legible — HTML sin texto plano]", ""))
 
     def test_un_texto_corto_con_etiquetas_no_pasa_por_texto_limpio(self):
         """`_RE_HTML` no enumera todas: sin este freno salían literales al modelo."""
