@@ -1,0 +1,4 @@
+{"ruta": "sesiones/opus/e5-1/sesion", "session_id": "20261230-102143", "filas": 16, "ids_distintos": 15, "intentos_distintos": 16, "veredicto_medir": "incompleto", "veredicto_intentos": "valido", "n_ok": 14, "fallidos": ["f-4@example.invalid"]}
+{"ruta": "sesiones/sonnet/e5-1/sesion", "session_id": "20261230-102200", "filas": 16, "ids_distintos": 15, "intentos_distintos": 16, "veredicto_medir": "incompleto", "veredicto_intentos": "valido", "n_ok": 14, "fallidos": ["f-4@example.invalid"]}
+{"ruta": "sesiones/astra/e5-1/sesion", "session_id": "20261230-102025", "filas": 13, "ids_distintos": 13, "intentos_distintos": 13, "veredicto_medir": "valido", "veredicto_intentos": "valido", "n_ok": 12, "fallidos": ["f-4@example.invalid"]}
+{"ruta": "sesiones/neon/e5-1/sesion", "session_id": "20261230-102507", "filas": 15, "ids_distintos": 14, "intentos_distintos": 15, "veredicto_medir": "incompleto", "veredicto_intentos": "valido", "n_ok": 13, "fallidos": ["f-4@example.invalid"]}

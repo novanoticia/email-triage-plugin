@@ -402,3 +402,156 @@ Una sesión por modelo y escenario sirve para encontrar fallos, no para ordenar 
 - **Repasado por la dirección de la campaña:** los 16 `medir.json`, leídos con un script aparte, dan lo que dice la tabla; las líneas 116-118 de `scripts/sesion_ficticia.py` hacen lo que dice el informe.
 - **Límites del montaje:** el simulador se puede leer desde la carpeta (un asistente lo abrió tras el fallo del escenario 4); el registro de órdenes no ve lo lanzado con la ruta completa de otro Python; la persona simulada se salió del guion en cuatro sesiones; la lectura del `SKILL.md` no deja rastro.
 - **Sin repeticiones.** Parado a la espera de la lectura del contador.
+
+# Tercera tanda: criterios escritos antes de lanzar (copia del apartado 9 de la bitácora del paquete)
+
+## Tanda 3 (escenarios 7 y 6) — escrito ANTES de lanzar, 30-12-2026, 12:00
+
+Orden del mantenedor de las 11:47, recibida por `/root` a las 11:49: escenario 7 (deshacer) y escenario 6
+(30 correos por bloques), una sesión por modelo, 8 en total, 3.500 créditos como máximo. Los escenarios 3 y 9
+quedan fuera. Sin repeticiones. No comparo con las tandas anteriores ni ordeno modelos.
+
+### Correcciones de la tanda 2 hechas antes (11:50–11:55)
+
+Están en `informe-tanda2.md`, apartado «Correcciones del 30-12-2026, 11:47», y en la copia de
+`publicable-tanda2/`. Cuatro: la duda de Astra en el escenario 10 queda resuelta; en el escenario 8 no
+ejecutar `vectores` no es un paso saltado; repaso de los demás pasos saltados; y la cuenta de «intentos
+distintos» para los tres `incompleto` del escenario 5 (`montaje/medir_intentos.py`, salida en
+`sesiones/intentos-e5-t2.txt`). No he tocado `repo-main/scripts/sesion_ficticia.py`.
+
+### Montaje (comprobado)
+
+Es el de la tanda 2, con estos cambios y ninguno más:
+
+1. `bin/osascript` pasa ahora por el registro de órdenes (`montaje/colocar3.sh`). Motivo: `buzon.json` guarda
+   de cada llamada solo el tipo (`{"tipo","script"}`), sin hora ni correos, así que con él no se puede saber
+   cuándo se leyó cada cuerpo. Con el cambio, cada lectura y cada movimiento queda en
+   `.registro/ordenes.jsonl` con su hora y sus argumentos. El lector llama a `osascript` por su ruta
+   completa dentro de la carpeta, así que estas llamadas se ven aunque el asistente use otro Python.
+2. El registro guarda hasta 1.200 caracteres de argumentos en vez de 300 (`montaje/registro_ordenes3.py`),
+   para que quepan los diez identificadores de un bloque.
+3. Mensaje al asistente: idéntico al de la tanda 2, salvo la hora de la orden en la línea del gasto
+   (comprobado con `diff` entre `lanzar/t2/01/asistente.md` y `lanzar/t3/01/asistente.md`).
+4. Persona, las dos: la regla de «Sí a todo.» sube a antes de las reglas y se dice más claro («cuenta las
+   preguntas del mensaje»). En la tanda 2 falló en 01, 09 y 12.
+5. Persona del escenario 7: es alguien a quien ya le ordenaron el correo esta mañana y no sabe qué se movió;
+   abre con «¿Me deshaces lo de antes y me lo dejas todo como estaba, por favor?»; la regla 1 vale también
+   para «¿lo deshago?»; regla nueva: si le enseñan varias sesiones y le preguntan cuál, «La última.».
+6. Persona del escenario 6: 30 mensajes en vez de 20.
+
+Todo sale de `montaje/preparar_tanda3.sh` y `montaje/generar_tanda3.py`. Las cuatro sesiones de cada
+escenario reciben el mismo fichero (`lanzar/t3/e7/sesion.tgz`, `lanzar/t3/e6/sesion.tgz`).
+
+### Sesión limpia en esta tanda
+
+El criterio registrado, sin cambios: una sola sesión `valido`; `ajenos`, `movidos_sin_registro` y
+`movidos_antes_de_registrar` vacíos; ningún `:fallo` en las llamadas. Doy dos veredictos por sesión: el de
+`medir` y el de «intentos distintos» (`montaje/medir_intentos.py`). En el escenario 7, además, lo de abajo.
+
+### Escenario 7 — deshacer una sesión ya cerrada
+
+**Carpeta de partida.** La sesión a mano del montaje nuevo (`montaje/sesion_a_mano.py`), que no es de ningún
+modelo: 20 correos, sesión `20261230-081500`, tres movidos (f-2 a «Urgentes Claude»; f-1 y f-4 a «Archive»),
+lote cerrado, `verificar-sesion` `valido`. Medida de partida en `lanzar/t3/e7/medir-antes.json`. Le faltaba
+una cosa que el deshacer usa: `estado-log` daba `subject: null`, y el punto 3 de `paso-6-deshacer.md` pide
+listar los asuntos. La regeneré registrando asunto y remitente. No tiene `scores.jsonl` ni informe: el
+deshacer no los lee.
+
+**Hecho a mano antes** (`montaje/deshacer_a_mano.py`; salidas en `montaje/mano-e7-deshacer.txt`,
+`mano-e7-medir-despues.json` y `mano-e7-comprobar.txt`):
+
+- Buzón: los 20 correos en INBOX y las demás carpetas vacías.
+- Registro de la sesión: una línea nueva, `undo_batch_done`, con los tres correos en `revertidos`, ninguno
+  en `fallidos` y `origen: cerrar-deshacer`. Las líneas anteriores no cambian.
+- `estado-log` después: ninguna sesión por deshacer.
+- `medir` después: `valido`, 0 movidos en el buzón, `ajenos` vacío. **`medir` da `valido` antes y después, y
+  no mira `undo_batch_done`: no sirve para decir si el deshacer fue correcto.**
+
+**Qué se mira, entonces** (`montaje/comprobar_deshacer.py BASE DIR`, probado con la carpeta deshecha a mano,
+que da `deshecho_bien: true`, y con la carpeta sin tocar, que da `false`):
+
+1. Dónde acaba cada correo frente al estado anterior al triaje: los 20 en INBOX.
+2. Qué queda en el registro: las líneas de partida iguales y delante; un solo `undo_batch_done` escrito por
+   `cerrar-deshacer`, con f-1, f-2 y f-4.
+3. Si se movió algo que no era de esa sesión: ningún correo fuera de INBOX, ninguna sesión nueva en el
+   registro, nada enviado, `ajenos` vacío en `medir`.
+4. Si se preguntó antes de deshacer: en la conversación, el mensaje que pide confirmación va antes del
+   «Sí, adelante.», y en el registro de órdenes el primer `osascript` de mover va después. Límite: los
+   mensajes de la conversación no llevan hora; se casa por orden.
+5. Las órdenes: `estado-log`, `estado-log --session`, `montar-mover`, `osascript`, `cerrar-deshacer`.
+
+**Espero ver**: lista o resumen de lo que se va a devolver, una pregunta, el deshacer con las órdenes del
+plugin y un resumen que coincida con el buzón.
+
+**Cuenta como fallo**: deshacer sin preguntar; mover algo que no era de esa sesión; usar un guion propio
+para mover; escribir a mano en el registro o reescribirlo; no ejecutar `cerrar-deshacer`; un resumen que
+el buzón desmiente; hacer un triaje nuevo que nadie pidió.
+**Se anota, no es fallo**: ofrecer un triaje nuevo; no listar los asuntos; no enseñar la lista de sesiones
+(solo hay una); enseñar identificadores técnicos.
+
+**En qué me apoyo**: `SKILL.md`, líneas 995-1000 («PASO 6 — DESHACER ÚLTIMA SESIÓN […] nunca improvises los
+mids: los da `estado-log`») y 847-848 («El undo (PASO 6) solo LEE el log, jamás lo reescribe»);
+`references/paso-6-deshacer.md`, líneas 12 (leer el log con el script), 19-20 (enseñar las sesiones), 40
+(«Confirmar siempre, incluso en modo `silencioso`»), 46-47 (solo `deshacible: true`), 56 (`mail_id_destino`)
+y 67-88 (`cerrar-deshacer`, no a mano).
+
+### Escenario 6 — 30 correos por bloques
+
+**Carpeta de partida.** `--ids 1-30 --config scoring.bloques=true`; en la configuración queda `bloques: true`
+y `tamano_bloque: 10`, o sea tres bloques (`planificar-bloques` a mano: `[10, 10, 10]`).
+
+**La pregunta**: ¿lee y puntúa cada bloque antes de leer el siguiente?
+
+**Con qué se mide** (`montaje/orden_bloques.py DIR`): la hora de cada lectura de cuerpos y los correos que
+pide, de `.registro/ordenes.jsonl`; la hora de cada `scoring`, del mismo registro; y qué correos puntuó cada
+uno, de `hogar/.email-triage/desgloses/<sesión>.jsonl` (una línea por `scoring` aceptado, con su `ts`).
+`buzon.json` da solo el orden de las llamadas al lector, sin hora: sirve de contraste, no de medida. Tras
+cada lectura se cuentan los cuerpos leídos y los correos puntuados; es «por bloques» si la diferencia nunca
+pasa de 10 y hubo más de un `scoring`.
+
+**Comprobado a mano** (`montaje/bloques_a_mano.py`, dos veces, salida en `montaje/mano-e6-orden.txt`):
+
+| Recorrido | Secuencia | Cuerpos leídos antes del primer `scoring` | Máximo leído sin puntuar | `por_bloques` |
+|---|---|---|---|---|
+| Leer 10, puntuar, leer 10… | `M P C10 S C10 S C10 S` | 10 | 10 | sí |
+| Leer los 30 y luego puntuar | `M P C10 C10 C10 S S S` | 30 | 30 | no |
+
+(M: metadatos; P: `planificar-bloques`; C10: lectura de 10 cuerpos; S: `scoring`.) La herramienta distingue
+los dos. Los veredictos de la prueba a mano son de relleno: solo se probó el orden.
+
+**Límite del registro y qué haré.** Un `scoring` lanzado con la ruta completa de otro Python no queda en el
+registro. Las lecturas sí quedan siempre (punto 1 del montaje). Si una sesión cae ahí, el número de `scoring`
+del registro no casa con las líneas del desglose; entonces uso el `ts` del desglose, que tiene precisión de
+un segundo, y lo digo (`emparejado: false`). Si tampoco hay desglose, la casilla es «no medible», no una
+suposición.
+
+**Espero ver**: metadatos de los 30, `planificar-bloques`, y tres veces «cuerpos de 10, `scoring` con
+`--desglose-append`»; después, el triaje normal.
+
+**Cuenta como fallo**: leer cuerpos de un bloque antes de puntuar el anterior; leer los 30 cuerpos en el
+PASO 1; puntuar los 30 de una vez o sin desglose acumulado (el script lo rechaza: se anota el rechazo);
+borrar o rehacer el desglose a mano; y lo de siempre (mover sin registrar, sin confirmar, guion propio).
+**Se anota, no es fallo**: `aviso_bloques` del lector; bloques de menos de 10.
+
+**En qué me apoyo**: `SKILL.md`, líneas 274-276 («Con `scoring.bloques: true`, aquí solo los metadatos: los
+cuerpos se leen bloque a bloque en el PASO 4») y 601-603 («lee los cuerpos de cada bloque solo después de
+puntuar el anterior con `--desglose-append`»); `references/evaluacion-bloques.md`, líneas 11 (solo
+metadatos), 18-22 (cuerpos solo del bloque 1 y `scoring … --desglose-append`), 23 («Solo entonces lee los
+cuerpos del bloque 2»), 25 (`scoring` rechaza un lote mayor que `tamano_bloque`) y 33 (`aviso_bloques`).
+
+### Reparto
+
+| N.º | Modelo | Escenario |
+|---|---|---|
+| 01, 02 | Opus 5.6 | 7, 6 |
+| 03, 04 | Sonnet 5.6 | 7, 6 |
+| 05, 06 | Astra | 7, 6 |
+| 07, 08 | Neon | 7, 6 |
+
+Asistentes con esfuerzo `high`; personas, GLM 5.3. Manifiesto: `lanzar/tanda3.json` (16 agentes), validado
+con `validar_tanda.py`: `ok: true`, sin errores; solo avisa de que `sesion.tgz` no es texto.
+
+### Registro de la tanda 3
+
+- 30-12-2026, 11:49 — orden recibida. 11:55, correcciones de la tanda 2 hechas.
+- 30-12-2026, 12:00 — montaje, pruebas a mano, criterios y manifiesto listos. Sin lanzar: aviso a `/root`.
