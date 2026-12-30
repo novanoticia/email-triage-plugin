@@ -6,18 +6,19 @@ nuevo y sin tablas que unan un número de correo del banco nuevo con su nivel.
 
 ## Estado
 
-**Reserva en marcha (40 lotes), autorizada por el mantenedor a las 12:51;
-lo que se comprueba en ella está en «Reserva: fijado antes de lanzar»,
-subido antes de lanzarla.** Desarrollo y ensayo P3, medidos y analizados
-(30-12-2026, 12:35, hora de España). Lo que se esperaba del ensayo y
-cómo se decidía está en «Ensayo P3 en desarrollo: fijado antes de lanzar»,
-subido en el commit `5e0e620` antes de lanzarlo (11:49). Hay 122 lotes de
-desarrollo recibidos: pasada 1 completa (15 lotes por modelo), pasada 2 de
-los lotes 01 a 06, un experimento de 8 lotes y los 30 del ensayo P3. La
-reserva (40 lotes) no se ha lanzado ni mirado. El apartado «Diseño, fijado antes de medir» se subió en el
-commit `272f6cf`, antes de lanzar ningún evaluador, y no se ha tocado después:
-lo que el mantenedor ha cambiado desde entonces está en «Cambios posteriores
-al piloto» y en «Recorte del plan».
+**B terminado (30-12-2026, 13:35, hora de España).** Medidos desarrollo (92
+lotes), el ensayo P3 en desarrollo (30) y la reserva (40, una pasada, sin
+relanzamientos). Documento en
+[`datos/B/mediciones-multimodelo.md`](datos/B/mediciones-multimodelo.md),
+revisado por un quinto modelo y con cinco cifras recalculadas. No se ha
+cambiado el plugin, ningún peso, ningún umbral ni ningún nivel.
+
+Lo que se fijó antes de cada medición está en los apartados «fijado antes de
+medir» o «fijado antes de lanzar», subidos antes de lanzarla: el diseño en
+`272f6cf`, el ensayo P3 en `5e0e620` y la reserva en `7f583a2`. El apartado
+«Diseño, fijado antes de medir» no se ha tocado después: lo que el mantenedor
+cambió desde entonces está en «Cambios posteriores al piloto» y en «Recorte
+del plan».
 
 ### Hecho
 
@@ -37,6 +38,9 @@ al piloto» y en «Recorte del plan».
 - Piloto: `lote-01` de `v2-desarrollo` con los cuatro modelos (ver «Piloto»).
 - Tanda de 20 lotes: `lote-02` a `lote-06` con los cuatro modelos (ver «Tanda
   de 20 lotes»).
+- Reserva: los 10 lotes de `v2-reserva` con los cuatro modelos (40), una
+  pasada; las siete filas de propuestas; documento, revisión y recálculo
+  (ver «Reserva: resultados» y «Cierre»).
 - Ensayo P3 en desarrollo: 15 lotes con Claude Opus 5.6 y GPT-6.3 Astra (30),
   tres reglas para `solo_informativa` y errores graves en las propuestas
   (ver los apartados del ensayo y «Qué propongo comprobar en la reserva»).
@@ -48,11 +52,11 @@ al piloto» y en «Recorte del plan».
 
 ### Falta
 
-La reserva (40 lotes, una sola vez, cuando el mantenedor lo diga), la
-comprobación de las propuestas en ella, el documento
-`bitacora/datos/B/mediciones-multimodelo.md`, su revisión por un quinto modelo
-y el recálculo de cinco cifras. Quedan fuera por coste los bancos de 120 y
-del lector, la pasada 3 y los demás experimentos.
+Nada de lo encargado tras el recorte. Fuera por coste, y sin hacer: los
+bancos de 120 y del lector, la pasada 3, la repetición en la reserva y los
+demás experimentos. Prueba futura, no hecha por decisión del mantenedor:
+`responsabilidad_personal` sola. Queda avisar al mantenedor de que reactive
+la skill `user:email-triage` (`cambios.md`, punto 13).
 
 ## Cifras comprobadas
 
@@ -551,8 +555,10 @@ ese tipo de fallo son suyas).
 
 Entre uno de cada veinte y uno de cada diez correos cambia de nivel al
 repetir el mismo lote con el mismo modelo. Es el suelo de ruido con el que
-hay que leer todo lo demás: las diferencias entre modelos son del mismo
-tamaño.
+hay que leer todo lo demás. (Aquí decía que las diferencias entre modelos son
+del mismo tamaño. Corregido al cerrar: en acierto no se distinguen, pero en
+nivel dos modelos discrepan alrededor del doble que un modelo consigo mismo;
+ver «Cierre».)
 
 De los 100 correos sin F con propuesta de los cuatro en la pasada 1, los
 cuatro dan el mismo nivel en 69, y ese nivel es el esperado en 60. Los cuatro
@@ -921,7 +927,7 @@ Escrito sin haber abierto la reserva.
 Para el informe queda la pregunta del mantenedor: si un boletín afín y flojo
 se lee o se archiva. No se ha cambiado ningún nivel del banco.
 
-## Reserva: fijado antes de lanzar (30-12-2026, 12:53)
+## Reserva: fijado antes de lanzar (30-12-2026, 12:52)
 
 Encargo del mantenedor (12:51; contador 80.417 de 105.000, con G dentro; el
 tope de B sigue en 42.000).
@@ -966,6 +972,102 @@ tope de B sigue en 42.000).
   `READING_LATER` aparte, tipos de fallo y las siete filas. No hay repetición
   en la reserva: es una pasada.
 
+## Reserva: resultados (30-12-2026, 12:52 a 13:23)
+
+El apartado anterior se subió a las 12:52:08 (commit `7f583a2`); el primer
+evaluador de la reserva se lanzó a las 12:52:27.
+
+Órdenes: las de `importar` del principio de «Tanda de 68 lotes», con
+`DIR/v2-reserva` y `VEREDICTOS/reserva`, y `python3 analisis/r_reserva.py`
+para todo este apartado. El detalle y las tablas completas están en
+[`datos/B/mediciones-multimodelo.md`](datos/B/mediciones-multimodelo.md).
+
+**Han llegado los 40 lotes**, con el modelo y el esfuerzo pedidos, ocho a la
+vez, en 31 minutos de reloj. **No se relanzó ninguno**: no faltó ni se cortó
+ninguna respuesta. 0 fallos de eco. Tiempo por lote (mediana): Claude Sonnet
+5.6, 3,4 min; Claude Opus 5.6, 3,7; GPT-6.3 Astra, 4,5; Gemini 4 Neon, 10,3.
+
+La reserva tiene 96 correos, 70 sin F (45 firmes), 8 cortados y ninguno sin
+texto.
+
+| Modelo | Con propuesta, de 96 | Dudas en cortados (8) | Dudas en los demás (88) | Esquema | Acierto en firmes | Acierto en todos |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.6 | 90 | 5 | 1 | 0 | 39 de 43, 90,7 % [81,4–97,7] | 49 de 65, 75,4 % [64,6–86,2] |
+| Claude Sonnet 5.6 | 91 | 1 | 2 | 2 | 41 de 44, 93,2 % [84,1–100] | 54 de 68, 79,4 % [69,1–88,2] |
+| GPT-6.3 Astra | 95 | 0 | 0 | 1 | 41 de 45, 91,1 % [82,2–97,8] | 53 de 70, 75,7 % [65,7–85,7] |
+| Gemini 4 Neon | 90 | 4 | 2 | 0 | 41 de 44, 93,2 % [84,1–100] | 51 de 66, 77,3 % [66,7–86,4] |
+
+- **Ningún par de modelos se distingue**, ni en firmes ni en todos: las doce
+  diferencias incluyen el cero. Claude Opus 5.6 no queda por delante.
+- En firmes la reserva sale más alta que desarrollo (91 % a 93 % frente a
+  78 % a 83 %), con intervalos que se solapan. La mezcla no es la misma: 2 de
+  45 firmes esperan `READING_LATER`, frente a 8 de 67. No se ha medido si eso
+  lo explica.
+- `READING_LATER`: 1 de 2 en firmes con los cuatro modelos; con 2 correos no
+  dice nada.
+- No firmes (25 correos): entre 45,5 % y 54,2 %.
+
+**Las siete filas.** Criterio fijado antes de abrir la reserva: no se
+sostiene si la diferencia en firmes es negativa o suben los errores graves.
+Filas de correo y modelo: 176 firmes, 269 en total. La regla sobre los graves
+se aplicó a firmes y a todos.
+
+| Fila | Aciertos firmes; todos | Diferencia en firmes | Graves: firmes; todos | `REVIEW` a `READING_LATER`: firmes; todos | Resultado |
+|---|---|---|---|---|---|
+| Configuración actual | 162; 207 | — | 5; 20 | 4; 8 | — |
+| 1 | 164; 211 | +1,1 [0,0, +2,8] | 5; 23 | 4; 5 | no se sostiene |
+| 2 (segunda) | 163; 211 | +0,6 [−1,7, +2,8] | 6; 21 | 3; 12 | no se sostiene |
+| 3 | 161; 204 | −0,6 [−1,7, 0,0] | 5; 20 | 5; 11 | no se sostiene |
+| 1 y 2 | 165; 214 | +1,7 [−1,1, +4,4] | 6; 25 | 3; 9 | no se sostiene |
+| 1 y 3 | 163; 208 | +0,6 [−1,1, +2,2] | 5; 23 | 5; 8 | no se sostiene |
+| **2 y 3 (principal)** | 163; 210 | +0,6 [−1,7, +2,8] | 6; 21 | 3; 13 | **no se sostiene** |
+| 1, 2 y 3 | 165; 213 | +1,7 [−1,1, +4,4] | 6; 25 | 3; 10 | no se sostiene |
+
+**Ninguna se sostiene.** La principal y la segunda ganan 1 acierto firme de
+176 y añaden 1 error grave. La 3 sola pierde 1 acierto firme. Leída la regla
+solo en firmes, la 1 y la 1 con la 3 quedarían como no desmentidas, pero
+añaden 3 archivados por error en todos; eran filas informativas. Son
+diferencias de una a tres filas. De la reserva no sale ninguna propuesta
+nueva, y no se ha cambiado ningún peso, umbral ni nivel.
+
+**Declaraciones.** Ninguno de los 40 declara skills, red, memoria, navegador
+ni otros agentes, ni ficheros que no sean sus dos adjuntos y el suyo.
+Incidencias: 8 lotes con alguna evidencia, cita o resumen corregido a mano;
+2 intentos fallidos de importar `jsonschema`; 6 lotes de Gemini 4 Neon con un
+script de validación propio que falló por sintaxis antes de funcionar; uno
+de Claude Opus 5.6 contó con Python las palabras de cada eco.
+
+## Cierre: documento, revisión y recálculo
+
+- Documento: [`datos/B/mediciones-multimodelo.md`](datos/B/mediciones-multimodelo.md),
+  sin nada reservado.
+- **Recálculo de cinco cifras al azar.** Sorteadas entre 35 del documento con
+  una semilla sacada del sha256 del propio documento
+  (`analisis/z_cinco.py`), y recalculadas por otro camino
+  (`analisis/z_recalculo.py`: lee los JSON de `importar --guardar`, las
+  respuestas en bruto y los lotes, sin usar los scripts del análisis). Las
+  cinco coinciden: acierto en firmes de desarrollo de Claude Opus 5.6
+  (82,8 %) y de GPT-6.3 Astra (78,4 %); dudas de Claude Opus 5.6 en los
+  cortados de la reserva (5 de 8); correos de la reserva que fallan los
+  cuatro (8 de 63); cambio de `forward_backward_flow` entre pasadas (32 de
+  218 pares, 14,7 %).
+- **Revisión por un quinto modelo.** GPT-6.2 Sol (esfuerzo alto, sandbox
+  aislado, solo con el documento y este diario) devolvió 15 hallazgos. Los
+  que eran afirmaciones más allá de los datos están corregidos en el
+  documento, y la lista está en su apartado «Comprobaciones al cerrar». El
+  más serio era mío: había escrito, aquí y en el documento, que repetir un
+  lote cambia lo mismo que cambiar de modelo. **Era falso**: mezclaba cambios
+  de nivel con diferencias de acierto. Medido
+  (`registro/n_acuerdo_pares.txt`), dos modelos dan niveles distintos al
+  mismo correo sin F en el 19,4 % de los casos en desarrollo y en el 20,2 %
+  en la reserva; un mismo modelo, al repetir, cambia entre el 6,8 % y el
+  12,2 %. Los modelos no se distinguen en acierto, pero no responden igual.
+- Sin resolver, a decisión del mantenedor: este diario nombra el número del
+  correo que el saneado deja sin texto (venía en el encargo y está en el
+  diseño inicial, que no se toca). No lo une a su nivel, pero sí dice que es
+  firme y sin F.
+- El apartado «Diseño, fijado antes de medir» sigue como se subió.
+
 ## Créditos
 
 Lecturas del contador «Perplexity para ingeniería» que da el mantenedor. Esta
@@ -989,20 +1091,23 @@ responder, porque los turnos traen resultados de subagentes.
   separa el gasto de B. Estimación a 240 por lote, no medida: 68 lotes,
   16.320; B llevaba unos 22.362 al acabar desarrollo.
 - Lectura del 30-12 a las 11:47: 71.500 (con G dentro). Tope de B: 42.000.
-- Ensayo P3: 30 lotes, unos 7.200. B lleva unos 29.562. La reserva (40
-  lotes) serían 9.600 más, unos 39.162, y quedarían unos 2.800 para el
-  documento, su revisión y el recálculo.
+- Ensayo P3: 30 lotes, unos 7.200. B llevaba unos 29.562.
+- Lectura del 30-12 a las 12:51: 80.417 de 105.000 (con G dentro). El tope de
+  B sigue en 42.000.
+- Reserva: 40 lotes, unos 9.600. Revisor: un agente más. **B cierra en unos
+  39.400 créditos estimados a 240 por lote** (163 lanzamientos de evaluador y
+  uno de revisor), por debajo del tope. No es una cifra medida: desde las
+  10:03 el contador incluye G.
 
 ## Paso siguiente
 
-1. Esperar al mantenedor: qué se comprueba en la reserva (propuesta en «Qué
-   propongo comprobar en la reserva») y el contador. Nada empieza antes.
-2. Reserva: los 10 lotes de `v2-reserva` con los cuatro modelos (40), una
-   sola vez, con el mismo mensaje y ocho a la vez. Unos 30 minutos de reloj.
-3. Documento `bitacora/datos/B/mediciones-multimodelo.md`, revisión por un
-   quinto modelo y recálculo de cinco cifras al azar.
-4. Al terminar B: avisar al mantenedor de que reactive la skill
-   `user:email-triage` (`cambios.md`, punto 13).
+1. Mantenedor: reactivar la skill `user:email-triage` (`cambios.md`, punto
+   13).
+2. Mantenedor: decidir si un boletín afín y flojo se lee o se archiva, y si
+   el número de correo que nombra este diario se quita.
+3. Si hay bono más adelante: `responsabilidad_personal` sola y, por separado,
+   los destinatarios en el lote, cada una con su pasada de control; y los
+   bancos públicos con estos cuatro modelos.
 
 ---
 
