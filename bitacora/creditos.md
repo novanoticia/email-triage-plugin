@@ -12,6 +12,8 @@ mantenedor. Nada de aquí es una estimación.
 | 29-12, 07:38 (A cerrado; primera parte de C cerrada; D, F y arneses en revisión) | 23.374 de 105.000 | 13.172 | ver nota | 81.626 |
 | 29-12, 10:33 (C, F y H cerrados; PR 244, 245 y 246 fusionados) | 31.250 de 105.000 | 7.876 | ver nota | 73.750 |
 | 30-12, 08:13 (E cerrado; PR 247, 248 y 249 fusionados) | 38.871 de 105.000 | 7.621 | 16.000 (E) | 66.129 |
+| 30-12, cierre de la primera tanda de G (ocho sesiones) | 44.546 de 105.000 | 5.675 | 18.000 (G) | 60.454 |
+| 30-12, 10:04 (B en marcha en otra sesión: piloto y primera tanda) | 50.588 de 105.000 | 6.042 | 34.000 (B) | 54.412 |
 
 - **Tramo de 07:38 a 10:33: 7.876 créditos** para las dos pasadas de la
   segunda parte de C y su revisión, el cierre de F y su PR, H escrito y
@@ -45,7 +47,7 @@ mantenedor. Nada de aquí es una estimación.
 | Bloque | Tope |
 |---|---|
 | A. Banco de correos | 10.000 |
-| B. Medición con varios modelos | 26.000 |
+| B. Medición con varios modelos | 34.000 (era 26.000; subido el 30-12, 10:04, y sin los bancos públicos) |
 | C. Detección de ataques | 9.000 |
 | D. Saneado | 4.000 |
 | E. Revisión y mutación | 16.000 |
@@ -55,3 +57,23 @@ mantenedor. Nada de aquí es una estimación.
 | Informe final | 3.000 |
 | Reserva | 4.798 |
 | **Total que queda** | **94.798** |
+
+## Situación el 30 de diciembre a las 10:04
+
+Lectura del mantenedor: 50.588 de 105.000, el 48,2 % del bono. Quedan 54.412.
+
+| Bloque abierto | Tope | Gastado según el mantenedor | Le queda |
+|---|---|---|---|
+| B. Medición con varios modelos | 34.000 | 6.042 | 27.958 |
+| G. Sesiones completas | 18.000 | 5.675 | 12.325 |
+| Informe final | 3.000 | 0 | 3.000 |
+| **Comprometido** | | | **43.283** |
+| **Margen sin asignar** | | | **11.129** |
+
+- Las tres cifras de gasto son del mantenedor; esta sesión no puede leer el
+  contador. El reparto entre G y B lo da él, porque el contador es uno solo
+  y B corre en otra sesión a la vez.
+- La tabla «Topes vigentes» de arriba es el reparto del 29-12 con el tope de
+  B corregido; su total ya no es el que queda.
+- El aviso del 50 % (52.500) queda a 1.912 créditos de la última lectura.
+

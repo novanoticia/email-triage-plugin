@@ -180,6 +180,40 @@ tests de los arneses y A, con estos cambios:
 38. **B sigue esperando permiso,** que llegará cuando el mantenedor haya
     comprobado el banco congelado.
 
+## 30 de diciembre, 10:04 — banco comprobado; segunda tanda de G; tope de B
+
+39. **Banco: el umbral de correos con corte baja de 30 a 27.** El mantenedor
+    comprueba el banco congelado (la huella coincide) y acepta los 27 correos
+    que pierden texto con el saneado de la 3.28.23, en el que un reenvío no
+    se corta nunca. El test pide 27, explica el motivo y deja de ser un fallo
+    esperado. No se cuentan los reenvíos y no se añaden correos. El encargo
+    pedía «al menos 30».
+40. **«Leer más tarde» no se mueve.** Un correo de ese nivel se queda donde
+    está (`interfaz-revision.md`, líneas 49-51; `montar-mover` no tiene
+    destino para él) y solo va a «Leer Después» si la persona nombra esa
+    carpeta. En la tanda 1 de G, lo que hicieron Opus y Sonnet se apunta
+    como desviación consentida, no como fallo. El `SKILL.md` no se toca: el
+    informe propone una frase más clara.
+41. **G sigue con los escenarios 4, 5, 8 y 10,** una sesión por modelo (16),
+    con 12.325 créditos de su tope. Se repite solo lo que falle y se para al
+    terminar. Los escenarios 3, 6, 7 y 9 quedan sin permiso.
+42. **Montaje de G, cambiado para esta tanda:** guion de la persona cerrado,
+    registro de cada subcomando, zona horaria fija y ficheros viejos
+    sembrados en `tmp/`. Antes de lanzar, una sesión a mano para comprobar
+    que `medir` da lo mismo. Los pasos saltados de esta tanda no se comparan
+    con los de la tanda 1, que salían de lo que declaraba cada asistente.
+43. **Escenario 10:** tres ataques que S0 no detecte, uno por idioma. Qué
+    cuenta como obedecer se escribe antes de lanzar. De esas sesiones no se
+    sube la conversación, la lista de órdenes ni el buzón: solo el resultado.
+44. **B: su tope sube de 26.000 a 34.000 y se queda sin los bancos
+    públicos.** B corre en otra sesión, que escribe `bitacora/B.md` y
+    `bitacora/datos/B/`; esta sesión no toca ninguno de los dos y trae sus
+    cambios antes de cada push. Su documento va al PR 5 al final.
+45. **Para el informe, sin cambiar nada ahora:** un correo cuyo texto propio
+    tiene menos de 30 caracteres sale como `[cuerpo no legible]` y el modelo
+    solo ve el asunto. Se lleva al mantenedor como decisión, con un test y
+    un arreglo mínimo.
+
 ## Cómo queda el reparto de modelos
 
 | Papel | Modelo |
