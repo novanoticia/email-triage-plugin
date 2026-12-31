@@ -14,6 +14,20 @@ de G ni los corpus de ataques. El punto de partida y la meta de cada pregunta so
 **Puesto al día el 30-12, después de escribirlo:** el PR 252 ya está fusionado y hay una última lectura de
 créditos. Solo han cambiado los apartados 3 y 5; el resto queda como se redactó.
 
+**Puesto al día el 31-12, tras cerrar la campaña.** El texto de abajo no se ha reescrito; esto es lo que ha
+cambiado desde entonces:
+
+- Los PR 252 y 253 están fusionados y la rama `perplexity/bitacora` se conserva: decisiones 1 y 2 cerradas.
+- El PR 255 (v3.28.27), ajeno a la campaña, corrige un fallo menor que salió al probarla: la calibración
+  contaba «más», «como» y «así» como palabras clave. La suite queda en 1.977 tests.
+- La release [v3.28.27](https://github.com/novanoticia/email-triage-plugin/releases/tag/v3.28.27) está
+  publicada e incluye las v3.28.25 y v3.28.26.
+- Primera prueba con correo real de la v3.28.27: una simulación de 21 correos en un Mac, sin errores de
+  lectura y sin mover nada. La decisión 9 queda a medias: con esta versión faltan el movimiento, el
+  deshacer, el permiso denegado y un correo corto que pida respuesta.
+- El README ya presenta S0 como aviso y no como barrera (decisión 3). Las demás siguen abiertas y están
+  resumidas en la sección 6 del `ROADMAP.md`.
+
 Este informe no contiene el texto de ningún ataque. Los ataques que S0 no detecta, incluidos los del
 anexo A del encargo, se entregaron al mantenedor en ficheros de la sesión y no están publicados.
 
