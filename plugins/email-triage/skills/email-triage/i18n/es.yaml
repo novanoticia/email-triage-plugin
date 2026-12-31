@@ -328,7 +328,7 @@ frases:
     lista: false
     invariable: false
   resumen.tier_later:
-    texto: '   🔵 READING_LATER: N correos → dejados en [pendiente]'
+    texto: '   🔵 READING_LATER: N correos → se quedan donde están'
     origen: original
     fuente: SKILL.md:772
     riesgo: normal
@@ -580,7 +580,7 @@ frases:
     lista: false
     invariable: false
   sim.tier_later:
-    texto: '   🔵 READING_LATER: N correos → habrían quedado en [pendiente]'
+    texto: '   🔵 READING_LATER: N correos → se habrían quedado donde están'
     origen: original
     fuente: references/salidas-por-modo.md:22
     riesgo: normal

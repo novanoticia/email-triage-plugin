@@ -8,8 +8,11 @@ config-ensayo-p3.yaml y la fusiona triage_helpers.py. -->
 scoring corre en modo `determinista`. Con `false` (por defecto) o en modo
 `mental`, ignora esta referencia: se evalúan los 30 criterios de siempre.
 
-Es un **ensayo**: no está validado con correos reales y no sustituye a los
-criterios actuales hasta que el mantenedor lo decida.
+Es un **ensayo** y, en lo medido, **empeora**: con correos inventados (una
+pasada, diciembre de 2026), los aciertos bajaron de 51 a 47 de 62 en un modelo
+y de 53 a 47 de 67 en otro. No está probado con correos reales y no sustituye a
+los criterios actuales. No recomiendes activarlo; si la persona ya lo tiene
+activo, respétalo y dilo como indica «Al presentar».
 
 ### Cómo se invoca
 
@@ -54,5 +57,6 @@ de `forzar_reply_needed` (ver 4.C).
 ### Al presentar
 
 Cuando el ensayo esté activo, dilo una vez al principio del triaje con una
-nota breve en tu propio texto y nombra los tres criterios nuevos en las
+nota breve en tu propio texto, que diga también que en las pruebas acertó
+menos que los criterios de siempre. Nombra los tres criterios nuevos en las
 razones cuando sean los que deciden el tier.

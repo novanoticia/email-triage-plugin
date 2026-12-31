@@ -271,16 +271,15 @@ aprobadas**; el detalle y los datos están en el
 - Medir `responsabilidad_personal` por separado, sin el resto de la capa P3.
 - Dar al evaluador un campo calculado que diga si la persona va en «Para» o en
   copia, sin enseñarle las direcciones.
-- Corregir «dejados en [pendiente]» en el resumen final y en los catálogos: los
-  `READING_LATER` no se mueven.
-- Probar la v3.28.27 en un Mac, con un buzón de pruebas: el movimiento, el
-  deshacer y el permiso denegado.
+- Probar en un Mac la v3.28.27 o una posterior, con un buzón de pruebas: el
+  movimiento, el deshacer y el permiso denegado.
 - Las cuatro filas de ICD 203 con «propuesta» (P2).
 
 ## 7. Historial de hitos
 
 | Fecha | Hito | Versión |
 |---|---|---|
+| 2026-12-31 | El nombre rellenado en un envío masivo no suma; textos del resumen final, del criterio 19 y del ensayo P3 al día | 3.28.28 |
 | 2026-12-30 | Campaña de fiabilidad: saneado, privacidad, registro, correo corto, instrucciones aclaradas y palabras de función; CI en macOS y Python 3.9; banco de 240 correos y medición con cuatro modelos (#244–#253, #255) | 3.28.23–3.28.27 |
 | 2026-11-29 | Filtro de privacidad hacia las capas externas, opt-in | 3.28.21 |
 | 2026-11-29 | Los movimientos en iCloud se confirman por Message-ID | 3.28.19 |

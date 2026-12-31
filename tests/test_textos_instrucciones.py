@@ -150,5 +150,39 @@ class TestTextosInstrucciones(unittest.TestCase):
                         frase, r"(?i)\b(borra|borrar|bórral[oa]|elimina|eliminar|rm)\b.*desglose")
 
 
+class TestVersion32828(unittest.TestCase):
+    """v3.28.28: cuatro textos que ya no eran ciertos y la regla del nombre."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.skill = leer("SKILL.md")
+        cls.sim = leer("references", "salidas-por-modo.md")
+
+    def test_reading_later_no_dice_que_se_dejan_en_pendiente(self):
+        for t in (self.skill, self.sim):
+            linea = next(l for l in t.splitlines() if l.startswith("   🔵 READING_LATER: N correos →"))
+            self.assertNotIn("[pendiente]", linea)
+            self.assertIn("donde están", linea)
+
+    def test_los_catalogos_dicen_lo_mismo(self):
+        for idioma, prohibido in (("es", "[pendiente]"), ("en", "[pending]"), ("fr", "[en attente]")):
+            lineas = [l for l in leer("i18n", idioma + ".yaml").splitlines() if "🔵 READING_LATER" in l and "→" in l]
+            self.assertEqual(len(lineas), 2, idioma)
+            for l in lineas:
+                self.assertNotIn(prohibido, l)
+
+    def test_el_nombre_rellenado_en_un_masivo_no_suma(self):
+        fila = next(l for l in self.skill.splitlines() if l.startswith("| `mencion_directa_boost`"))
+        for trozo in ("| +3 |", "envío masivo", "saludo", "no cuenta", "`sender_bulk_penalizacion`",
+                      "remitente está exento", "se dirige a esa persona en concreto"):
+            self.assertIn(trozo, fila)
+
+    def test_criterio_19_y_ensayo_p3_estan_al_dia(self):
+        self.assertNotIn("pendiente de decisión", leer("references", "criterios-catalogo.md"))
+        p3 = plano(leer("references", "ensayo-p3.md"))
+        self.assertIn("empeora", p3)
+        self.assertIn("No recomiendes activarlo", p3)
+
+
 if __name__ == "__main__":
     unittest.main()

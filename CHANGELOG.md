@@ -4,6 +4,25 @@ Novedades de [Email Triage Plugin](README.md), una entrada por versión, de la m
 Para usar el plugin no hace falta leerlo entero; sí conviene mirar la entrada de la versión que instales,
 por si pide [actualizar tu config](README.md#actualizar-cuando-cambia-la-estructura-del-config).
 
+## Novedades en v3.28.28
+
+Solo cambian instrucciones y textos; los scripts, los pesos y los umbrales son
+los mismos.
+
+- **Tu nombre en un envío masivo ya no suma.** Si una newsletter o una promoción
+  solo rellena tu nombre («Hola, Ana:»), no recibe los 3 puntos de
+  `mencion_directa_boost`. Sigue sumando si el texto se dirige a ti en concreto,
+  también dentro de un envío a mucha gente. Algún envío masivo puede bajar de
+  nivel. Lo decide el modelo al leer el correo, no un script.
+- **El resumen final dice que los `READING_LATER` se quedan donde están**, en
+  español, inglés y francés. Antes decía «dejados en [pendiente]», aunque
+  siguieran en la bandeja de entrada.
+- **La guía del ensayo P3 avisa de que empeora los aciertos** en lo medido con
+  correos inventados. Sigue desactivado por defecto.
+- **El criterio 19 ya no figura como pendiente de decisión** en el catálogo.
+- **El README del plugin dice qué se ha probado de la delegación nativa:**
+  sesiones reales con Claude Code. No se ha medido si ahorra consumo.
+
 ## Novedades en v3.28.27
 
 - **«Más», «como» y «así» ya no cuentan como palabras clave.** La calibración y

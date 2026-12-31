@@ -81,6 +81,11 @@ Claude Code incluye un agente `evaluador-criterios` sin herramientas; la selecci
 de modelo depende del host. Otros clientes aplican el mismo contrato cuando lo
 permiten. Sin capacidades suficientes se conserva el principal. Esta capa nativa no requiere APIs ni claves nuevas.
 
+El cliente puede crear contexto adicional de subagente bajo sus condiciones
+actuales de privacidad; el plugin no modifica esos controles. Se ha probado en
+sesiones reales con Claude Code; no consta ninguna prueba en otros clientes ni
+se ha medido si ahorra consumo.
+
 ### Jev opcional
 
 Proveedor externo desactivado por defecto. `comparar` no mueve correos;
@@ -100,10 +105,6 @@ consentimiento para enviar extractos sanitizados y perfil mínimo a OpenAI y
 combina con Jev ni con la delegación nativa en la misma sesión.
 [Activación, privacidad, costes y pruebas](skills/email-triage/references/decisions.md) ·
 [Cómo guardar las claves de API en el Mac](https://github.com/novanoticia/email-triage-plugin/blob/main/docs/claves-api-macos.md).
-
-El cliente puede crear contexto adicional de subagente bajo sus condiciones
-actuales de privacidad; el plugin no modifica esos controles. No se ha medido
-ahorro ni probado esta opción en una plataforma real.
 
 ### Movimientos
 

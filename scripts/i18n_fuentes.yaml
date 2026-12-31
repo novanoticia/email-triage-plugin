@@ -76,7 +76,7 @@ frases:
   - {clave: resumen.distribucion, fichero: SKILL.md, patron: '^(   Distribución por tier:)$'}
   - {clave: resumen.tier_reply, fichero: SKILL.md, patron: '^(   🔴 REPLY_NEEDED: N correos → movidos a \[destino\])$'}
   - {clave: resumen.tier_review, fichero: SKILL.md, patron: '^(   🟡 REVIEW:       N correos → movidos a \[destino\])$'}
-  - {clave: resumen.tier_later, fichero: SKILL.md, patron: '^(   🔵 READING_LATER: N correos → dejados en \[pendiente\])$'}
+  - {clave: resumen.tier_later, fichero: SKILL.md, patron: '^(   🔵 READING_LATER: N correos → se quedan donde están)$'}
   - {clave: resumen.tier_archive, lista: true, fichero: SKILL.md, riesgo: alto,
      patron: '^(   ⚪ ARCHIVE:       N correos → movidos a \[destino_archive\] / archivados / dejados)$'}
   - {clave: resumen.scoring, fichero: SKILL.md, patron: '^(📊 Scoring:)$'}
@@ -136,7 +136,7 @@ frases:
   - {clave: sim.habria, fichero: references/salidas-por-modo.md, patron: '^(   Lo que HABRÍA ocurrido:)$'}
   - {clave: sim.tier_reply, fichero: references/salidas-por-modo.md, patron: '^(   🔴 REPLY_NEEDED: N correos → habrían ido a \[destino\])$'}
   - {clave: sim.tier_review, fichero: references/salidas-por-modo.md, patron: '^(   🟡 REVIEW:       N correos → habrían ido a \[destino\])$'}
-  - {clave: sim.tier_later, fichero: references/salidas-por-modo.md, patron: '^(   🔵 READING_LATER: N correos → habrían quedado en \[pendiente\])$'}
+  - {clave: sim.tier_later, fichero: references/salidas-por-modo.md, patron: '^(   🔵 READING_LATER: N correos → se habrían quedado donde están)$'}
   - {clave: sim.tier_archive, fichero: references/salidas-por-modo.md, riesgo: alto, patron: '^(   ⚪ ARCHIVE:       N correos → habrían sido archivados)$'}
   - {clave: sim.scoring, fichero: references/salidas-por-modo.md, patron: '^(📊 Scoring simulado:)$'}
   - {clave: sim.ejes, fichero: references/salidas-por-modo.md, patron: '^(   Ejes dominantes: \[eje con más peso\])$'}

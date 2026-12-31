@@ -479,6 +479,9 @@ Desde v3.21.38 la exención de `sender_bulk_penalizacion` sale de
 `filtros.remitentes_sin_penalizacion_masiva` (por `remitente`, como
 prioritario) y `scoring` devuelve `sender_bulk_exento`; el modelo no exime
 (prueba real: «es una decisión mía; el script no lo exige»).
+Desde v3.28.28 `mencion_directa_boost` no cuenta el nombre que un envío masivo
+rellena en el saludo o el asunto; sí cuando el texto se dirige a la persona. Es
+juicio del modelo (tabla 4.A.1 del `SKILL.md`), no un freno del script.
 Desde v3.21.39 `sanitizar` quita del texto saneado (tras S0) los Cf, el
 U+FFFC y los espacios Zs raros, y `eco_coincide` compara solo letras y
 números con 4 de 6 palabras en orden (prueba real: 16 de 17 ecos fallaban).

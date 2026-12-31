@@ -19,7 +19,7 @@ El encabezado y pie deben dejar claro que NADA se ha movido.
    Lo que HABRÍA ocurrido:
    🔴 REPLY_NEEDED: N correos → habrían ido a [destino]
    🟡 REVIEW:       N correos → habrían ido a [destino]
-   🔵 READING_LATER: N correos → habrían quedado en [pendiente]
+   🔵 READING_LATER: N correos → se habrían quedado donde están
    ⚪ ARCHIVE:       N correos → habrían sido archivados
 
 📊 Scoring simulado:

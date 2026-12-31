@@ -59,7 +59,7 @@ Evalúa cada criterio aplicable. Los criterios están organizados en 4 grupos:
 | 29 | **Cached thought** | ¿Es pensamiento original o plantilla repetida? | SUBE/BAJA |
 | 30 | **Absence of expected evidence** | ¿Falta una pieza que debería estar si fuese tan importante? | BAJA |
 
-> Criterio 19: sentido definitivo pendiente de decisión (ROADMAP, P3 paso 3).
+> Criterio 19: `si` significa que el correo aporta una tercera alternativa útil. Si oculta una opción viable (falso dilema), no es `si`.
 
 #### Criterios prioritarios para v3.0
 
