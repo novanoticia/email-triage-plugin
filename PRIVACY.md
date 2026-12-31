@@ -1,6 +1,6 @@
 # Privacy Policy — Email Triage plugin
 
-_Last updated: 2026-10-16_
+_Last updated: 2026-12-31_
 
 Email Triage is an open-source plugin for Claude (Claude Code and Cowork),
 published by Pablo Rodríguez López under the Apache-2.0 license. This policy
@@ -160,6 +160,20 @@ persistentes nuevos ni propuestas en aprendizaje.
 
 [Configuración, privacidad, costes y pruebas](plugins/email-triage/skills/email-triage/references/evaluadores.md) ·
 [Claves en el Llavero de macOS](docs/claves-api-macos.md).
+
+## Filtro opcional: correos que no salen hacia proveedores externos
+
+Desactivado por defecto (desde la v3.28.21). Con `filtros.no_enviar_a_externos`
+puedes indicar `terminos` propios, como tu nombre completo, tu dirección o tu
+DNI, y activar `datos_bancarios` (IBAN y tarjetas válidos). Un correo que los
+lleve en el asunto, el remitente o el extracto no se envía a Jev, Decisions,
+OpenRouter, los modelos locales ni los evaluadores LLM: lo evalúa el modelo
+principal. Si están en el perfil mínimo, no se envía nada.
+
+El filtro no cambia lo que recibe el modelo principal ni se aplica a la
+alternancia nativa, que usan la conexión de tu cliente. El modelo principal lee
+tu `config.yaml`, así que también ve los términos que pongas. Tampoco garantiza
+detectar un dato escrito de otra forma.
 
 ## Changes and contact
 
