@@ -252,7 +252,7 @@ frases:
     lista: false
     invariable: false
   resumen.tier_later:
-    texto: '   🔵 READING_LATER : N e-mails → laissés dans [en attente]'
+    texto: '   🔵 READING_LATER : N e-mails → restent là où ils sont'
     origen: original
     fuente: SKILL.md:949
     riesgo: normal
@@ -504,7 +504,7 @@ frases:
     lista: false
     invariable: false
   sim.tier_later:
-    texto: '   🔵 READING_LATER : N e-mails → seraient restés dans [en attente]'
+    texto: '   🔵 READING_LATER : N e-mails → seraient restés là où ils sont'
     origen: original
     fuente: references/salidas-por-modo.md:22
     riesgo: normal

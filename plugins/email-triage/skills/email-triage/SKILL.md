@@ -433,7 +433,7 @@ pierde en silencio.
 |------------------------------|--------|-----------|
 | `pregunta_directa_boost` | +4 | El correo hace una pregunta directa al usuario |
 | `deadline_explicito_boost` | +4 | Fecha/hora límite verificable |
-| `mencion_directa_boost` | +3 | Nombra al usuario por nombre |
+| `mencion_directa_boost` | +3 | Nombra al usuario por nombre. En un envío masivo (los que llevan `sender_bulk_penalizacion`, también si el remitente está exento), el nombre rellenado en el saludo o el asunto no cuenta; sí cuenta si el texto se dirige a esa persona en concreto (v3.28.28) |
 | `hilo_esperando_respuesta_boost` | +5 / +2 | +5 con `usuario_es_ultimo_en_responder: false` CONFIRMADO; +2 si `desconocido`; 0 si `true` |
 | `sender_bulk_penalizacion` | -4 | Header unsubscribe o sender masivo. Atenuación (v3.7): si el remitente aparece en el historial conservado pasa de -4 a -1 — NO es una clave aparte, pásalo como `remitente_en_historial: true` en el payload. Un remitente que el usuario guarda a mano no merece el castigo completo de "masivo". Exención (v3.21.38): solo la de `filtros.remitentes_sin_penalizacion_masiva`; pásala igual con `remitente` y el script la quita. No eximas a nadie por tu cuenta |
 | `sin_accion_sin_info_penalizacion` | -5 | No pide nada y no aporta novedad |
@@ -931,7 +931,7 @@ RESUMEN DE TRIAJE
    Distribución por tier:
    🔴 REPLY_NEEDED: N correos → movidos a [destino]
    🟡 REVIEW:       N correos → movidos a [destino]
-   🔵 READING_LATER: N correos → dejados en [pendiente]
+   🔵 READING_LATER: N correos → se quedan donde están
    ⚪ ARCHIVE:       N correos → movidos a [destino_archive] / archivados / dejados
 
 📊 Scoring:
