@@ -25,8 +25,8 @@ cambiado desde entonces:
 - Primera prueba con correo real de la v3.28.27: una simulación de 21 correos en un Mac, sin errores de
   lectura y sin mover nada. La decisión 9 queda a medias: con esta versión faltan el movimiento, el
   deshacer, el permiso denegado y un correo corto que pida respuesta.
-- El README ya presenta S0 como aviso y no como barrera (decisión 3). Las demás siguen abiertas y están
-  resumidas en la sección 6 del `ROADMAP.md`.
+- El README ya presenta S0 como aviso y no como barrera (decisión 3), y la v3.28.28 corrige «dejados en
+  [pendiente]» (decisión 8). Las demás siguen abiertas y están resumidas en la sección 6 del `ROADMAP.md`.
 
 Este informe no contiene el texto de ningún ataque. Los ataques que S0 no detecta, incluidos los del
 anexo A del encargo, se entregaron al mantenedor en ficheros de la sesión y no están publicados.
