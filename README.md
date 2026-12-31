@@ -32,7 +32,7 @@ asunto, remitente, extractos y cuerpo antes de entregar el correo al agente.
 |---|---|---|
 | 🔴 `REPLY_NEEDED` | Alguien espera tu respuesta o hay un plazo explícito | Lo deja a la vista (por defecto, en la bandeja de entrada) |
 | 🟡 `REVIEW` | Merece que lo leas con atención | Lo mueve a tu carpeta de destino (`carpetas.destino`) |
-| 🔵 `READING_LATER` | Interesante, pero puede esperar | Lo deja en tu carpeta de lectura pendiente |
+| 🔵 `READING_LATER` | Interesante, pero puede esperar | No lo mueve: se queda donde está |
 | ⚪ `ARCHIVE` | Leerlo no cambiaría nada: ruido, rutina o manipulación | Lo archiva, sin borrarlo |
 
 Lo que **no** hace:
@@ -40,8 +40,11 @@ Lo que **no** hace:
 - **No mueve nada sin tu permiso.** Por defecto te pregunta antes, y el modo
   simulación no toca el buzón. Mover sin preguntar (modo rutina) hay que
   activarlo a propósito.
-- **No obedece lo que diga un correo.** El texto se limpia antes de que lo vea
-  el modelo y se trata como datos, nunca como instrucciones.
+- **No toma los correos como órdenes.** El texto se limpia antes de que lo vea
+  el modelo, que tiene la instrucción de tratarlo como datos. Además, un filtro
+  avisa de algunos intentos de manipulación, pero es un aviso, no una barrera:
+  con ataques inventados detectó 2 de 60
+  ([medición](docs/campana-perplexity-2026-12.md)). Revisa lo que propone.
 - **No envía tus correos a servidores del proyecto.** Los scripts se ejecutan en
   tu Mac; el análisis lo hace el modelo del cliente que ya usas. Detalle en
   [Privacidad](#privacidad-y-comunicaciones-de-red).
@@ -189,6 +192,9 @@ Tanto en **Claude Code** como en **Cowork**:
      resincronización de versión. Sin este paso la app seguirá usando
      la versión cacheada anterior, aunque el repo local ya esté en
      la nueva.
+
+Si después sigue saliendo la antigua, mira
+[qué copia se ha quedado atrás](#instalé-la-nueva-versión-pero-sigue-saliendo-la-antigua).
 
 ## Configuración
 Desde v3.4 tu config personal vive en `~/.email-triage/config.yaml`
@@ -353,7 +359,27 @@ Contrato completo y límites:
 
 ## Problemas frecuentes
 ### «Instalé la nueva versión, pero sigue saliendo la antigua»
-Falta el paso 2 de la instalación: en la app, **Personalizar → Explorar plugins → Email-triage-plugin → «Gestionar»**, desactívalo y vuelve a activarlo. Ver [Paso 2](#paso-2--registrar--refrescar-en-la-app-obligatorio).
+Lo más habitual es que falte el paso 2 de la instalación: en la app, **Personalizar → Explorar plugins → Email-triage-plugin → «Gestionar»**, desactívalo y vuelve a activarlo. Ver [Paso 2](#paso-2--registrar--refrescar-en-la-app-obligatorio).
+
+Si no basta, mira qué versión tiene cada copia. Puede haber tres en tu Mac y el instalador solo actualiza dos:
+
+```bash
+find ~/.claude/plugins -name triage_helpers.py -not -path '*/.trash/*' -exec grep -Hom1 "v[0-9]*\.[0-9]*\.[0-9]*" {} \;
+```
+
+| La ruta contiene | Quién la actualiza | Si es la antigua |
+|---|---|---|
+| `marketplaces` o `cache` | El instalador | Ejecuta otra vez `./install-plugin.sh` y repite el paso 2 |
+| `synced` | Claude, desde tu cuenta | Sigue los pasos de abajo |
+
+Para actualizar la copia de tu cuenta (los nombres de los botones pueden salir en español):
+
+1. Abre [claude.ai/customize/plugins](https://claude.ai/customize/plugins) y pulsa **Add → Manage marketplaces**.
+2. En el marketplace de email-triage, pulsa **Check for updates**. Si aparece **Sync automatically**, actívalo para que no vuelva a quedarse atrás.
+3. Cierra la app del todo y vuelve a abrirla. Si usas Claude Code en la Terminal, ábrelo también: descarga los cambios cada vez que arranca.
+4. Repite la orden de arriba. Si `synced` ya no aparece, comprueba que el plugin siga activado en [tus plugins](https://claude.ai/customize/plugins/yours).
+
+La orden no muestra `.trash`, donde Claude guarda las copias que retira. No borres carpetas a mano. Más detalle en la documentación de Claude: [plugins de tu cuenta](https://claude.com/docs/plugins/overview) y [dónde se guardan](https://code.claude.com/docs/en/plugins/loading).
 
 ### Clasifica, pero no mueve ningún correo
 Comprueba dos cosas: que no estés en simulación (`dry-run`, «simula», o `interaccion.modo: "simulacion"` en tu config) y que PyYAML esté instalado para el mismo `python3` que usa el plugin (`python3 -c "import yaml"`). Sin PyYAML el plugin clasifica y propone, pero no mueve nada. Ver [Requisitos](#requisitos).

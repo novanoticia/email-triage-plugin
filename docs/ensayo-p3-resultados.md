@@ -2,6 +2,13 @@
 
 Fecha: 2026-10-17 · Versión del plugin: 3.20.0 · ROADMAP, P3 paso 3.
 
+> **Actualización (2026-12-30).** La capa se midió después con dos modelos y el
+> banco de 240 correos inventados, una sola pasada en desarrollo: **empeora**. En los
+> correos firmes, los aciertos bajan de 51 a 47 de 62 en un modelo y de 53 a 47 de 67
+> en el otro. Ver [«El ensayo P3 en
+> desarrollo»](mediciones-multimodelo.md#el-ensayo-p3-en-desarrollo). Sigue
+> desactivada por defecto. Lo que viene debajo es el informe original, sin cambios.
+
 Este informe compara el scoring **base** (plantilla `config.yaml`) con el
 **ensayo** (la misma plantilla + la capa `config-ensayo-p3.yaml`) sobre los
 ocho correos ficticios de `tests/ensayo_p3/correos.yaml`. Los veredictos los

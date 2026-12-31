@@ -10,6 +10,9 @@
 - **[Mistral AI (@mistralai)](https://github.com/mistralai)** — proveedor de los
   modelos utilizados en las revisiones automatizadas de PR mediante su API.
   Los informes los publica el workflow de GitHub Actions del proyecto.
+- **Perplexity** — campaña de diciembre de 2026 (PR 244 a 253): mediciones,
+  sesiones simuladas, revisión, pruebas y correcciones. El detalle está en el
+  [informe de la campaña](docs/campana-perplexity-2026-12.md).
 
 Las contribuciones generadas con asistencia de IA se revisan y aceptan bajo la
 responsabilidad del mantenedor humano.

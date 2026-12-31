@@ -7,8 +7,9 @@
 > **manda `CLAUDE.md`**. Este archivo no sustituye a ninguno de los existentes:
 > los complementa con la intención del mantenedor.
 
-Estado: redactado para el ciclo que arranca en v3.17.x. Se revisa al cerrar
-cada hito; las entradas cerradas se mueven a la sección final con fecha.
+Estado: redactado para el ciclo que arranca en v3.17.x y puesto al día el
+2026-12-31 (v3.28.27). Se revisa al cerrar cada hito; las entradas cerradas se
+mueven a la sección final con fecha.
 
 ## 1. Propósito en una frase
 
@@ -40,6 +41,21 @@ nunca silenciosa, y no mueva nada que no deba.
 - Verificación de sesión (`verificar-sesion`) como condición para dar un
   triaje por bueno, también en los clientes que no son Claude.
 
+*Estado (2026-12-30):* campaña de diciembre cerrada, v3.28.23 a v3.28.27
+([informe](docs/campana-perplexity-2026-12.md)). Medido con correos inventados:
+
+- **Saneado:** se pierde contenido útil en 0 de 12 casos elegidos a propósito;
+  antes, en los 12.
+- **S0 no ha mejorado:** en la reserva detecta 2 de 60 ataques y marca 7 de 60
+  correos legítimos difíciles. El mantenedor decidió dejarlo como está: es un
+  aviso, no una barrera.
+- **Scoring:** ninguna de las tres propuestas de ajuste se sostuvo en la reserva.
+  No se cambió ningún peso ni umbral.
+
+De estas versiones, con correo real solo hay una simulación completa: 21 correos
+en un Mac con la v3.28.27, sin mover nada. Falta probar con ellas el movimiento,
+el deshacer y el aviso de permiso denegado.
+
 ### P2 — Estándares analíticos ICD 203, en lo que aplique al correo
 
 ICD 203 (Intelligence Community Directive 203, *Analytic Standards*) es un
@@ -50,15 +66,19 @@ correo, se documenta por qué y se deja fuera.
 
 | Estándar ICD 203 (resumen) | Traducción propuesta al triaje | Estado |
 |---|---|---|
-| Describir calidad y credibilidad de las fuentes | La explicación distingue qué afirma el remitente, qué respalda con evidencia y si esa evidencia es de primera mano o reproducida | pendiente |
+| Describir calidad y credibilidad de las fuentes | La explicación distingue qué afirma el remitente, qué respalda con evidencia y si esa evidencia es de primera mano o reproducida | pendiente; propuesta: aplazar |
 | Expresar y explicar la incertidumbre | Cada evaluación lleva un **nivel de confianza** y la causa principal de la duda (cuerpo recortado, remitente desconocido, afirmación no verificable) | implementado, opt-in (v3.19.0 motor, v3.19.1 skill); pendiente de validar con correos reales |
 | Distinguir información de supuestos y juicios | En las razones, separar «el correo dice», «asumo» y «concluyo» | implementado, opt-in (v3.19.1); pendiente de validar con correos reales |
 | Análisis de alternativas | Para tiers altos, una línea de «lectura alternativa» cuando exista otra interpretación plausible | implementado, opt-in (`scoring.lectura_alternativa`, v3.28.13); pendiente de validar con correos reales |
-| Relevancia para el destinatario e implicaciones | Ya cubierto en gran parte por el eje `valor_decisional`; revisar que la explicación lo haga explícito | revisar |
-| Argumentación clara y lógica | Las razones positivas/negativas no deben contradecirse entre sí ni con el tier | pendiente |
-| Explicar cambios o consistencia de juicios | Si un remitente o hilo cambia de tier respecto a sesiones anteriores, decirlo y por qué (usa `correcciones.jsonl` / calibración) | pendiente |
+| Relevancia para el destinatario e implicaciones | Ya cubierto en gran parte por el eje `valor_decisional`; revisar que la explicación lo haga explícito | revisar; propuesta: sin código nuevo |
+| Argumentación clara y lógica | Las razones positivas/negativas no deben contradecirse entre sí ni con el tier | pendiente; propuesta: solo un aviso mecánico |
+| Explicar cambios o consistencia de juicios | Si un remitente o hilo cambia de tier respecto a sesiones anteriores, decirlo y por qué (usa `correcciones.jsonl` / calibración) | pendiente; propuesta: aplazar |
 | Exactitud de los juicios | Medible solo con calibración frente a las correcciones del usuario; mantener y mejorar `calibrar` | en curso |
 | Información visual efectiva | No aplica a un skill de texto; fuera | descartado |
+
+Las cuatro filas con «propuesta» se analizan en
+[`docs/diseno-icd203-pendientes.md`](docs/diseno-icd203-pendientes.md)
+(2026-12-29). Son recomendaciones: falta la decisión del mantenedor.
 
 Dos salidas nuevas que este bloque introduce y que deben existir **antes** de
 ampliar criterios:
@@ -125,7 +145,12 @@ Fecha: 2026-10-16. Cierro este paso tras la
    pregunta con `aporta_alternativa` / `binario_honesto` / `falso_dilema`.
    Validado con los correos ficticios de G.7 (2026-10-17): un cambio de
    tier de ocho, ver [resultados](docs/ensayo-p3-resultados.md).
-   Pendiente: prueba en simulación con correos reales.
+   *Medido (2026-12-30)* con los correos firmes del banco de 240, una sola
+   pasada en desarrollo y dos modelos: con la capa, los aciertos bajan de 51 a
+   47 de 62 en uno y de 53 a 47 de 67 en el otro
+   ([detalle](docs/mediciones-multimodelo.md#el-ensayo-p3-en-desarrollo)).
+   Sigue desactivado por defecto y estos datos no apoyan activarlo. No se ha
+   probado en simulación con correos reales.
 4. **Aparcado hasta ver los resultados del ensayo:** el resto de fusiones
    de B y los criterios de proximidad a los hechos, trazabilidad e
    independencia de fuentes.
@@ -194,8 +219,10 @@ No propongas trabajo en estas líneas salvo petición expresa del mantenedor:
     tokens de entrada y salidas cortas; la petición del evaluador no cabe.
   - **Implementado** (v3.26.0): proveedor `ollama` (`qwen3.5:latest` en
     `127.0.0.1:11434`), sobre la vía sin clave ni proxy de v3.25.0; la única
-    opción en la que el correo no sale del Mac. Sonda en un Mac de 16 GB
-    hecha; falta la medición con los 40 correos ficticios.
+    opción en la que el correo no sale del Mac. Medido el 2026-11-01 en un Mac
+    de 16 GB con 40 correos ficticios: 3 de 40 propuestas
+    ([medición 10](docs/mediciones-evaluadores.md)). No sirve para `hibrido`;
+    queda como opción experimental.
   - **Apuntado, sin implementar**: LM Studio (`127.0.0.1:1234`), pendiente de
     su propia sonda.
   - **Implementado** (v3.27.0): modelos de decisión locales (`d1`, `tev1:4b`)
@@ -228,17 +255,37 @@ Claude Code u otro) que solo conoce lo que hay en estos archivos. Por eso:
 8. **Al cerrar un hito,** actualiza la columna «Estado» de este archivo y
    anótalo en la sección 7.
 
-## 6. Primera tarea propuesta
+## 6. Decisiones abiertas
 
-Auditoría de los 30 criterios actuales (P3, paso 1), **sin tocar código ni
-`config.yaml`**: entregar `docs/auditoria-criterios.md` con la tabla descrita
-arriba y una lista de solapamientos y huecos. Es la tarea con menor riesgo y
-la que más informa a P2 y al resto de P3.
+La primera tarea de este ciclo, la auditoría de los 30 criterios, está hecha:
+[`docs/auditoria-criterios.md`](docs/auditoria-criterios.md), cerrada con la
+decisión del 2026-10-16 (sección 2).
+
+Esto es lo que dejó abierto la campaña de diciembre. **Son propuestas, no tareas
+aprobadas**; el detalle y los datos están en el
+[apartado 4 del informe](docs/campana-perplexity-2026-12.md#4-decisiones-que-te-tocan):
+
+- Repasar los niveles no firmes del banco de 240 correos antes de usarlo para
+  decidir cambios de scoring.
+- Dejar una sola ruta para el desglose, con limpieza automática.
+- Medir `responsabilidad_personal` por separado, sin el resto de la capa P3.
+- Dar al evaluador un campo calculado que diga si la persona va en «Para» o en
+  copia, sin enseñarle las direcciones.
+- Corregir «dejados en [pendiente]» en el resumen final y en los catálogos: los
+  `READING_LATER` no se mueven.
+- Probar la v3.28.27 en un Mac, con un buzón de pruebas: el movimiento, el
+  deshacer y el permiso denegado.
+- Las cuatro filas de ICD 203 con «propuesta» (P2).
 
 ## 7. Historial de hitos
 
 | Fecha | Hito | Versión |
 |---|---|---|
+| 2026-12-30 | Campaña de fiabilidad: saneado, privacidad, registro, correo corto, instrucciones aclaradas y palabras de función; CI en macOS y Python 3.9; banco de 240 correos y medición con cuatro modelos (#244–#253, #255) | 3.28.23–3.28.27 |
+| 2026-11-29 | Filtro de privacidad hacia las capas externas, opt-in | 3.28.21 |
+| 2026-11-29 | Los movimientos en iCloud se confirman por Message-ID | 3.28.19 |
+| 2026-11-25 | Lectura alternativa en el informe, opt-in | 3.28.13 |
+| 2026-11-03 | Autores que se leen sin prisa (`filtros.remitentes_lectura`), opt-in | 3.28.0 |
 | 2026-11-01 | Apple Foundation Models (`pcc`) como evaluador LLM; contrato comprobado en un Mac real | 3.25.0 |
 | 2026-11-01 | Ollama (`qwen3.5`) como evaluador LLM local; el correo no sale del Mac | 3.26.0 |
 | 2026-11-01 | Modelos de decisión locales de Ollama (`d1`, `tev1:4b`), sin clave | 3.27.0 |

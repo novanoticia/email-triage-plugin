@@ -42,9 +42,13 @@ Si dudas dónde va algo: ¿es reproducible y verificable con un test? → Python
 .claude-plugin/plugin.json              # manifiesto raíz (versión)
 .claude-plugin/marketplace.json         # entrada de marketplace (versión)
 .github/workflows/tests.yml             # CI: gates (ver abajo)
+.github/workflows/macos.yml             # CI en macOS: suite y AppleScript compilados, sin ejecutarlos
 scripts/install-plugin.sh               # instalador (marketplace + caché)
 scripts/bump-version.sh                 # ÚNICA vía de subir versión
 fix-cowork-version.sh                   # sync caché Claude Code; rpm solo con --cowork
+scripts/medir_delegado.py               # desarrollo: mide modelos sin API, con correos inventados
+scripts/sesion_ficticia.py              # desarrollo: sesión completa sobre un buzón inventado (solo sandbox Linux)
+scripts/correos_v2.py                   # desarrollo: banco de 240 correos; sus niveles solo los cambia el mantenedor
 plugins/email-triage/                   # ← RAÍZ DEL PLUGIN (plugin root)
   plugin.json                           # manifiesto PORTABLE Agent Plugins 1.0.0 (versión)
   .claude-plugin/plugin.json            # manifiesto de Claude Code (versión)
@@ -593,7 +597,7 @@ validan mecanismos, no la calidad de los modelos ni compatibilidad real del host
 Lo que no cubren las secciones anteriores ni `ROADMAP.md` (una tarea cada vez,
 tests, idioma ya están allí).
 
-- **macOS con zsh**, `python3` y Homebrew; el CI corre en Linux. Los scripts
+- **macOS con zsh**, `python3` y Homebrew; el CI corre en Linux y en macOS. Los scripts
   del repo tienen que funcionar en los dos: para editar en sitio, usa la forma
   portable de `scripts/bump-version.sh` (`sed -i.bak … && rm -f ….bak`), nunca
   `sed -i` (falla en BSD) ni `sed -i ''` (falla en GNU).
